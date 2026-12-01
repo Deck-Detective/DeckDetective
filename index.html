@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#1c1b1a">
+<meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
@@ -19,12 +19,22 @@ PICTURE: the ten High Lift cards as real card images, each with its lift and inc
 COLOUR and TYPE: warm paper greys, deep teal accent for action and progress; DM Serif Display for titles and stamps, Figtree for the rest.
 LAYOUT: guess box left and hints right on top; card grid 5 wide below, stepping down to 4, 3 and 2.
 */
-:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--soft:light-dark(#e7e3da,#2c2a27);--acc:light-dark(#0d6b6b,#5ec4bd);--accInk:light-dark(#ffffff,#0c1d1c);--accSoft:light-dark(#d7ebe8,#173431);--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--soft:light-dark(#e7e3da,#2c2a27);--acc:light-dark(#0d6b6b,#5ec4bd);--accInk:light-dark(#ffffff,#0c1d1c);--accSoft:light-dark(#d7ebe8,#173431);--band:light-dark(#123f3e,#0e2524);--bandInk:#f4f0e8;--bandMute:rgba(244,240,232,.7);--bandAcc:#74d3ca;--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line);max-width:1320px;margin:0 auto}
+.band{background:var(--band);color:var(--bandInk)}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;padding:26px max(4vw,16px) 22px;max-width:1320px;margin:0 auto}
+.band h1 span{color:var(--bandAcc)}
+.band .sub,.band .stats .cap,.band .stat small{color:var(--bandMute)}
+.band .modes{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.band .modes button{color:var(--bandMute)}
+.band .modes button:hover{color:var(--bandInk)}
+.band .modes button[aria-pressed=true]{background:var(--bandAcc);color:#0c1d1c}
+.band .modes button:focus-visible,.band .helpbtn:focus-visible{outline-color:var(--bandAcc)}
+.band .helpbtn{border-color:rgba(255,255,255,.28);color:var(--bandInk)}
+.band .helpbtn:hover{border-color:var(--bandAcc);color:var(--bandAcc)}
 h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:.01em}
 h1 span{color:var(--mute)}
 .sub{margin:4px 0 0;color:var(--mute);font-size:15px}
@@ -123,14 +133,23 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .end .acts{display:flex;gap:8px;flex-wrap:wrap}
 .end a{color:var(--acc);font-weight:700;align-self:center}
 .err{color:var(--bad);font-weight:600;grid-column:1/-1}
-.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
-.tile{cursor:pointer;border-radius:12px;outline-offset:3px}
-.tile:focus-visible{outline:2px solid var(--ink)}
-.face{aspect-ratio:488/680;border-radius:4.75%/3.5%;background:var(--soft);overflow:hidden;display:grid;place-items:center;text-align:center;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px rgba(0,0,0,.08);transition:transform .15s}
-.tile:hover .face{transform:translateY(-3px)}
+/* Evidence board: cards mounted like photos, tilted, pinned */
+.board{--cork:light-dark(#e6dcc9,#24201b);background-color:var(--cork);background-image:radial-gradient(light-dark(rgba(120,90,50,.13),rgba(255,235,200,.05)) 1px,transparent 1.4px),radial-gradient(light-dark(rgba(120,90,50,.08),rgba(255,235,200,.035)) 1px,transparent 1.4px);background-size:14px 14px,23px 23px;background-position:0 0,7px 11px;border-radius:16px;padding:clamp(22px,3vw,40px) clamp(14px,2.4vw,34px) clamp(18px,2.6vw,32px);box-shadow:inset 0 0 0 1px light-dark(rgba(90,70,40,.12),rgba(255,255,255,.05)),inset 0 2px 14px light-dark(rgba(90,70,40,.12),rgba(0,0,0,.35))}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,2.4vw,30px) clamp(12px,2vw,26px)}
+.tile{--rot:-1.6deg;--pin:#c0392b;position:relative;cursor:pointer;background:light-dark(#fffdf8,#2e2b27);padding:9px 9px 10px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 8px 18px light-dark(rgba(60,45,20,.16),rgba(0,0,0,.45));transform:rotate(var(--rot));transition:transform .18s ease,box-shadow .18s ease;outline-offset:4px}
+.tile:nth-child(5n+2){--rot:1.3deg;--pin:#0d7a74}
+.tile:nth-child(5n+3){--rot:-.7deg;--pin:#d39b16}
+.tile:nth-child(5n+4){--rot:1.9deg;--pin:#c0392b}
+.tile:nth-child(5n+5){--rot:-1.2deg;--pin:#2f5fa8}
+.tile:nth-child(n+6){--rot:.9deg}.tile:nth-child(7){--rot:-1.5deg}.tile:nth-child(9){--rot:-.6deg}
+.tile::before{content:"";position:absolute;z-index:2;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 38%),var(--pin);box-shadow:0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.25)}
+.tile::after{content:"";position:absolute;z-index:1;top:3px;left:calc(50% + 2px);width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(1.5px)}
+.tile:hover,.tile:focus-visible{transform:rotate(0) translateY(-4px) scale(1.02);box-shadow:0 2px 4px rgba(0,0,0,.16),0 16px 30px light-dark(rgba(60,45,20,.24),rgba(0,0,0,.55));z-index:3}
+.tile:focus-visible{outline:2px solid var(--acc)}
+.face{aspect-ratio:488/680;border-radius:4.75%/3.5%;background:var(--soft);overflow:hidden;display:grid;place-items:center;text-align:center;padding:0}
 .face img{width:100%;height:100%;object-fit:cover;display:block}
 .face span{padding:10px;font-weight:700;color:var(--mute);font-size:14px}
-.meta{padding:8px 2px 0}
+.meta{padding:8px 2px 0;color:light-dark(#1c1b1a,#efede9)}
 .meta .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta .ln{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
 .meta b{font-size:18px}
@@ -159,14 +178,14 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="band"><div class="top">
   <div>
     <h1>Deck <span>Detective</span></h1>
     <p class="sub">Ten cards that show up far more in one commander's decks than anywhere else. Whose deck is it?</p>
   </div>
   <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="daily" aria-pressed="true">Daily</button><button type="button" data-m="infinite" aria-pressed="false">Infinite</button></nav><button type="button" class="helpbtn" id="helpBtn">How to play</button></div>
   <div class="stats" id="stats"></div>
-</header>
+</div></header>
 
 <main>
   <section class="desk">
@@ -193,7 +212,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
   <section>
     <h2>The evidence</h2>
     <p class="note" id="round">Loading…</p>
-    <ol class="grid" id="list"></ol>
+    <div class="board"><ol class="grid" id="list"></ol></div>
   </section>
 </main>
 
