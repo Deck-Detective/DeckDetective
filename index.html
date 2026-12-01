@@ -24,10 +24,11 @@ button,input{font:inherit;color:inherit}
 h1{font:800 clamp(28px,4vw,40px)/1.05 Cinzel,serif;margin:0;letter-spacing:.01em}
 h1 span{color:var(--mute)}
 .sub{margin:4px 0 0;color:var(--mute);font-size:15px}
-.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats{display:grid;gap:2px;justify-items:start}
+.stats .cap{font-size:13px;font-weight:700;color:var(--mute)}
+.stats .nums{display:flex;gap:22px;flex-wrap:wrap}
 .stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat small{color:var(--mute);font-size:13px}
-.stat.cap{align-self:end}.stat.cap small{font-weight:700}
 .modes{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .modes button{height:40px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -184,8 +185,7 @@ const FALLBACK=[
 let POOL=FALLBACK,SCHED={},DAILY_TOP=300,UPDATED="";
 /* commanders.json comes from the weekly GitHub Action; anything malformed is dropped */
 const okEntry=e=>e&&typeof e.n==="string"&&typeof e.s==="string"&&Array.isArray(e.c)&&e.c.length>=10;
-const cleanEntry=e=>{const o={n:e.n,s:e.s.replace(/[^a-z0-9-]/gi,""),c:e.c.slice(0,10).map(x=>[String(x[0]),Number(x[1])||0,Number(x[2])||0])};
-  if(typeof e.set==="string"&&/^[a-z0-9]{2,6}$/i.test(e.set)&&Number(e.year)>1990)Object.assign(o,{set:e.set,year:Number(e.year)});return o};
+const cleanEntry=e=>({n:e.n,s:e.s.replace(/[^a-z0-9-]/gi,""),c:e.c.slice(0,10).map(x=>[String(x[0]),Number(x[1])||0,Number(x[2])||0])});
 async function loadData(){
   try{
     const r=await fetch("commanders.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
@@ -196,7 +196,7 @@ async function loadData(){
   }catch(e){POOL=FALLBACK;SCHED={}}
 }
 const API="https://api.scryfall.com";
-const HINTS=["Color identity","Mana cost","Set · year","Type line","Rules text","Full card"];
+const HINTS=["Color identity","Mana cost","Set · Year","Type line","Rules text","Full card"];
 const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -253,7 +253,7 @@ const games={daily:null,infinite:null};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function drawStats(){const s=mode==="daily"?S.day:S.inf;
-  $("stats").innerHTML=`<div class="stat cap"><small>${mode==="daily"?"Daily":"Infinite"} stats</small></div>`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")}
+  $("stats").innerHTML=`<div class="cap">${mode==="daily"?"Daily":"Infinite"} stats</div><div class="nums">`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function drawModes(){document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
 function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},err:null}}
@@ -293,7 +293,7 @@ async function load(g){
       sf("/cards/named?exact="+encodeURIComponent(p.n)),
       sf("/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:p.c.map(x=>({name:x[0]}))})})
     ,
-      p.set?null:firstPrint(p.n)
+      firstPrint(p.n)
     ]);
     if(!card)throw new Error("not found");
     g.card=card;g.first=first||card;
@@ -315,7 +315,7 @@ function hintBody(k){
   const c=G.card,f=face(c);
   if(k===0){const ci=c.color_identity||[];return `<div class="pips">${ci.length?ci.map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join(""):`<img class="ms" src="${symUrl("C")}" alt="{C}">`}<span>${ci.length?ci.map(x=>COLORS[x]).join(" · "):"Colorless"}</span></div>`}
   if(k===1){const mc=f.mana_cost||c.mana_cost||"";return mc?`<span class="cost">${syms(mc)}</span> <span style="color:var(--mute);font-size:14px">· mana value ${esc(c.cmc)}</span>`:"No mana cost"}
-  if(k===2){const fp=G.first||c,set=G.p.set||fp.set||"",yr=G.p.year||String(fp.released_at||"").slice(0,4);return `${esc(String(set).toUpperCase())} · ${esc(yr)}`}
+  if(k===2){const fp=G.first||c;return `${esc(String(fp.set||"").toUpperCase())} · ${esc(String(fp.released_at||"").slice(0,4))}`}
   if(k===3)return esc(f.type_line||c.type_line);
   if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
