@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a game night at the kitchen table; confident, a little theatrical, never cluttered.
+IDEA: a dossier on a mystery commander; the decklist evidence on the left, the case file filling in on the right.
+PICTURE: the ranked High Lift list, each row an art crop with a lift bar sized by its multiplier.
+COLOUR and TYPE: white or deep ink-violet ground, crimson accent; Cinzel for card-like titles, Figtree for everything else.
+LAYOUT: list left, guess box and six hint slots right; stacks to list, guess, hints below 900px.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121b);--panel:light-dark(#f5f2f6,#201a27);--line:light-dark(#e3dde8,#342b3d);--ink:light-dark(#1b1620,#f1ecf4);--mute:light-dark(#6c6273,#a99fb2);--acc:light-dark(#c8183f,#ff4d73);--accSoft:light-dark(#fbe3e9,#3a1a26);--ok:light-dark(#18794e,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line)}
+h1{font:800 clamp(28px,4vw,40px)/1.05 Cinzel,serif;margin:0;letter-spacing:.01em}
+h1 span{color:var(--acc)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1280px;margin:0 auto}
+h2{font:600 22px/1.15 Cinzel,serif;margin:0 0 4px}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;cursor:pointer;transition:transform .15s}
+.row:hover,.row:focus-visible{transform:translateX(3px);outline:2px solid var(--acc);outline-offset:1px}
+.art{width:64px;height:47px;border-radius:7px;background:var(--line) center/cover no-repeat}
+.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num b{font-size:20px;color:var(--acc)}
+.num small{display:block;color:var(--mute);font-size:13px}
+.case{display:flex;flex-direction:column;gap:18px}
+.guess{position:relative}
+.guess label{font-weight:700;display:block;margin-bottom:6px}
+.field{display:flex;gap:8px}
+.field input{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+.btn{height:48px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.drop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;max-height:340px;overflow:auto}
+.drop li{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer}
+.drop li[aria-selected=true],.drop li:hover{background:var(--accSoft)}
+.drop small{color:var(--mute);display:block;font-size:13px}
+.drop .msg{color:var(--mute);cursor:default}
+.ms{width:1em;height:1em;vertical-align:-.12em;margin:0 1px}
+.cost .ms{width:1.15em;height:1.15em}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:0}
+.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);text-decoration:line-through;color:var(--mute)}
+.chip.skip{text-decoration:none;font-style:italic}
+.hints{display:grid;gap:8px}
+.hint{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.hint h3{margin:0;font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.hint .v{margin-top:4px;font-size:17px}
+.hint.locked{background:transparent;border-style:dashed}
+.hint.locked .v{color:var(--mute);font-size:14px}
+.hint.new{animation:pop .45s ease}
+@keyframes pop{from{background:var(--accSoft)}}
+.oracle p{margin:.2em 0;font-size:15px}
+.pips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pips .ms{width:1.4em;height:1.4em}
+.end{border:2px solid var(--acc);border-radius:14px;padding:16px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
+.end.win{border-color:var(--ok)}
+.end img{width:100%;border-radius:8px;display:block}
+.end h3{margin:0 0 4px;font:600 22px/1.15 Cinzel,serif}
+.end p{margin:0 0 12px;color:var(--mute)}
+.end .acts{display:flex;gap:8px;flex-wrap:wrap}
+.end a{color:var(--acc);font-weight:700;align-self:center}
+.full img{width:min(260px,100%);border-radius:12px;display:block}
+.err{color:var(--acc);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(10,6,14,.72);display:none;place-items:center;z-index:20;padding:20px}
+.ov.on{display:grid}
+.ov img{width:min(340px,86vw);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.foot{color:var(--mute);font-size:13px;padding:8px max(4vw,16px) 28px;max-width:1280px;margin:0 auto}
+.foot a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.row{grid-template-columns:48px minmax(0,1fr) auto;padding-right:10px}.art{width:48px;height:36px}.end{grid-template-columns:minmax(0,1fr)}.end img{width:180px}.field{flex-wrap:wrap}.field .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Deck <span>Detective</span></h1>
+    <p class="sub">Ten cards that show up far more in one commander's decks than anywhere else. Whose deck is it?</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <section>
+    <h2>The evidence</h2>
+    <p class="note" id="round">Loading…</p>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <section class="case">
+    <div id="endBox"></div>
+    <div class="guess" id="guessBox">
+      <label for="q">Name the commander</label>
+      <div class="field">
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing any commander…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
+        <button class="btn" id="skip" type="button">Next hint</button>
+      </div>
+      <ul class="drop" id="drop" role="listbox" hidden></ul>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <div>
+      <h2>Case file</h2>
+      <p class="note">Each wrong guess or skip opens the next clue. If the sixth one opens, you lose.</p>
+      <div class="hints" id="hints"></div>
+    </div>
+  </section>
+</main>
+
+<p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, collected December 2026. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card row to see the full card.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+
+<div class="ov" id="ov" role="dialog" aria-label="Card preview"><img id="ovImg" alt=""></div>
+
+<script>
+{
+const POOL=[
+{n:"Marvo, Deep Operative",s:"marvo-deep-operative",c:[["Paperfin Rascal",41,44],["Weed Strangle",55,44],["Bog Hoodlums",15,44],["Pulling Teeth",56,43],["Ringskipper",50,42],["Broken Ambitions",64,42],["Baneful Omen",49,40],["Myojin of Cryptic Dreams",60,39],["Star Whale",55,39],["Shard of the Nightbringer",49,38]]},
+{n:"The Ur-Dragon",s:"the-ur-dragon",c:[["Hellkite Courser",55,12],["Scalelord Reckoner",30,12],["Smaug the Magnificent",15,11],["Parapet Thrasher",9.5,11],["Goldlust Triad",12,11],["Desolation of Smaug",12,11],["Scion of the Ur-Dragon",32,11],["Thundermane Dragon",8.4,11],["Utvara Hellkite",51,11],["Broodcaller Scourge",14,11]]},
+{n:"Edgar Markov",s:"edgar-markov",c:[["Falkenrath Pit Fighter",20,7.7],["Vampire Nocturnus",17,7.7],["Master of Dark Rites",61,7.7],["Malakir Bloodwitch",52,7.6],["Forerunner of the Legion",35,7.6],["Champion of Dusk",43,7.6],["Oathsworn Vampire",21,7.6],["Rakish Heir",30,7.6],["Voldaren Ambusher",5.3,7.6],["Patron of the Vein",37,7.6]]},
+{n:"Krenko, Mob Boss",s:"krenko-mob-boss",c:[["Umbral Mantle",20,7.7],["Mob Justice",22,7.6],["Sword of the Paruns",10,7.5],["Battle Squadron",20,7.3],["Marvin, Murderous Mimic",28,7.2],["Reckless One",13,7.2],["Goblin Lookout",21,7.2],["Dawn-Blessed Pennant",13,7.2],["Massive Raid",35,7.1],["Goblin War Strike",54,7.1]]},
+{n:"Yuriko, the Tiger's Shadow",s:"yuriko-the-tigers-shadow",c:[["Fourth Bridge Prowler",14,12],["Contagion",16,12],["Splinter, Hamato Yoshi",25,12],["Wingcrafter",42,12],["Consign // Oblivion",30,12],["Draco",16,12],["Shadow of Mortality",62,12],["Dead Drop",5.9,12],["Skullsnatcher",51,11],["Mausoleum Wanderer",13,11]]},
+{n:"Meren of Clan Nel Toth",s:"meren-of-clan-nel-toth",c:[["Mindslicer",7.4,16],["Kokusho, the Evening Star",26,14],["Grim Haruspex",49,13],["Mikaeus, the Unhallowed",35,12],["Sidisi, Undead Vizier",20,12],["Ravenous Chupacabra",38,12],["Birthing Pod",30,12],["Shriekmaw",34,11],["Cavalier of Night",6.4,11],["Midnight Reaper",25,11]]},
+{n:"Lathril, Blade of the Elves",s:"lathril-blade-of-the-elves",c:[["High Perfect Morcant",41,11],["Crown of Skemfar",32,11],["Serpent's Soul-Jar",9,11],["Stoneforge Masterwork",9.6,11],["Wirewood Pride",8.7,11],["Timberwatch Elf",48,11],["Bounty of Skemfar",22,11],["Sylvan Messenger",14,10],["Voice of the Woods",6.4,10],["Jagged-Scar Archers",21,10]]},
+{n:"Kaalia of the Vast",s:"kaalia-of-the-vast",c:[["Lord of the Void",45,9.8],["Kaalia, Zenith Seeker",48,9.8],["Angelic Arbiter",30,9.7],["Demon of Loathing",13,9.7],["Aegis Angel",19,9.6],["Angel of Serenity",33,9.6],["Archfiend of Despair",35,9.5],["Bloodgift Demon",22,9.5],["Balefire Dragon",52,9.5],["Serra's Emissary",41,9.4]]},
+{n:"Miirym, Sentinel Wyrm",s:"miirym-sentinel-wyrm",c:[["Draconic Muralists",27,10],["Acolyte of Bahamut",21,10],["Renari, Merchant of Marvels",21,10],["Patron of the Arts",12,9.9],["Skanos Dragonheart",8.8,9.9],["Red Dragon",11,9.9],["Swashbuckler Extraordinaire",8.7,9.8],["Dragon's Fire",8.8,9.5],["Demanding Dragon",8.4,9.5],["Nimbleclaw Adept",6.6,9.4]]},
+{n:"Muldrotha, the Gravetide",s:"muldrotha-the-gravetide",c:[["Secrets of the Dead",41,14],["Aether Spellbomb",18,13],["Seal of Doom",13,13],["Executioner's Capsule",8.3,13],["Seal of Removal",32,13],["Vessel of Nascency",5.9,12],["Rootcoil Creeper",21,12],["Caustic Caterpillar",12,12],["Mindslaver",8.1,12],["Plaguecrafter",31,11]]},
+{n:"Korvold, Fae-Cursed King",s:"korvold-fae-cursed-king",c:[["Animation Module",5.6,11],["Witch's Oven",9.4,11],["Impulsive Pilferer",35,10],["Nuka-Cola Vending Machine",6.8,9.5],["Krosan Wayfarer",6.4,9.4],["The Cabbage Merchant",11,9.3],["Cauldron Familiar",6.8,9.3],["Prossh, Skyraider of Kher",16,9.1],["Greedy Freebooter",10,8.3],["Peregrin Took",8.5,8.2]]},
+{n:"Sythis, Harvest's Hand",s:"sythis-harvests-hand",c:[["Whip Silk",32,19],["Mana Bloom",5.6,16],["Celestial Ancient",13,15],["Flickering Ward",38,15],["Seal of Primordium",40,15],["Seal of Cleansing",44,14],["Solitary Confinement",33,13],["Meticulous Excavation",9.3,13],["Soul Snare",12,13],["Seam Rip",6.3,13]]},
+{n:"Isshin, Two Heavens as One",s:"isshin-two-heavens-as-one",c:[["Eiganjo Exemplar",9.5,13],["Oathkeeper, Takeno's Daisho",5.6,13],["Imperial Subduer",11,13],["Peerless Samurai",12,13],["Nezumi Bladeblesser",5.8,13],["Asari Captain",11,13],["Ancestral Katana",7,13],["Audacious Thief",29,12],["Sunblade Samurai",5.4,12],["Norika Yamazaki, the Poet",11,12]]},
+{n:"Prosper, Tome-Bound",s:"prosper-tome-bound",c:[["Uba Mask",17,29],["Dream Pillager",9.5,24],["Throes of Chaos",21,24],["Izzet Chemister",11,23],["Consuming Vapors",11,23],["Underdark Rift",10,23],["Poison the Cup",12,23],["Fiend of the Shadows",7.1,22],["You Find Some Prisoners",54,22],["Urabrask, Heretic Praetor",23,22]]},
+{n:"Wilhelt, the Rotcleaver",s:"wilhelt-the-rotcleaver",c:[["Poppet Stitcher",42,15],["Prowling Geistcatcher",5.6,14],["Putrid Goblin",13,13],["Ravenous Rotbelly",38,13],["Empty the Laboratory",52,12],["Tomb Tyrant",43,11],["Noxious Ghoul",54,11],["Plague Belcher",57,11],["Corpse Augur",16,11],["The Scarab God",49,11]]},
+{n:"Gishath, Sun's Avatar",s:"gishath-suns-avatar",c:[["Territorial Hammerskull",6.3,11],["Burning Sun's Avatar",18,11],["Majestic Genesis",5.8,11],["Charging Tuskodon",5.8,11],["Knight of the Stampede",38,10],["Charging Monstrosaur",5.1,10],["Goring Ceratops",51,10],["Dinosaur Stampede",7.6,10],["Carnage Tyrant",21,9.5],["Sawhorn Nemesis",17,9.3]]},
+{n:"Teysa Karlov",s:"teysa-karlov",c:[["Hallowed Spiritkeeper",43,15],["Ministrant of Obligation",47,13],["Sifter of Skulls",31,13],["Orzhov Enforcer",35,13],["Tithe Taker",23,12],["Wriggling Grub",14,11],["Requiem Angel",21,11],["Hunted Witness",37,11],["Blight Mound",8.4,10],["Carrier Thrall",15,10]]},
+{n:"Niv-Mizzet, Parun",s:"niv-mizzet-parun",c:[["Clear the Mind",12,9],["Dragonologist",9.2,8.1],["Firemind's Research",8.8,7.4],["Body of Knowledge",12,7.2],["Niv-Mizzet, Dracogenius",12,6.8],["Crackling Drake",13,6.3],["Torbran, Thane of Red Fell",14,6],["Divination",7.7,5.8],["Niv-Mizzet, the Firemind",46,5.5],["Ionize",15,5.4]]},
+{n:"Hakbal of the Surging Soul",s:"hakbal-of-the-surging-soul",c:[["Kumena, Tyrant of Orazca",83,14],["Topography Tracker",85,14],["Merfolk Cave-Diver",45,14],["Bygone Marvels",26,14],["Tributary Instructor",43,13],["Deeproot Historian",62,13],["Wildgrowth Walker",22,13],["Mist Dancer",77,13],["Namor, Scourge of the Seas",19,13],["Singer of Swift Rivers",77,12]]},
+{n:"Talrand, Sky Summoner",s:"talrand-sky-summoner",c:[["Talrand's Invocation",14,21],["Anticipate",36,18],["Telling Time",20,18],["A Little Chat",5.6,17],["Precognition Field",8.3,16],["Candlekeep Inspiration",19,15],["Gust of Wind",7.8,13],["Winged Words",43,13],["Secrets of the Golden City",5.2,12],["Void Snare",5.7,12]]},
+{n:"Zur the Enchanter",s:"zur-the-enchanter",c:[["Energy Field",14,21],["Diplomatic Immunity",43,20],["Vanishing",17,20],["Energy Flux",8,20],["Spirit of the Labyrinth",13,20],["Mana Breach",7,19],["Phyrexian Unlife",30,19],["Battle Mastery",19,18],["Daybreak Coronet",22,18],["Nevermore",5.5,16]]},
+{n:"Tergrid, God of Fright",s:"tergrid-god-of-fright",c:[["Desolation",12,24],["Tergrid's Shadow",12,22],["Death Cloud",36,21],["Pox",40,17],["Smokestack",23,17],["Fraying Omnipotence",23,14],["Mire in Misery",43,14],["Sudden Edict",21,12],["Pharika's Libation",11,12],["Memory Jar",12,11]]},
+{n:"Selvala, Heart of the Wilds",s:"selvala-heart-of-the-wilds",c:[["Phyrexian Soulgorger",35,50],["Phyrexian Dreadnought",22,49],["Relic Golem",19,45],["Bygone Colossus",22,39],["Sheltering Ancient",25,39],["Lupine Prototype",17,37],["Hyrax Tower Scout",37,19],["Hunted Troll",10,17],["Slumbering Trudge",31,16],["Great Oak Guardian",28,13]]},
+{n:"Light-Paws, Emperor's Voice",s:"light-paws-emperors-voice",c:[["Lashknife",16,22],["Gift of Granite",13,21],["Mask of Law and Grace",66,21],["Shield of Duty and Reason",66,21],["Favorable Destiny",9.2,20],["Mortal Obstinacy",15,20],["Military Discipline",12,20],["Triclopean Sight",25,20],["Detainment Spell",9.6,20],["Solid Footing",23,20]]},
+{n:"Purphoros, God of the Forge",s:"purphoros-god-of-the-forge",c:[["Firecat Blitz",29,51],["Spawning Bed",8.9,44],["Thatcher Revolt",7.9,42],["Hellion Eruption",5.1,32],["Tilonalli's Summoner",25,31],["Song of Totentanz",38,27],["Spawn-Gang Commander",22,27],["Mogg Infestation",37,27],["Force of Rage",6.1,25],["Emrakul's Hatcher",31,24]]}
+];
+const API="https://api.scryfall.com";
+const HINTS=["Color identity","Mana cost","Power / toughness","Type line","Rules text","Full card"];
+const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const symUrl=t=>"https://svgs.scryfall.io/card-symbols/"+encodeURIComponent(t.replace(/\//g,""))+".svg";
+const syms=s=>esc(s).replace(/\{([^}]+)\}/g,(m,t)=>`<img class="ms" src="${symUrl(t)}" alt="{${esc(t)}}">`);
+const face=c=>c&&c.card_faces&&!c.image_uris?c.card_faces[0]:c;
+const img=(c,size)=>{const f=c.image_uris?c:(c.card_faces&&c.card_faces[0]);return f&&f.image_uris?f.image_uris[size]:""};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let last=0;
+async function sf(path,opt){const w=110-(Date.now()-last);if(w>0)await sleep(w);last=Date.now();const r=await fetch(API+path,opt);if(r.status===404)return null;if(!r.ok)throw new Error("Scryfall "+r.status);return r.json()}
+
+let st={played:0,won:0,streak:0,best:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem("deck-detective-stats")||"{}"))}catch(e){}
+const saveSt=()=>{try{localStorage.setItem("deck-detective-stats",JSON.stringify(st))}catch(e){}};
+function drawStats(){$("stats").innerHTML=[["Played",st.played],["Win rate",st.played?Math.round(st.won/st.played*100)+"%":"–"],["Streak",st.streak],["Best",st.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")}
+
+let order=[],idx=-1,G=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+async function newRound(){
+  idx++;if(idx>=order.length){const lastN=order[order.length-1];order=shuffle(POOL.slice());if(order[0]===lastN)order.push(order.shift());idx=0}
+  const p=order[idx];
+  G={p,stage:0,card:null,done:false,guessed:new Set(),log:[],art:{}};
+  $("endBox").innerHTML="";$("guessBox").hidden=false;$("q").value="";closeDrop();
+  $("round").textContent=`Commander ${idx+1} of ${order.length}. Bars show lift: how many times more often each card appears in this commander's decks than you'd expect.`;
+  drawList();drawHints();drawLog();
+  try{
+    const [card,col]=await Promise.all([
+      sf("/cards/named?exact="+encodeURIComponent(p.n)),
+      sf("/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:p.c.map(x=>({name:x[0]}))})})
+    ]);
+    if(G.p!==p)return;
+    if(!card)throw new Error("not found");
+    G.card=card;
+    (col&&col.data||[]).forEach(c=>{G.art[norm(c.name)]=c;if(c.card_faces)c.card_faces.forEach(f=>{G.art[norm(f.name)]=G.art[norm(f.name)]||c})});
+    drawList();drawHints();
+  }catch(e){
+    $("hints").insertAdjacentHTML("afterbegin",`<p class="err">Couldn't reach Scryfall (${esc(e.message)}). Check your connection, then <button class="btn" id="retry" type="button">Try again</button></p>`);
+    $("retry").onclick=()=>{idx--;newRound()};
+  }
+}
+
+function drawList(){
+  const max=Math.max(...G.p.c.map(x=>x[2]));
+  $("list").innerHTML=G.p.c.map(([name,inc,lift],i)=>{const c=G.art[norm(name)];const a=c?img(c,"art_crop"):"";
+    return `<li class="row" tabindex="0" data-i="${i}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="art" style="${a?`background-image:url('${esc(a)}')`:""}"></div><div><div class="nm">${esc(name)}</div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div><div class="num"><b>${lift}x</b><small>${inc}% of decks</small></div></li>`}).join("");
+  requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
+}
+
+function hintBody(k){
+  const c=G.card,f=face(c);
+  if(k===0){const ci=c.color_identity||[];return `<div class="pips">${ci.length?ci.map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join(""):`<img class="ms" src="${symUrl("C")}" alt="{C}">`}<span>${ci.length?ci.map(x=>COLORS[x]).join(" · "):"Colorless"}</span></div>`}
+  if(k===1){const mc=f.mana_cost||c.mana_cost||"";return mc?`<span class="cost">${syms(mc)}</span> <span style="color:var(--mute);font-size:14px">· mana value ${esc(c.cmc)}</span>`:"No mana cost"}
+  if(k===2){if(f.power!=null)return `${esc(f.power)} / ${esc(f.toughness)}`;if(f.loyalty!=null)return `Loyalty ${esc(f.loyalty)} (not a creature)`;return "No power or toughness"}
+  if(k===3)return esc(f.type_line||c.type_line);
+  if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
+    [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
+    return `<div class="oracle">${t.split("\n").map(l=>`<p>${syms(l).replace(/\u0001/g,"<b>CARDNAME</b>")}</p>`).join("")}</div>`}
+  return `<div class="full"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}"></div>`;
+}
+function drawHints(fresh){
+  $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done&&k<5);
+    return `<div class="hint ${open?"":"locked"} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${k===5?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
+  const sk=$("skip");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
+}
+function drawLog(){$("log").innerHTML=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`).join("")}
+
+function advance(label){
+  G.log.push(label);G.stage++;drawLog();
+  if(G.stage>=6){finish(false);return}
+  drawHints(G.stage-1);
+}
+function guess(c){
+  if(!G.card||G.done)return;
+  closeDrop();$("q").value="";
+  if(c.oracle_id===G.card.oracle_id||norm(c.name)===norm(G.card.name)){finish(true);return}
+  if(G.guessed.has(c.oracle_id)){$("q").placeholder="Already guessed "+c.name;return}
+  G.guessed.add(c.oracle_id);$("q").placeholder="Start typing any commander…";
+  advance(c.name);
+}
+function finish(win){
+  G.done=true;st.played++;
+  if(win){st.won++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+  saveSt();drawStats();
+  $("guessBox").hidden=true;
+  const c=G.card,hints=G.stage;
+  $("endBox").innerHTML=`<div class="end ${win?"win":""}"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}"><div><h3>${win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${G.log.filter(Boolean).length?` Wrong guesses: ${G.log.filter(Boolean).map(esc).join(", ")}.`:""}</p><div class="acts"><button class="btn pri" id="next" type="button">Next commander</button><a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
+  $("next").onclick=newRound;$("next").focus();
+  drawHints();
+}
+
+let res=[],sel=-1,timer=0,ctrl=null;
+function closeDrop(){$("drop").hidden=true;$("q").setAttribute("aria-expanded","false");res=[];sel=-1}
+function drawDrop(msg){
+  const d=$("drop");d.hidden=false;$("q").setAttribute("aria-expanded","true");
+  if(msg){d.innerHTML=`<li class="msg">${esc(msg)}</li>`;return}
+  d.innerHTML=res.map((c,i)=>{const f=face(c);return `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===sel}"><div><b>${esc(c.name)}</b><small>${esc(c.type_line)}</small></div><span class="cost">${syms(f.mana_cost||c.mana_cost||"")}</span></li>`}).join("");
+  if(sel>=0){$("q").setAttribute("aria-activedescendant","o"+sel);const el=$("o"+sel);el&&el.scrollIntoView({block:"nearest"})}
+}
+async function search(text){
+  const t=text.replace(/["():<>=!]/g," ").trim();
+  if(t.length<2){closeDrop();return}
+  if(ctrl)ctrl.abort();ctrl=new AbortController();
+  drawDrop("Searching…");
+  try{
+    const r=await fetch(API+"/cards/search?order=edhrec&unique=cards&q="+encodeURIComponent("is:commander game:paper "+t),{signal:ctrl.signal});
+    if(r.status===404){res=[];drawDrop("No commanders match that");return}
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();res=j.data.slice(0,8);sel=res.length?0:-1;drawDrop();
+  }catch(e){if(e.name!=="AbortError")drawDrop("Search failed. Check your connection.")}
+}
+$("q").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>search(e.target.value),260)});
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"&&res.length){e.preventDefault();sel=(sel+1)%res.length;drawDrop()}
+  else if(e.key==="ArrowUp"&&res.length){e.preventDefault();sel=(sel-1+res.length)%res.length;drawDrop()}
+  else if(e.key==="Enter"){e.preventDefault();if(sel>=0&&res[sel])guess(res[sel])}
+  else if(e.key==="Escape")closeDrop();
+});
+$("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();guess(res[+li.dataset.i])}});
+$("q").addEventListener("blur",()=>setTimeout(closeDrop,150));
+$("skip").addEventListener("click",()=>{if(G.card&&!G.done)advance(null)});
+
+function preview(i){const c=G.art[norm(G.p.c[i][0])];if(!c)return;$("ovImg").src=img(c,"normal");$("ovImg").alt=c.name;$("ov").classList.add("on")}
+$("list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)preview(+r.dataset.i)});
+$("list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();preview(+r.dataset.i)}});
+$("ov").addEventListener("click",()=>$("ov").classList.remove("on"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("ov").classList.remove("on")});
+
+drawStats();order=shuffle(POOL.slice());newRound();
+}
+</script>
+</body>
+</html>
