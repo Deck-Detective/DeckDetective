@@ -10,22 +10,22 @@
 <meta name="theme-color" content="#1c1b1a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: a quiet game table; calm, neutral, the cards do the talking.
+VOICE: a quiet game table with a detective's flourish; calm base, one confident accent, theatrical payoffs.
 IDEA: an evidence board; the case file (guess and clues) on top, the ten cards pinned below like EDHREC's grid.
 PICTURE: the ten High Lift cards as real card images, each with its lift and inclusion beneath.
-COLOUR and TYPE: warm stone greys, ink for emphasis, no loud accent; Cinzel for titles, Figtree for the rest.
+COLOUR and TYPE: warm paper greys, deep teal accent for action and progress; Fraunces for titles and stamps, Figtree for the rest.
 LAYOUT: guess box left and hints right on top; card grid 5 wide below, stepping down to 4, 3 and 2.
 */
-:root{color-scheme:light dark;--bg:light-dark(#fafaf9,#161615);--panel:light-dark(#f1f0ee,#201f1e);--line:light-dark(#e2e0dc,#34322f);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#6b6863,#a29f99);--soft:light-dark(#e8e6e2,#2b2a28);--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--soft:light-dark(#e7e3da,#2c2a27);--acc:light-dark(#0d6b6b,#5ec4bd);--accInk:light-dark(#ffffff,#0c1d1c);--accSoft:light-dark(#d7ebe8,#173431);--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px;border-bottom:1px solid var(--line);max-width:1320px;margin:0 auto}
-h1{font:800 clamp(28px,4vw,40px)/1.05 Cinzel,serif;margin:0;letter-spacing:.01em}
+h1{font:800 clamp(28px,4vw,40px)/1.05 Fraunces,Georgia,serif;margin:0;letter-spacing:.01em}
 h1 span{color:var(--mute)}
 .sub{margin:4px 0 0;color:var(--mute);font-size:15px}
 .stats{display:grid;gap:2px;justify-items:start}
@@ -35,12 +35,12 @@ h1 span{color:var(--mute)}
 .stat small{color:var(--mute);font-size:13px}
 .hdr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .helpbtn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
-.helpbtn:hover{color:var(--ink);border-color:var(--ink)}.helpbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.helpbtn:hover{color:var(--acc);border-color:var(--acc)}.helpbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .modal{position:fixed;inset:0;z-index:30;display:grid;padding:16px;background:rgba(12,12,11,.6);overflow-y:auto}
 .modal[hidden]{display:none}
 .mbox{width:min(560px,100%);background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 70px rgba(0,0,0,.35);animation:rise .35s ease;margin:auto}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-.mbox h2{font:800 clamp(26px,4vw,32px)/1.1 Cinzel,serif;margin:0 0 10px}
+.mbox h2{font:800 clamp(26px,4vw,32px)/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
 .mbox .lead{font-size:17px;margin:0 0 18px}
 .mbox h3{font-size:14px;color:var(--mute);margin:18px 0 6px}
 .mbox ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
@@ -54,26 +54,28 @@ h1 span{color:var(--mute)}
 @media(max-width:480px){.mbox .modesx{grid-template-columns:minmax(0,1fr)}}
 .modes{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .modes button{height:40px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
-.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.modes button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .modes button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cd{font-size:14px}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
 main{padding:clamp(18px,3vw,32px) max(4vw,16px);max-width:1320px;margin:0 auto;display:grid;gap:clamp(22px,3vw,36px)}
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,2.5vw,32px);align-items:start}
-h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
+h2{font:600 21px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
 .note{color:var(--mute);font-size:14px;margin:0 0 12px}
 .guess{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.guess label{font:600 21px/1.15 Cinzel,serif;display:block;margin-bottom:10px}
+.guess label{font:600 21px/1.15 Fraunces,Georgia,serif;display:block;margin-bottom:10px}
+.caseno{display:block;font:700 13px/1 Figtree,system-ui,sans-serif;color:var(--acc);margin-bottom:6px}.caseno:empty{display:none}
 .field{display:flex;gap:8px}
 .field input{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
-.field input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--soft)}
+.field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
 .btn{height:48px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.pri:hover{filter:brightness(1.08)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .drop{position:absolute;left:16px;right:16px;top:calc(100% - 8px);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;max-height:340px;overflow:auto}
 .drop li{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer}
-.drop li[aria-selected=true],.drop li:hover{background:var(--soft)}
+.drop li[aria-selected=true],.drop li:hover{background:var(--accSoft)}
 .drop small{color:var(--mute);display:block;font-size:13px}
 .drop .msg{color:var(--mute);cursor:default}
 .ms{width:1em;height:1em;vertical-align:-.12em;margin:0 1px}
@@ -95,7 +97,8 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
 .hint .v{margin-top:3px;font-size:17px}
 .hint.locked{background:transparent;border-style:dashed}
 .hint.locked .v{color:var(--mute);font-size:14px}
-.hint.new{animation:pop .5s ease}
+.hint.new{animation:flip .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0;border-color:var(--acc)}
+@keyframes flip{0%{transform:perspective(700px) rotateX(-85deg);opacity:0;background:var(--accSoft)}60%{opacity:1;background:var(--accSoft)}}
 @keyframes pop{from{background:var(--soft)}}
 .det{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 18px;margin:4px 0 0}
 .det dt{font-size:12px;color:var(--mute);font-weight:700}
@@ -106,11 +109,15 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
 .pips .ms{width:1.4em;height:1.4em}
 .end{border:2px solid var(--bad);border-radius:14px;padding:clamp(16px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr);gap:18px;background:var(--panel)}
 .end.win{border-color:var(--ok)}
-.end img{width:min(340px,100%);aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:0 auto;background:var(--soft);box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.18);animation:pop .5s ease}
-.end h3{margin:0 0 4px;font:600 21px/1.2 Cinzel,serif}
+.evid{position:relative;width:min(340px,100%);margin:0 auto}
+.end img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:0 auto;background:var(--soft);box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.18);animation:pop .5s ease}
+.end h3{margin:0 0 4px;font:600 21px/1.2 Fraunces,Georgia,serif}
+.stamp{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-12deg);font:800 clamp(24px,4.6vw,36px)/1 Fraunces,Georgia,serif;letter-spacing:.04em;padding:10px 18px 8px;border:4px double currentColor;border-radius:10px;color:var(--bad);background:color-mix(in srgb,var(--bg) 78%,transparent);white-space:nowrap;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) .35s both}
+.end.win .stamp{color:var(--ok)}
+@keyframes stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2.4)}}
 .end p{margin:0 0 12px;color:var(--mute)}
 .end .acts{display:flex;gap:8px;flex-wrap:wrap}
-.end a{color:var(--ink);font-weight:700;align-self:center}
+.end a{color:var(--acc);font-weight:700;align-self:center}
 .err{color:var(--bad);font-weight:600;grid-column:1/-1}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
 .tile{cursor:pointer;border-radius:12px;outline-offset:3px}
@@ -125,15 +132,15 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
 .meta b{font-size:18px}
 .meta small{color:var(--mute);font-size:13px;white-space:nowrap}
 .bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .ov{position:fixed;inset:0;background:rgba(12,12,11,.75);display:none;place-items:center;z-index:20;padding:20px}
 .ov.on{display:grid}
 .ov img{width:min(340px,86vw);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .foot{color:var(--mute);font-size:13px;padding:8px max(4vw,16px) 28px;max-width:1320px;margin:0 auto}
-.foot a{color:inherit}
+.foot a{color:var(--acc)}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.pick{grid-template-columns:110px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hints{grid-template-columns:minmax(0,1fr)}.end img{width:min(280px,100%)}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
+@media(max-width:560px){.pick{grid-template-columns:110px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hints{grid-template-columns:minmax(0,1fr)}.evid{width:min(280px,100%)}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -152,7 +159,7 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
     <div>
       <div id="endBox"></div>
       <div class="guess" id="guessBox">
-        <label for="q">Name the commander</label>
+        <label for="q"><span class="caseno" id="caseno"></span>Name the commander</label>
         <div class="field">
           <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing any commander…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
           <button class="btn" id="skip" type="button">Next hint</button>
@@ -328,6 +335,7 @@ function setMode(m){
 }
 function render(){
   $("q").value="";closeDrop();clearPick();
+  $("caseno").textContent=G.mode==="daily"?`Daily case #${G.day+1}`:"";
   $("round").textContent=G.mode==="daily"
     ?`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
     :`Infinite mode. Random picks from ${POOL.length.toLocaleString("en-US")} commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
@@ -387,7 +395,7 @@ function hintBody(k){
 }
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done);
-    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${k===5?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
+    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${k===5&&!(G.done&&G.win)?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
   const sk=$("skip");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
 }
 function drawLog(){$("log").innerHTML=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`).join("")}
@@ -432,7 +440,7 @@ function shareText(){
 function renderEnd(){
   $("guessBox").hidden=true;
   const c=G.card,hints=G.stage,daily=G.mode==="daily",wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}"><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${daily?`<button class="btn pri" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Copy result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}"><span class="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${daily?`<button class="btn pri" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Copy result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
   if(daily){
     $("toInf").onclick=()=>setMode("infinite");
     $("share").onclick=async()=>{const b=$("share");try{await navigator.clipboard.writeText(shareText());b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent="Copy result"},1800)};
