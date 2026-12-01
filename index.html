@@ -195,7 +195,7 @@ async function loadData(){
   }catch(e){POOL=FALLBACK;SCHED={}}
 }
 const API="https://api.scryfall.com";
-const HINTS=["Color identity","Mana cost","Power / toughness","Type line","Rules text","Full card"];
+const HINTS=["Color identity","Mana cost","Set · year","Type line","Rules text","Full card"];
 const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -280,15 +280,22 @@ function render(){
   drawList();drawHints();drawLog();
   if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
 }
+/* Earliest paper printing (Scryfall's not:reprint), skipping promos when a regular printing exists */
+async function firstPrint(name){
+  try{const j=await sf("/cards/search?unique=prints&order=released&dir=asc&q="+encodeURIComponent(`!"${name.replace(/"/g,"")}" not:reprint game:paper`));
+    const d=(j&&j.data)||[];return d.find(x=>!x.promo)||d[0]||null}catch(e){return null}
+}
 async function load(g){
   const p=g.p;g.err=null;
   try{
-    const [card,col]=await Promise.all([
+    const [card,col,first]=await Promise.all([
       sf("/cards/named?exact="+encodeURIComponent(p.n)),
       sf("/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:p.c.map(x=>({name:x[0]}))})})
+    ,
+      firstPrint(p.n)
     ]);
     if(!card)throw new Error("not found");
-    g.card=card;
+    g.card=card;g.first=first||card;
     (col&&col.data||[]).forEach(c=>{g.art[norm(c.name)]=c;if(c.card_faces)c.card_faces.forEach(f=>{g.art[norm(f.name)]=g.art[norm(f.name)]||c})});
   }catch(e){g.err=e.message}
   if(G!==g)return;
@@ -307,7 +314,7 @@ function hintBody(k){
   const c=G.card,f=face(c);
   if(k===0){const ci=c.color_identity||[];return `<div class="pips">${ci.length?ci.map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join(""):`<img class="ms" src="${symUrl("C")}" alt="{C}">`}<span>${ci.length?ci.map(x=>COLORS[x]).join(" · "):"Colorless"}</span></div>`}
   if(k===1){const mc=f.mana_cost||c.mana_cost||"";return mc?`<span class="cost">${syms(mc)}</span> <span style="color:var(--mute);font-size:14px">· mana value ${esc(c.cmc)}</span>`:"No mana cost"}
-  if(k===2){if(f.power!=null)return `${esc(f.power)} / ${esc(f.toughness)}`;if(f.loyalty!=null)return `Loyalty ${esc(f.loyalty)} (not a creature)`;return "No power or toughness"}
+  if(k===2){const fp=G.first||c;return `${esc(String(fp.set||"").toUpperCase())} · ${esc(String(fp.released_at||"").slice(0,4))}`}
   if(k===3)return esc(f.type_line||c.type_line);
   if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
