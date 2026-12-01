@@ -287,7 +287,7 @@ function render(){
   $("q").value="";closeDrop();clearPick();
   $("round").textContent=G.mode==="daily"
     ?`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
-    :`Infinite mode, case ${infCount}. Random picks from ${POOL.length.toLocaleString("en-US")} commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
+    :`Infinite mode. Random picks from ${POOL.length.toLocaleString("en-US")} commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
   drawList();drawHints();drawLog();
   if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
 }
@@ -338,7 +338,6 @@ function hintBody(k){
     ["EDHREC decks",G.p.decks?Number(G.p.decks).toLocaleString("en-US"):""],
     ["First printed in",esc(fp.set_name||"")],
     ["Artist",esc(fp.artist||c.artist||"")],
-    ["Keywords",esc((c.keywords||[]).join(", "))],
     ["Price",c.prices&&c.prices.usd?"$"+esc(c.prices.usd):""]
   ].filter(r=>r[1]);
   return `<dl class="det">${rows.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
