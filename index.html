@@ -137,9 +137,19 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .meta small{color:var(--mute);font-size:13px;white-space:nowrap}
 .bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.ov{position:fixed;inset:0;background:rgba(12,12,11,.75);display:none;place-items:center;z-index:20;padding:20px}
+.ov{position:fixed;inset:0;background:rgba(12,12,11,.78);display:none;place-items:center;z-index:20;padding:20px;overflow-y:auto}
 .ov.on{display:grid}
-.ov img{width:min(340px,86vw);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ovbox{display:grid;gap:12px;justify-items:center;margin:auto}
+.ov img{width:min(360px,86vw,calc((100vh - 120px)*488/680));aspect-ratio:488/680;border-radius:4.75%/3.5%;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#2b2a28}
+.ov img.flipin{animation:cardflip .45s ease}
+@keyframes cardflip{0%{transform:perspective(900px) rotateY(90deg)}100%{transform:none}}
+.ovbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ovbar .btn{height:42px;background:rgba(255,255,255,.95);color:#1c1b1a;border-color:transparent}
+.ovbar .btn.pri{background:var(--acc);color:var(--accInk)}
+.ovbar a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.zoom{cursor:zoom-in}
+.dfc{position:absolute;top:8px;right:8px;background:rgba(20,20,19,.82);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none}
+.face{position:relative}
 .foot{color:var(--mute);font-size:13px;padding:8px max(4vw,16px) 28px;max-width:1320px;margin:0 auto}
 .foot a{color:var(--acc)}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -189,7 +199,16 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 
 <p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/bonzanin/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 
-<div class="ov" id="ov" role="dialog" aria-label="Card preview"><img id="ovImg" alt=""></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
+  <div class="ovbox">
+    <img id="ovImg" alt="">
+    <div class="ovbar">
+      <button type="button" class="btn pri" id="ovFlip" hidden>Show back</button>
+      <a class="btn" id="ovLink" href="https://scryfall.com" target="_blank" rel="noopener">View on Scryfall</a>
+      <button type="button" class="btn" id="ovClose">Close</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
   <div class="mbox">
@@ -373,7 +392,7 @@ function persist(){if(G.mode!=="daily")return;S.d={day:G.day,stage:G.stage,log:G
 function drawList(){
   const max=Math.max(...G.p.c.map(x=>x[2]));
   $("list").innerHTML=G.p.c.map(([name,inc,lift],i)=>{const c=G.art[norm(name)];const a=c?img(c,"normal"):"";
-    return `<li class="tile" tabindex="0" data-i="${i}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="face">${a?`<img src="${esc(a)}" alt="" loading="lazy">`:`<span>${esc(name)}</span>`}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
+    return `<li class="tile" tabindex="0" data-i="${i}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="face">${a?`<img src="${esc(a)}" alt="" loading="lazy">`:`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
   requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
 }
 function hintBody(k){
@@ -416,9 +435,10 @@ function choose(c){
   closeDrop();$("q").value="";pending=c;
   const f=face(c),src=img(c,"normal"),dup=G.guessed.has(c.oracle_id);
   const box=$("pick");box.hidden=false;
-  box.innerHTML=`${src?`<img src="${esc(src)}" alt="${esc(c.name)}">`:`<div></div>`}<div><h3>${esc(c.name)}</h3><small>${esc(f.type_line||c.type_line||"")}</small>${dup?`<p class="note">You've already guessed this one.</p>`:""}<div class="acts"><button class="btn pri" id="submitGuess" type="button"${dup?" disabled":""}>Submit guess</button><button class="btn" id="cancelGuess" type="button">Cancel</button></div></div>`;
+  box.innerHTML=`${src?`<img src="${esc(src)}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="pickImg" tabindex="0" role="button">`:`<div></div>`}<div><h3>${esc(c.name)}</h3><small>${esc(f.type_line||c.type_line||"")}</small>${dup?`<p class="note">You've already guessed this one.</p>`:""}<div class="acts"><button class="btn pri" id="submitGuess" type="button"${dup?" disabled":""}>Submit guess</button><button class="btn" id="cancelGuess" type="button">Cancel</button></div></div>`;
   $("submitGuess").onclick=()=>{const p=pending;clearPick();guess(p)};
   $("cancelGuess").onclick=()=>{clearPick();$("q").focus()};
+  const pi=$("pickImg");if(pi){pi.onclick=()=>openCard(c);pi.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(c)}}}
   if(!dup)$("submitGuess").focus();
 }
 function clearPick(){pending=null;const b=$("pick");b.hidden=true;b.innerHTML=""}
@@ -446,8 +466,9 @@ function toggleStamp(){const box=document.querySelector(".evid"),b=$("stampBtn")
 function renderEnd(){
   $("guessBox").hidden=true;
   const c=G.card,hints=G.stage,daily=G.mode==="daily",wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${daily?`<button class="btn pri" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Copy result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
-  $("stampBtn").onclick=toggleStamp;$("stamp").onclick=toggleStamp;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${daily?`<button class="btn pri" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Copy result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
+  $("stampBtn").onclick=toggleStamp;
+  $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
   if(daily){
     $("toInf").onclick=()=>setMode("infinite");
     $("share").onclick=async()=>{const b=$("share");try{await navigator.clipboard.writeText(shareText());b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent="Copy result"},1800)};
@@ -490,11 +511,28 @@ $("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]
 $("q").addEventListener("blur",()=>setTimeout(closeDrop,150));
 $("skip").addEventListener("click",()=>{if(G&&G.card&&!G.done)advance(null)});
 
-function preview(i){if(!G)return;const c=G.art[norm(G.p.c[i][0])];if(!c)return;$("ovImg").src=img(c,"normal");$("ovImg").alt=c.name;$("ov").classList.add("on")}
+/* Card viewer: any Scryfall card object (or just a name), with a Scryfall link and a flip for double-faced cards */
+const faces=c=>c&&!c.image_uris&&Array.isArray(c.card_faces)&&c.card_faces.length>1&&c.card_faces.every(f=>f.image_uris)?c.card_faces:null;
+const sfLink=(c,name)=>c&&typeof c.scryfall_uri==="string"&&c.scryfall_uri.startsWith("https://scryfall.com/")?c.scryfall_uri:"https://scryfall.com/search?q="+encodeURIComponent(`!"${name||(c&&c.name)||""}"`);
+let view=null,viewFrom=null;
+function showFace(anim){const fs=faces(view.c),f=fs?fs[view.side]:view.c,im=$("ovImg");
+  im.src=fs?f.image_uris.normal:img(view.c,"normal");im.alt=f.name||view.c.name||"";
+  if(anim){im.classList.remove("flipin");void im.offsetWidth;im.classList.add("flipin")}
+  const fb=$("ovFlip");fb.hidden=!fs;if(fs)fb.textContent=view.side?"Show front":"Show back"}
+function openCard(c,name){
+  if(!c&&!name)return;viewFrom=document.activeElement;
+  if(!c||!img(c,"normal")){window.open(sfLink(null,name),"_blank","noopener");return}
+  view={c,side:0};showFace(false);$("ovLink").href=sfLink(c,name);
+  $("ov").classList.add("on");$("ovClose").focus({preventScroll:true})}
+function closeCard(){$("ov").classList.remove("on");view=null;if(viewFrom&&viewFrom.focus)viewFrom.focus({preventScroll:true})}
+function preview(i){if(!G)return;const name=G.p.c[i][0];openCard(G.art[norm(name)],name)}
 $("list").addEventListener("click",e=>{const r=e.target.closest(".tile");if(r)preview(+r.dataset.i)});
 $("list").addEventListener("keydown",e=>{const r=e.target.closest(".tile");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();preview(+r.dataset.i)}});
-$("ov").addEventListener("click",()=>$("ov").classList.remove("on"));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("ov").classList.remove("on");if(!$("intro").hidden)closeIntro()}});
+$("ov").addEventListener("click",e=>{if(e.target===$("ov")||e.target===$("ovImg")&&!faces(view&&view.c))closeCard()});
+$("ovImg").addEventListener("click",()=>{if(view&&faces(view.c)){view.side^=1;showFace(true)}});
+$("ovFlip").addEventListener("click",()=>{if(view){view.side^=1;showFace(true)}});
+$("ovClose").addEventListener("click",closeCard);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("intro").hidden)closeIntro()}});
 /* One-time welcome: shown on a first visit, reopened from "How to play" */
 let introFrom=null;
 function openIntro(){introFrom=document.activeElement;$("intro").hidden=false;document.body.style.overflow="hidden";$("intro").scrollTop=0;$("introGo").focus({preventScroll:true})}
