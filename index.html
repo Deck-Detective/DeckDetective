@@ -54,6 +54,12 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
 .drop .msg{color:var(--mute);cursor:default}
 .ms{width:1em;height:1em;vertical-align:-.12em;margin:0 1px}
 .cost .ms{width:1.15em;height:1.15em}
+.pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);animation:pop .35s ease}
+.pick[hidden]{display:none}
+.pick img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;background:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.pick h3{margin:0;font-size:17px;line-height:1.25}
+.pick small{display:block;color:var(--mute);font-size:14px;margin:2px 0 12px}
+.pick .acts{display:flex;gap:8px;flex-wrap:wrap}
 .log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .log:empty{display:none}
 .chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);text-decoration:line-through;color:var(--mute)}
@@ -99,7 +105,7 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
 .foot a{color:inherit}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hints{grid-template-columns:minmax(0,1fr)}.end{grid-template-columns:minmax(0,1fr)}.end img{width:170px}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
+@media(max-width:560px){.pick{grid-template-columns:110px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hints{grid-template-columns:minmax(0,1fr)}.end{grid-template-columns:minmax(0,1fr)}.end img{width:170px}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -124,6 +130,7 @@ h2{font:600 21px/1.15 Cinzel,serif;margin:0 0 4px}
           <button class="btn" id="skip" type="button">Next hint</button>
         </div>
         <ul class="drop" id="drop" role="listbox" hidden></ul>
+        <div class="pick" id="pick" hidden aria-live="polite"></div>
         <div class="log" id="log" aria-live="polite"></div>
       </div>
     </div>
@@ -266,7 +273,7 @@ function setMode(m){
   render();if(!G.card)load(G);
 }
 function render(){
-  $("q").value="";closeDrop();
+  $("q").value="";closeDrop();clearPick();
   $("round").textContent=G.mode==="daily"
     ?`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
     :`Infinite mode, case ${infCount}. Random picks from ${POOL.length.toLocaleString("en-US")} commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
@@ -315,10 +322,23 @@ function drawHints(fresh){
 function drawLog(){$("log").innerHTML=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`).join("")}
 
 function advance(label){
+  clearPick();
   G.log.push(label);G.stage++;drawLog();
   if(G.stage>=6){finish(false);return}
   persist();drawHints(G.stage-1);
 }
+let pending=null;
+function choose(c){
+  if(!G||!G.card||G.done||!c)return;
+  closeDrop();$("q").value="";pending=c;
+  const f=face(c),src=img(c,"normal"),dup=G.guessed.has(c.oracle_id);
+  const box=$("pick");box.hidden=false;
+  box.innerHTML=`${src?`<img src="${esc(src)}" alt="${esc(c.name)}">`:`<div></div>`}<div><h3>${esc(c.name)}</h3><small>${esc(f.type_line||c.type_line||"")}</small>${dup?`<p class="note">You've already guessed this one.</p>`:""}<div class="acts"><button class="btn pri" id="submitGuess" type="button"${dup?" disabled":""}>Submit guess</button><button class="btn" id="cancelGuess" type="button">Cancel</button></div></div>`;
+  $("submitGuess").onclick=()=>{const p=pending;clearPick();guess(p)};
+  $("cancelGuess").onclick=()=>{clearPick();$("q").focus()};
+  if(!dup)$("submitGuess").focus();
+}
+function clearPick(){pending=null;const b=$("pick");b.hidden=true;b.innerHTML=""}
 function guess(c){
   if(!G||!G.card||G.done)return;
   closeDrop();$("q").value="";
@@ -377,10 +397,10 @@ $("q").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>sea
 $("q").addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"&&res.length){e.preventDefault();sel=(sel+1)%res.length;drawDrop()}
   else if(e.key==="ArrowUp"&&res.length){e.preventDefault();sel=(sel-1+res.length)%res.length;drawDrop()}
-  else if(e.key==="Enter"){e.preventDefault();if(sel>=0&&res[sel])guess(res[sel])}
+  else if(e.key==="Enter"){e.preventDefault();if(sel>=0&&res[sel])choose(res[sel])}
   else if(e.key==="Escape")closeDrop();
 });
-$("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();guess(res[+li.dataset.i])}});
+$("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();choose(res[+li.dataset.i])}});
 $("q").addEventListener("blur",()=>setTimeout(closeDrop,150));
 $("skip").addEventListener("click",()=>{if(G&&G.card&&!G.done)advance(null)});
 

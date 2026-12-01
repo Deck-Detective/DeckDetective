@@ -1,6 +1,15 @@
 // Builds commanders.json for Deck Detective: the most-played commanders (Scryfall's EDHREC order)
 // with each one's top 10 EDHREC "High Lift Cards".
 //
+// Each commander entry:
+//   n      name                      s      EDHREC page slug
+//   set    set code of its first printing (e.g. "cmr")
+//   year   year of its first printing
+//   rarity rarity of its first printing: common / uncommon / rare / mythic (or special / bonus)
+//   rank   Scryfall's EDHREC popularity rank (1 = most played)
+//   decks  number of EDHREC decks with this commander
+//   c      High Lift cards: [name, % of decks, lift]
+//
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
 // Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=300  DAILY_AHEAD=60
 //
@@ -45,13 +54,14 @@ async function getJSON(url, tries = 3) {
 }
 
 // Commanders from most to least played, 175 per Scryfall page.
+// prefer:oldest makes Scryfall return each card's first printing, so set/year/rarity are the originals.
 async function* candidates() {
   let url = "https://api.scryfall.com/cards/search?order=edhrec&unique=cards&q=" +
-    encodeURIComponent("is:commander game:paper -t:background");
+    encodeURIComponent("is:commander game:paper -t:background prefer:oldest");
   while (url) {
     const page = await getJSON(url);
     if (!page) return;
-    for (const c of page.data) yield c.name;
+    for (const c of page.data) yield c;
     url = page.has_more ? page.next_page : null;
     await sleep(150);
   }
@@ -60,8 +70,9 @@ async function* candidates() {
 const commanders = [];
 let skipped = 0;
 
-for await (const name of candidates()) {
+for await (const card of candidates()) {
   if (commanders.length >= TARGET) break;
+  const name = card.name;
   const s = slug(name);
   let page;
   try {
@@ -83,6 +94,11 @@ for await (const name of candidates()) {
   commanders.push({
     n: name,
     s,
+    set: card.set,
+    year: card.released_at ? Number(card.released_at.slice(0, 4)) : null,
+    rarity: card.rarity,
+    rank: card.edhrec_rank ?? null,
+    decks,
     c: cards.map((c) => [c.name, round((c.num_decks / c.potential_decks) * 100), round(c.lift)]),
   });
   if (commanders.length % 50 === 0) console.log(`${commanders.length} commanders so far (${skipped} skipped)`);
