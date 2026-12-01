@@ -7,7 +7,7 @@ on:
         description: "How many commanders"
         default: "2000"
   schedule:
-    - cron: "23 8 1 * *"      # also refresh on the 1st of every month
+    - cron: "23 8 * * 1"      # every Monday at 08:23 UTC (3:23 AM Eastern)
 
 permissions:
   contents: write
