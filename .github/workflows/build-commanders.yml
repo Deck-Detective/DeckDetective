@@ -1,0 +1,32 @@
+name: Build commander list
+
+on:
+  workflow_dispatch:          # "Run workflow" button on the Actions tab
+    inputs:
+      count:
+        description: "How many commanders"
+        default: "2000"
+  schedule:
+    - cron: "23 8 1 * *"      # also refresh on the 1st of every month
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-commanders.mjs
+        env:
+          COUNT: ${{ github.event.inputs.count || '2000' }}
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add commanders.json
+          git diff --cached --quiet || (git commit -m "Update commander list" && git push)
