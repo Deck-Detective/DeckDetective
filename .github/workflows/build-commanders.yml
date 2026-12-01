@@ -17,11 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
-      - run: node scripts/build-commanders.mjs
+          node-version: 24
+      - name: Build commanders.json
+        run: node scripts/build-commanders.mjs
         env:
           COUNT: ${{ github.event.inputs.count || '2000' }}
       - name: Commit if changed
@@ -29,4 +30,8 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add commanders.json
-          git diff --cached --quiet || (git commit -m "Update commander list" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Update commander list"
+          # The build takes ~20 minutes; pick up anything pushed to main in the meantime.
+          git pull --rebase origin main
+          git push
