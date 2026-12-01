@@ -2,14 +2,22 @@
 // with each one's top 10 EDHREC "High Lift Cards".
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
-// Options (environment variables): COUNT=2000  MIN_DECKS=100
+// Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=300  DAILY_AHEAD=60
+//
+// It also keeps the daily schedule: one commander per day (midnight Eastern), DAILY_AHEAD days ahead,
+// drawn from the DAILY_TOP most-played commanders with no repeat within a year. Days already in the
+// schedule are never changed, so every player sees the same daily even when the list is rebuilt.
 // Takes roughly 15–20 minutes for 2000 commanders, because it waits between requests to be polite to EDHREC.
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
 const OUT = "commanders.json";
+const DAILY_TOP = Number(process.env.DAILY_TOP || 300);
+const DAILY_AHEAD = Number(process.env.DAILY_AHEAD || 60);
+const NO_REPEAT_DAYS = 365;
+const EPOCH = Date.UTC(2026, 11, 1); // daily case #1 = 1 December 2026 (must match index.html)
 const HEADERS = { "User-Agent": "DeckDetective/1.0 (+https://deckdetective.com)", Accept: "application/json" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -86,5 +94,36 @@ if (commanders.length < 25) {
   process.exit(1);
 }
 
-await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), commanders }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped).`);
+// ---- Daily schedule ----
+// Today's date in America/New_York, as a day number counted from EPOCH.
+function easternDay(date = new Date()) {
+  const p = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(date).forEach((x) => (p[x.type] = x.value));
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day) - EPOCH) / 864e5);
+}
+let prev = {};
+try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
+const today = easternDay();
+const daily = {};
+for (const [d, entry] of Object.entries(prev.daily || {})) if (+d >= today - 1 && entry?.n) daily[d] = entry; // keep yesterday onward, untouched
+const history = (prev.history || []).filter(([d]) => d >= today - NO_REPEAT_DAYS);
+for (const [d, e] of Object.entries(daily)) if (!history.some(([hd]) => hd === +d)) history.push([+d, e.n]);
+const used = new Set(history.map(([, n]) => n));
+const top = commanders.slice(0, DAILY_TOP);
+let bag = top.filter((c) => !used.has(c.n));
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+shuffle(bag);
+let added = 0;
+for (let d = today; d <= today + DAILY_AHEAD; d++) {
+  if (daily[d]) continue;
+  if (!bag.length) bag = shuffle(top.filter((c) => c.n !== daily[d - 1]?.n)); // pool exhausted: allow repeats, never back-to-back
+  const c = bag.pop();
+  daily[d] = c; // a frozen copy: later rebuilds can't change a scheduled day's cards
+  history.push([d, c.n]);
+  added++;
+}
+history.sort((a, b) => a[0] - b[0]);
+
+await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), epoch: "2026-12-01", daily, history, commanders }));
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped). Daily schedule: ${added} new days, covered through day ${today + DAILY_AHEAD}.`);
