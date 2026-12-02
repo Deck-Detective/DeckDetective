@@ -114,6 +114,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .det dt{font-size:12px;color:var(--mute);font-weight:700}
 .det dd{margin:0;font-size:15px}
 .det div{min-width:0}
+.setname{display:block;font-size:13px;color:var(--mute);margin-top:1px}
 .oracle p{margin:.2em 0;font-size:15px}
 .pips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pips .ms{width:1.4em;height:1.4em}
@@ -428,7 +429,9 @@ function hintBody(k){
   const c=G.card,f=face(c);
   if(k===0){const ci=c.color_identity||[];return `<div class="pips">${ci.length?ci.map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join(""):`<img class="ms" src="${symUrl("C")}" alt="{C}">`}<span>${ci.length?ci.map(x=>COLORS[x]).join(" · "):"Colorless"}</span></div>`}
   if(k===1){const mc=f.mana_cost||c.mana_cost||"";return mc?`<span class="cost">${syms(mc)}</span> <span style="color:var(--mute);font-size:14px">· mana value ${esc(c.cmc)}</span>`:"No mana cost"}
-  if(k===2){const fp=G.first||c,set=G.p.set||fp.set||"",yr=G.p.year||String(fp.released_at||"").slice(0,4);return `${esc(String(set).toUpperCase())} · ${esc(yr)}`}
+  if(k===2){const fp=G.first||c,set=G.p.set||fp.set||"",yr=G.p.year||String(fp.released_at||"").slice(0,4);
+    const nm=fp.set_name&&String(fp.set||"").toLowerCase()===String(set).toLowerCase()?fp.set_name:"";
+    return `${esc(String(set).toUpperCase())} · ${esc(yr)}${nm?`<small class="setname">${esc(nm)}</small>`:""}`}
   if(k===3)return esc(f.type_line||c.type_line);
   if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
