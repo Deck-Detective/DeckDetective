@@ -1,5 +1,7 @@
 # Deck Detective
 
+![AI-DECLARATION: auto](https://img.shields.io/badge/䷼%20AI--DECLARATION-auto-ede9fe?labelColor=ede9fe)
+
 A daily guessing game for Magic: The Gathering Commander players. You're shown the ten cards that turn up far more often in one commander's decks than anywhere else, and you have to name the commander.
 
 ## How to play
@@ -75,6 +77,10 @@ If a run collects fewer than 25 commanders, the script exits without touching th
 ## Deployment
 
 The site is hosted on Cloudflare Pages, connected to this repository. There's no build command, and the output directory is the repo root. Every push to `main`, including the weekly Action's commit, redeploys automatically.
+
+## AI disclosure
+
+This project was built with substantial AI assistance. See [AI-DECLARATION.md](AI-DECLARATION.md) for what was done by the author and what by AI.
 
 ## License
 
