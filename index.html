@@ -102,7 +102,9 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .pick h3{margin:0;font-size:17px;line-height:1.25}
 .pick small{display:block;color:var(--mute);font-size:14px;margin:2px 0 12px}
 .pick .acts{display:flex;gap:8px;flex-wrap:wrap}
-.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.loglabel{font-size:13px;font-weight:700;color:var(--mute);margin-right:2px}
+.chip.win{text-decoration:none;color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);font-weight:600}
 .log:empty{display:none}
 .chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);text-decoration:line-through;color:var(--mute)}
 .chip.skip{text-decoration:none;font-style:italic}
@@ -112,6 +114,8 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .hint h3{margin:0;font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
 .hint .v{margin-top:3px;font-size:17px}
 .hint.locked{background:transparent;border-style:dashed}
+.hint.post{background:transparent;border-style:dashed}
+.hint .nn{font-weight:600;color:var(--ok)}
 .hint.locked .v{color:var(--mute);font-size:14px}
 .hint.new{animation:flip .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0;border-color:var(--acc)}
 @keyframes flip{0%{transform:perspective(700px) rotateX(-85deg);opacity:0;background:var(--accSoft)}60%{opacity:1;background:var(--accSoft)}}
@@ -211,8 +215,8 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
         </div>
         <ul class="drop" id="drop" role="listbox" hidden></ul>
         <div class="pick" id="pick" hidden aria-live="polite"></div>
-        <div class="log" id="log" aria-live="polite"></div>
       </div>
+      <div class="log" id="log" aria-live="polite"></div>
     </div>
     <div>
       <h2>Case file</h2>
@@ -479,11 +483,15 @@ function hintBody(k){
   return `<dl class="det">${rows.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 }
 function drawHints(fresh){
-  $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done);
-    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${k===5&&!(G.done&&G.win)?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
+  $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
+    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!(G.done&&G.win)?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
   const sk=$("skip");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
 }
-function drawLog(){$("log").innerHTML=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`).join("")}
+function drawLog(){
+  const chips=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`);
+  if(G.done&&G.win&&G.card)chips.push(`<span class="chip win">✓ ${esc(G.card.name)}</span>`);
+  $("log").innerHTML=chips.length?(G.done?`<span class="loglabel">Your guesses:</span>`:"")+chips.join(""):"";
+}
 
 function advance(label){
   clearPick();
@@ -514,11 +522,11 @@ function guess(c){
 }
 function finish(win){
   G.done=true;G.win=win;
-  if(G.mode==="daily"&&G.day!==today){persist();renderEnd();drawHints();return} /* past cases don't touch stats */
+  if(G.mode==="daily"&&G.day!==today){persist();renderEnd();drawHints();drawLog();return} /* past cases don't touch stats */
   const s=G.mode==="daily"?S.day:S.inf;s.played++;
   if(win){s.won++;s.streak=G.mode==="daily"&&s.lastWin!==G.day-1?1:s.streak+1;s.best=Math.max(s.best,s.streak);if(G.mode==="daily")s.lastWin=G.day}
   else s.streak=0;
-  persist();save();drawStats();renderEnd();drawHints();
+  persist();save();drawStats();renderEnd();drawHints();drawLog();
 }
 function shareText(){
   const sq=G.log.map(l=>l?"🟥":"⬜").join("")+(G.win?"🟩":"");
