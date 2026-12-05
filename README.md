@@ -19,6 +19,7 @@ A daily guessing game for Magic: The Gathering Commander players. You're shown t
 ### Modes
 
 - **Daily**: one commander for everyone, changing at midnight US Eastern time. You get one try, your progress is saved if you reload, and you can copy a spoiler-free result to share.
+- **Past cases**: in Daily mode, the case picker (or the ‹ › buttons) lets you play any earlier daily. Your progress on each is saved, and each case has its own link, like `#case-3`. Past cases don't count toward daily stats or streaks.
 - **Infinite**: random commanders from the full list, as many as you like. Today's daily never comes up here, so it can't be spoiled. Link straight to it with `#infinite`.
 
 Stats (played, win rate, streak, best) are kept separately for each mode, in the player's browser storage with a cookie as backup. There are no accounts and no server.
@@ -38,7 +39,7 @@ The site is a single static page with no build step and no backend.
 ### Data
 
 - **Commander list.** The build script walks Scryfall's commanders in EDHREC popularity order and fetches each one's EDHREC page data. It keeps the top 10 "High Lift Cards" plus the first printing's set, year and rarity. Commanders with fewer than 10 High Lift cards or too few decks are skipped. The default list is the 2,000 most-played commanders.
-- **Daily schedule.** The script also keeps a schedule 60 days ahead, with one commander per day picked from the 300 most-played and no repeats within a year. Each scheduled day stores a frozen copy of that commander's data. Rebuilds only add new days and never change existing ones, so every player gets the same daily even when the list updates.
+- **Daily schedule.** The script also keeps a schedule 60 days ahead, with one commander per day picked from the 500 most-played and no repeats within a year. Each scheduled day stores a frozen copy of that commander's data. Rebuilds only add new days and never change or remove existing ones, so every player gets the same daily even when the list updates.
 - **In the browser.** The game loads `commanders.json` and looks up today's date in US Eastern time to find the daily. Card images, search, hints and card details come live from the [Scryfall API](https://scryfall.com/docs/api). If `commanders.json` can't be loaded (for example when you open `index.html` straight from disk), the game falls back to a small built-in list of 25 commanders.
 
 ### Weekly update
@@ -69,7 +70,7 @@ Options are set with environment variables:
 |---|---|---|
 | `COUNT` | `2000` | How many commanders to include |
 | `MIN_DECKS` | `100` | Skip commanders with fewer EDHREC decks than this |
-| `DAILY_TOP` | `300` | Daily commanders are picked from this many most-played |
+| `DAILY_TOP` | `500` | Daily commanders are picked from this many most-played |
 | `DAILY_AHEAD` | `60` | How many days ahead the daily schedule is filled |
 
 If a run collects fewer than 25 commanders, the script exits without touching the existing file.

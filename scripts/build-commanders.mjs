@@ -11,11 +11,11 @@
 //   c      High Lift cards: [name, % of decks, lift]
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
-// Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=300  DAILY_AHEAD=60
+// Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=500  DAILY_AHEAD=60
 //
 // It also keeps the daily schedule: one commander per day (midnight Eastern), DAILY_AHEAD days ahead,
 // drawn from the DAILY_TOP most-played commanders with no repeat within a year. Days already in the
-// schedule are never changed, so every player sees the same daily even when the list is rebuilt.
+// schedule are never changed or removed, so every player sees the same daily even when the list is rebuilt.
 // Takes roughly 15–20 minutes for 2000 commanders, because it waits between requests to be polite to EDHREC.
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -23,7 +23,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
 const OUT = "commanders.json";
-const DAILY_TOP = Number(process.env.DAILY_TOP || 300);
+const DAILY_TOP = Number(process.env.DAILY_TOP || 500);
 const DAILY_AHEAD = Number(process.env.DAILY_AHEAD || 60);
 const NO_REPEAT_DAYS = 365;
 const EPOCH = Date.UTC(2026, 11, 1); // daily case #1 = 1 December 2026 (must match index.html)
@@ -122,7 +122,7 @@ let prev = {};
 try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
 const today = easternDay();
 const daily = {};
-for (const [d, entry] of Object.entries(prev.daily || {})) if (+d >= today - 1 && entry?.n) daily[d] = entry; // keep yesterday onward, untouched
+for (const [d, entry] of Object.entries(prev.daily || {})) if (entry?.n) daily[d] = entry; // keep every scheduled day, past ones too (the game's past-cases picker uses them), untouched
 const history = (prev.history || []).filter(([d]) => d >= today - NO_REPEAT_DAYS);
 for (const [d, e] of Object.entries(daily)) if (!history.some(([hd]) => hd === +d)) history.push([+d, e.n]);
 const used = new Set(history.map(([, n]) => n));
