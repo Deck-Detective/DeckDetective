@@ -525,7 +525,7 @@ let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid
 const SB_URL="https://ldxkiiyyebajsybvdemr.supabase.co",SB_KEY="sb_publishable_IYfniBCqLmW_q3SyAAU7gA_Dm871irY";
 const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 const PROVIDERS=[["discord","Discord"]]; /* add ["google","Google"] once Google sign-in is set up in Supabase */
-let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",lbTab="day",lbDay=0,modalFrom=null;
+let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",syncErr="",lbTab="day",lbDay=0,modalFrom=null;
 const save=()=>{const v=JSON.stringify(S);
   try{localStorage.setItem(KEY,v)}catch(e){}
   /* the cookie backup keeps only past-case results (no guess lists), to stay under the browser's cookie size limit */
@@ -1070,9 +1070,9 @@ async function pullAndMerge(first){
     if(data&&data.save&&data.save.inf){const before=JSON.stringify(S);S=mergeSaves(S,cleanSave(data.save));
       if(JSON.stringify(S)!==before){syncing=true;save();refreshAfterMerge()}}
     const {error:e2}=await c.from("profiles").upsert({id:me.id,save:S,updated_at:new Date().toISOString()});if(e2)throw e2;
-    syncState="ok";
+    syncState="ok";syncErr="";
     if(first){const cur=S.d&&S.d.day===today&&S.d.done?S.d:null;if(cur)submitDaily(today,cur.win,cur.stage);if(!prof.name)setTimeout(()=>openAcct(true),400)}
-  }catch(e){syncState="err"}
+  }catch(e){syncState="err";syncErr=String(e&&(e.message||e.code)||"").slice(0,140);console.warn("Deck Detective sync failed:",e)}
   syncing=false;drawAcctState()}
 function syncSoon(){if(!me||syncing)return;clearTimeout(syncT);syncT=setTimeout(()=>pullAndMerge(false),1500)}
 function refreshAfterMerge(){if(!G)return;drawStats();if(G.mode==="daily"&&!G.done){const k=G.day;delete games.days[k];setMode("daily")}else if(G.mode==="daily")drawDayNav()}
@@ -1086,7 +1086,8 @@ function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");
   if(me){const n=prof&&prof.name||"Account";b.innerHTML=`<span class="av" aria-hidden="true">${esc((prof&&prof.name||(me.email||"?")).trim().charAt(0).toUpperCase())}</span><span class="an">${esc(n)}</span>`;b.setAttribute("aria-label","Your account: "+n)}
   else{b.innerHTML=PERSON+"Sign in";b.removeAttribute("aria-label")}
   b.classList.toggle("on",!!me)}
-function drawAcctState(){const el=$("syncState");if(el)el.textContent=syncState==="syncing"?"Syncing…":syncState==="err"?"Couldn't sync. It'll try again after your next game.":"Progress synced.";drawAcct()}
+const syncText=()=>syncState==="syncing"?"Syncing…":syncState==="err"?`Couldn't sync. It'll try again after your next game.${syncErr?` (${syncErr})`:""}`:"Progress synced.";
+function drawAcctState(){const el=$("syncState");if(el)el.textContent=syncText();drawAcct()}
 function drawAcctBody(welcome){
   const body=$("acctBody");
   if(!me){$("acctTitle").textContent="Sign in";
@@ -1099,14 +1100,14 @@ function drawAcctBody(welcome){
     <label class="nlab" for="nameIn">Leaderboard name</label>
     <div class="field"><input id="nameIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="3–20 letters, numbers, spaces, . _ -" value="${esc(prof&&prof.name||"")}"><button type="button" class="btn pri" id="nameSave">Save name</button></div>
     <p class="snote" id="nameMsg">${prof&&prof.name?"Shown on the leaderboard. Clear it to hide yourself.":"Without a name you won't appear on the leaderboard."}</p>
-    <p class="snote" id="syncState">${syncState==="err"?"Couldn't sync. It'll try again after your next game.":syncState==="syncing"?"Syncing…":"Progress synced."}</p>
+    <p class="snote" id="syncState">${esc(syncText())}</p>
     <div class="acts"><button type="button" class="btn" id="signOut">Sign out</button><button type="button" class="btn danger" id="delAcct">Delete account</button></div>`}
 async function saveName(){
   const v=$("nameIn").value.trim().replace(/\s+/g," "),msg=$("nameMsg");
   if(v&&!NAME_RE.test(v)){msg.textContent="Use 3–20 letters, numbers, spaces, dots, dashes or underscores.";msg.className="snote bad";return}
   msg.textContent="Saving…";msg.className="snote";
-  try{const c=await sbClient();const {error}=await c.from("profiles").update({name:v||null}).eq("id",me.id);
-    if(error){msg.textContent=error.code==="23505"?"That name is taken. Try another.":"Couldn't save that name.";msg.className="snote bad";return}
+  try{const c=await sbClient();const {error}=await c.from("profiles").upsert({id:me.id,name:v||null});
+    if(error){console.warn("Deck Detective name save failed:",error);msg.textContent=error.code==="23505"?"That name is taken. Try another.":error.code==="23514"?"Use 3–20 letters, numbers, spaces, dots, dashes or underscores.":`Couldn't save that name. (${String(error.message||error.code||"unknown error").slice(0,140)})`;msg.className="snote bad";return}
     prof.name=v;msg.textContent=v?"Saved. You're on the leaderboard as "+v+".":"Name cleared. You won't appear on the leaderboard.";msg.className="snote good";drawAcct()}
   catch(e){msg.textContent="Couldn't reach the server. Try again.";msg.className="snote bad"}}
 async function deleteAccount(btn){

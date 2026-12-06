@@ -17,6 +17,10 @@ drop policy if exists "update own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
 create policy "create own profile" on public.profiles for insert to authenticated with check ((select auth.uid()) = id);
 create policy "update own profile" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+-- Newer Supabase projects don't give the API access to new tables automatically, so grant it here.
+-- Signed-in players can read, create and update rows; the policies above limit them to their own row.
+revoke all on public.profiles from anon;
+grant select, insert, update on public.profiles to authenticated;
 
 -- Daily results for the leaderboards. Players can't read or write this table directly;
 -- results only go in through submit_daily, which accepts today's case only, once per player.
