@@ -23,29 +23,65 @@
 .sect>header h2{font-size:clamp(24px,3vw,28px);margin:0}
 .sect>header p{margin:0;color:var(--mute);font-size:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
-/* identity + overview */
+/* identity line and dashboard */
+.hero{display:grid;gap:20px}
 .who{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.bigav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accInk);font:400 30px/1 "Bitter",Georgia,serif;flex:none}
-.who h2{font-size:clamp(26px,3.4vw,32px);margin:0}
+.bigav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:light-dark(#22406a,#2f5285);color:#fff;font:800 26px/1 "Bitter",Georgia,serif;flex:none}
+.bigav svg{width:30px;height:30px}
+.who h2{font:800 clamp(26px,3.4vw,34px)/1.1 "Bitter",Georgia,serif;margin:0}
 .who p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .who .acts{margin-left:auto}
-.over{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);text-align:center}
-.over b{display:block;font:400 30px/1.1 "Bitter",Georgia,serif}.over small{color:var(--mute);font-size:13px}
-@media(max-width:560px){.over{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.who .acts{margin-left:0;width:100%}}
-/* achievements */
-.achsum{display:flex;align-items:center;gap:12px}
-.achsum .bar{flex:1;height:8px;border-radius:4px;margin:0}
-.achgrp h3{font-size:14px;font-weight:700;margin:0 0 8px;color:var(--mute)}
-.achgrp+.achgrp{margin-top:20px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:stretch}
+.pcard{background:var(--panel);border-radius:16px;padding:20px;display:grid;align-content:start;gap:12px}
+.pcard h3{font:800 18px/1.2 "Bitter",Georgia,serif;margin:0}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dlist li{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px 10px 0;overflow:hidden}
+.dlist li::before{content:"";align-self:stretch;background:var(--gc)}
+.dlist b{display:block;font-size:15px}.dlist small{display:block;font-size:13px;color:var(--mute)}
+.dlist .st{font-size:13px;font-weight:700;white-space:nowrap}
+.dlist .st.done{color:var(--ok)}
+.dlist a.st{color:var(--acc);text-decoration:none}.dlist a.st:hover{text-decoration:underline}
+.dnote{margin:0;font-size:13px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.tiles b{display:block;font:800 24px/1.1 "Bitter",Georgia,serif}.tiles small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.abig{display:flex;align-items:baseline;gap:8px}.abig b{font:800 34px/1 "Bitter",Georgia,serif}.abig span{color:var(--mute);font-size:14px}
+.abar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.abar i{display:block;height:100%;background:var(--gold,#e9ae1b);border-radius:4px}
+.tcount{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.tcount span{display:inline-flex;align-items:center;gap:5px}.tcount i{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.near{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.near li{display:grid;gap:4px;font-size:14px}.near li div{display:flex;justify-content:space-between;gap:8px}
+.near small{color:var(--mute);white-space:nowrap}.near span small{font-weight:700;color:color-mix(in srgb,var(--tc) 80%,var(--ink))}
+.near .abar{height:5px}.near .abar i{background:var(--tc)}
+.dach h4.nearh{font:700 13px/1.2 "Fira Sans",system-ui,sans-serif;color:var(--mute);margin:8px 0 0}
+.dach .abar{height:10px}
+.dach .more{font-size:14px;font-weight:600;color:var(--acc)}
+@media(max-width:560px){.who .acts{margin-left:0;width:100%}}
+/* achievements: one block per game, each with a strong header */
+.achgame{display:grid;gap:16px}
+.achgame+.achgame{margin-top:32px}
+.gh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:16px 20px;border-radius:14px;background:var(--gc);color:#fff}
+.gh h3{font:800 clamp(20px,2.4vw,24px)/1.2 "Bitter",Georgia,serif;margin:0;color:#fff}
+.gh .gp{display:flex;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.85)}
+.gh .gp .abar{width:140px;background:rgba(255,255,255,.2)}.gh .gp .abar i{background:#fff}
+.g-detective{--gc:light-dark(#22406a,#1a3152)}.g-lineup{--gc:light-dark(#3e2d66,#2c2049)}.g-decision{--gc:light-dark(#6b4513,#4d3210)}.g-secret{--gc:light-dark(#3a3f47,#2b3038)}
+.achgrp h4.asub{font:700 13px/1.2 "Fira Sans",system-ui,sans-serif;letter-spacing:0;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.achgrp h4.asub::after{content:"";flex:1;height:1px;background:var(--line)}
+.achgrp+.achgrp{margin-top:4px}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-.ach{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-.ach.none{border-style:dashed}
-.ach h4{margin:0;font-size:15px;line-height:1.3}
-.ach .tl{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.ach{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ach.none{background:transparent;border-style:dashed}
+.ach h4{margin:0;font-size:15px;line-height:1.3;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.apts{font:800 15px/1 "Bitter",Georgia,serif;color:var(--ink);white-space:nowrap}.apts small{font:500 12px "Fira Sans",system-ui,sans-serif;color:var(--mute)}
+.ach.none .apts{color:var(--mute)}
+.dif{font-weight:700}.dif.d2{color:light-dark(#9a5b00,#e0a548)}.dif.d3{color:light-dark(#b0322a,#ef8a7d)}
+.gpts{font:800 20px/1 "Bitter",Georgia,serif;color:#fff}.gpts small{font:500 13px "Fira Sans",system-ui,sans-serif;color:rgba(255,255,255,.8)}
+.ach .tl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.ach.t1 .tl,.ach.t2 .tl,.ach.t3 .tl,.ach.t4 .tl{color:color-mix(in srgb,var(--tc) 80%,var(--ink))}
 .ach p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.4}
-.ach .bar{margin-top:8px}
-.ach .pv{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
-.pips4{display:flex;gap:4px;margin-top:8px}.pips4 i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.ach .pv{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}
+.pips4{display:flex;gap:4px;margin-top:6px}.pips4 i{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.pips4 i b{display:block;height:100%;background:var(--nc)}
 .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .medal.t0{background:transparent;border:2px dashed var(--line);color:var(--mute);box-shadow:none;font-size:16px}
 .t1{--tc:#b0743c}.t2{--tc:#8f9aa3}.t3{--tc:#d4a72c}.t4{--tc:#3fa7a0}
@@ -53,11 +89,11 @@
 .pips4 i.on{background:var(--tc)}
 .ach.t1,.ach.t2,.ach.t3,.ach.t4{border-color:color-mix(in srgb,var(--tc) 55%,transparent)}
 .n1{--nc:#b0743c}.n2{--nc:#8f9aa3}.n3{--nc:#d4a72c}.n4{--nc:#3fa7a0}
-.ach .bar i{background:var(--nc,var(--acc))}
 .ach.secret .medal{background:#5b4a8a}.ach.secret{border-color:color-mix(in srgb,#5b4a8a 50%,transparent)}
 .ach.secret.none .medal{background:transparent}
 /* color identity collection */
 .cisub{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 8px}
+.cinote{margin:0 0 4px}
 .cisub:first-of-type{margin-top:0}
 .cis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .ci{display:grid;gap:4px;align-content:start;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
@@ -69,8 +105,8 @@
 /* modes */
 .modesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .gamegrp+.gamegrp{margin-top:24px}
-.gamegrp>h3{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
-.mode h3{font:400 24px/1.15 "Bitter",Georgia,serif;margin:0}
+.gamegrp>h3{font:800 20px/1.2 "Bitter",Georgia,serif;color:var(--ink);margin:0 0 12px;padding-left:12px;border-left:5px solid var(--gc)}
+.mode h3{font:800 22px/1.15 "Bitter",Georgia,serif;margin:0}
 .mode .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
 .mode .mhead a{font-weight:700;color:var(--acc);font-size:15px;white-space:nowrap}
 .mode .blurb{margin:0 0 16px;color:var(--mute);font-size:14px}
@@ -98,14 +134,17 @@ a.rc{text-decoration:none}
 <div class="shell">
 <nav class="side" id="side" aria-label="Games"></nav>
 <main id="main">
-  <section class="card" aria-labelledby="whoName">
+  <section class="hero" aria-labelledby="whoName">
     <div class="who" id="who"></div>
-    <div class="over" id="over"></div>
+    <div class="dash">
+      <section class="pcard dtoday" aria-labelledby="todayTitle"><h3 id="todayTitle">Today's dailies</h3><ul class="dlist" id="today"></ul><p class="dnote" id="todayNote"></p></section>
+      <section class="pcard dnums" aria-labelledby="numsTitle"><h3 id="numsTitle">Your numbers</h3><div class="tiles" id="over"></div></section>
+      <section class="pcard dach" aria-labelledby="achBoxTitle"><h3 id="achBoxTitle">Achievements</h3><div id="achBox"></div></section>
+    </div>
   </section>
 
   <section class="sect" id="achievements" aria-labelledby="achTitle">
     <header><h2 id="achTitle">Achievements</h2><p id="achCount"></p></header>
-    <div class="achsum" id="achSum"></div>
     <div id="achList"></div>
   </section>
 
@@ -128,49 +167,87 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=12"></script>
+<script src="js/core.js?v=13"></script>
 <script>
 {
-/* ---- Identity and overview ---- */
-const totalSolved=()=>S.cnt.solved;
+/* ---- Identity line and dashboard ---- */
+let SCHED=null; /* today's daily puzzles, from daily.json: only used for the lineup's suspect count */
+fetch("daily.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{SCHED=j;drawToday()}).catch(()=>{});
 function drawWho(){
   const n=me?(prof&&prof.name)||"":"";
   $("who").innerHTML=`<div class="bigav" aria-hidden="true">${me?esc(initial()):PERSON}</div>
     <div><h2 id="whoName">${esc(n||(me?"Your profile":"Guest detective"))}</h2>
     <p>${me?`Signed in with ${esc(providerName())}. Your progress syncs across devices.`:SB_ON?"Playing as a guest. Your progress is saved in this browser only.":"Your progress is saved in this browser."}</p></div>
     ${!me&&SB_ON?`<div class="acts"><button type="button" class="btn pri" data-open-signin>Sign in to sync</button></div>`:me?`<div class="acts"><a class="btn" href="#account">Account settings</a></div>`:""}`;
-  $("over").innerHTML=[["Cases solved",totalSolved()],["Daily streak",S.day.streak],["Best Survival run",S.surv.best],["Achievements",`${achEarned()}/${achTotal()}`]]
+  drawToday();drawNums();drawAchBox()}
+function drawToday(){
+  const d=S.d&&S.d.day===today?S.d:null,lc=S.lc[today],cd=S.cd.dd[today];
+  const lt=SCHED&&SCHED.lineup&&SCHED.lineup.daily&&SCHED.lineup.daily[today]?SCHED.lineup.daily[today].a.length:null;
+  const rows=[
+    ["detective","Deck Detective",d?(d.done?(d.win?`Solved with ${plural(d.stage,"clue")}`:"Cold case"):`In progress: ${plural(d.stage,"clue")} open`):"Not played yet",`Streak ${S.day.streak}`,d&&d.done,"./"],
+    ["lineup","Suspect Lineup",lc?(lc.done?`Found ${lc.f.length}${lt?" of "+lt:""} suspects`:`In progress: ${lc.f.length} found`):"Not played yet",`Streak ${S.lnd.streak}`,lc&&lc.done,"lineup.html"],
+    ["decision","Command Decision",cd?(cd.done?"All ten decided":`In progress: ${cd.p.filter(x=>x!=null).length} of 10`):"Not played yet",`Streak ${S.cd.ds.streak}`,cd&&cd.done,"decision.html"]];
+  $("today").innerHTML=rows.map(([g,n,st,sk,done,href])=>`<li class="g-${g}"><div><b>${n}</b><small>${esc(st)} · ${esc(sk)}</small></div>${done?`<span class="st done">✓ Done</span>`:`<a class="st" href="${href}">${st.startsWith("In")?"Continue":"Play"} ›</a>`}</li>`).join("");
+  const left=rows.filter(r=>!r[4]).length;
+  $("todayNote").innerHTML=left?`${left} still to play. New dailies in <b id="cdP">${hms(untilMidnight())}</b>.`:`All done for today. New dailies in <b id="cdP">${hms(untilMidnight())}</b>.`}
+setInterval(()=>{const el=$("cdP");if(el)el.textContent=hms(untilMidnight())},1000);
+function drawNums(){
+  const j=S.cd.ds.crowd+S.cd.ds.against;
+  $("over").innerHTML=[["Cases solved",S.cnt.solved.toLocaleString("en-US")],["Daily win rate",S.day.played?Math.round(S.day.won/S.day.played*100)+"%":"–"],
+    ["Best daily streak",S.day.best],["Best Survival run",S.surv.best],["Suspects found",(S.lnd.found+S.lne.found).toLocaleString("en-US")],["Commanders picked",S.cd.n.toLocaleString("en-US")]]
     .map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}
+/* the achievements nearest their next tier, by share of the way there */
+function nearest(k=3){
+  return ACH.map(a=>{const t=achTier(a);if(t>=4)return null;const v=a.metric(),prev=t?a.tiers[t-1]:0,next=a.tiers[t];return {a,t,v,next,p:Math.max(0,Math.min(1,(v-prev)/(next-prev)))}})
+    .filter(x=>x&&x.v>0).sort((x,y)=>y.p-x.p).slice(0,k)}
+function drawAchBox(){
+  const got=achEarned(),all=achTotal(),per=[0,0,0,0];
+  for(const a of ACH){const g=S.ach[a.id]||[];g.forEach((x,i)=>{if(x!=null)per[i]++})}
+  const sec=SECRETS.filter(x=>S.cnt[x.id]).length,near=nearest();
+  const sc=achScore(),mx=achMax();
+  $("achBox").innerHTML=`<div class="abig"><b>${sc.toLocaleString("en-US")}</b><span>points of ${mx.toLocaleString("en-US")} · ${got} of ${all} earned</span></div>
+    <div class="abar" role="progressbar" aria-label="Achievement score" aria-valuemin="0" aria-valuemax="${mx}" aria-valuenow="${sc}"><i style="width:${Math.round(sc/mx*100)}%"></i></div>
+    <div class="tcount">${TIERS.map((t,i)=>`<span class="t${i+1}"><i></i>${per[i]} ${t}</span>`).join("")}<span>✦ ${sec} secret${sec===1?"":"s"}</span><span>${ciEarned()}/${CI_ALL.length} identities</span></div>
+    ${near.length?`<h4 class="nearh">Closest to unlocking</h4><ul class="near">${near.map(x=>`<li class="t${x.t+1}"><div><span>${esc(x.a.name)} · ${TIERS[x.t]} <small>+${tierPts(x.a,x.t)}</small></span><small>${x.v.toLocaleString("en-US")} / ${x.next.toLocaleString("en-US")}</small></div><div class="abar"><i style="width:${Math.round(x.p*100)}%"></i></div></li>`).join("")}</ul>`:""}
+    <a class="more" href="#achievements">See all achievements ›</a>`}
 
 /* ---- Achievements ---- */
 const TCLS=t=>"t"+t;
+const earnedPts=a=>(S.ach[a.id]||[]).reduce((m,x,k)=>m+(x!=null?tierPts(a,k):0),0);
+const maxPts=a=>[0,1,2,3].reduce((m,k)=>m+tierPts(a,k),0);
 function achCard(a){
   const t=achTier(a),got=S.ach[a.id]||[],v=a.metric(),next=a.tiers[t],prev=t?a.tiers[t-1]:0;
   const when=t&&got[t-1]?` · ${shortDate(got[t-1]-1)}`:"";
   const pct=next==null?100:Math.round(Math.min(1,Math.max(0,(v-prev)/(next-prev)))*100);
   return `<div class="ach ${t?TCLS(t):"none"} ${next==null?"":"n"+(t+1)}">
     <div class="medal ${TCLS(t)}" aria-hidden="true">${t?"★":"☆"}</div>
-    <div><h4>${esc(a.name)}</h4><span class="tl">${t?`${TIERS[t-1]}${t<4?` · ${t} of 4`:" · complete"}${when}`:"Not started"}</span>
+    <div><h4>${esc(a.name)}<span class="apts" title="${DIFF_NAME[a.d||1]} · ${[0,1,2,3].map(k=>tierPts(a,k)).join(" / ")} points per tier">${earnedPts(a)}<small>/${maxPts(a)}</small></span></h4><span class="tl">${t?`${TIERS[t-1]}${t<4?` · ${t} of 4`:" · complete"}${when}`:"Not started"}${a.d>1?` · <span class="dif d${a.d}">${DIFF_NAME[a.d]}</span>`:""}</span>
       <p>${esc(next==null?a.goal(a.tiers[3]):a.goal(next))}</p>
-      ${next==null?"":`<div class="bar" role="progressbar" aria-label="${esc(a.name)} progress" aria-valuemin="0" aria-valuemax="${next}" aria-valuenow="${Math.min(v,next)}"><i style="width:${pct}%"></i></div><div class="pv"><span>${v.toLocaleString("en-US")} / ${next.toLocaleString("en-US")}</span><span>Next: ${TIERS[t]}</span></div>`}
-      <div class="pips4" aria-hidden="true">${[1,2,3,4].map(k=>`<i class="${k<=t?"on":""}"></i>`).join("")}</div></div></div>`}
+      ${next==null?"":`<div class="pv"><span>${v.toLocaleString("en-US")} / ${next.toLocaleString("en-US")}</span><span>Next: ${TIERS[t]} · +${tierPts(a,t)}</span></div>`}
+      <div class="pips4" ${next==null?'aria-hidden="true"':`role="progressbar" aria-label="${esc(a.name)} progress toward ${TIERS[t]}" aria-valuemin="0" aria-valuemax="${next}" aria-valuenow="${Math.min(v,next)}"`}>${[1,2,3,4].map(k=>`<i class="${k<=t?"on":""}">${k===t+1?`<b style="width:${pct}%"></b>`:""}</i>`).join("")}</div></div></div>`}
 function secretCard(x){
   return `<div class="ach secret"><div class="medal" aria-hidden="true">✦</div>
-    <div><h4>${esc(x.name)}</h4><span class="tl">Secret · ${shortDate(S.cnt[x.id]-1)}</span><p>${esc(x.desc)}</p></div></div>`}
+    <div><h4>${esc(x.name)}<span class="apts">${x.pts}</span></h4><span class="tl">Secret · ${shortDate(S.cnt[x.id]-1)}</span><p>${esc(x.desc)}</p></div></div>`}
 function hiddenCard(n){
   return `<div class="ach secret none"><div class="medal t0" aria-hidden="true">?</div>
-    <div><h4>${n} secret${n===1?"":"s"} still hidden</h4><span class="tl">Secret</span><p>Unusual ways to solve a case. Keep playing to find ${n===1?"it":"them"}.</p></div></div>`}
+    <div><h4>${n} secret${n===1?"":"s"} still hidden</h4><span class="tl">Secret</span><p>Unusual ways to play. Keep going to find ${n===1?"it":"them"}.</p></div></div>`}
+const GAME_OF=g=>g.startsWith("Deck Detective")?"detective":g==="Suspect Lineup"?"lineup":"decision";
+function gameHead(id,name,got,all,extra,pts){
+  return `<header class="gh"><h3>${esc(name)}</h3><div class="gp">${pts?`<b class="gpts">${pts[0].toLocaleString("en-US")}<small> / ${pts[1].toLocaleString("en-US")} pts</small></b>`:""}<span>${got} of ${all} tiers${extra||""}</span><div class="abar" aria-hidden="true"><i style="width:${all?Math.round(got/all*100):0}%"></i></div></div></header>`}
 function drawAch(){
   const got=achEarned(),all=achTotal();
-  $("achCount").textContent=`${got} of ${all} earned`;
-  $("achSum").innerHTML=`<div class="bar" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${got}"><i style="width:${Math.round(got/all*100)}%"></i></div>`;
-  const groups=[...new Set(ACH.map(a=>a.group))];
-  $("achList").innerHTML=groups.map(g=>`<div class="achgrp"><h3>${esc(g)}</h3><div class="achs">${ACH.filter(a=>a.group===g).map(achCard).join("")}</div></div>`).join("")
-    +`<div class="achgrp"><h3>Color identities · ${ciEarned()} of ${CI_ALL.length} collected</h3><p class="cinote">Solve a commander of each color identity in Deck Detective.</p>${CI_GROUPS.map(g=>`<p class="cisub">${esc(g.name)}</p><div class="cis">${g.ids.map(([k,n])=>{const got=S.ach[ciKey(k)];
-      return `<div class="ci${got?" on":""}" aria-label="${esc(n)}: ${got?"collected":"not yet"}"><span class="pp" aria-hidden="true">${ciPips(k)}</span><b>${esc(n)}</b><small>${got?"Solved · "+shortDate(got[0]-1):"Not yet"}</small></div>`}).join("")}</div>`).join("")}</div>`
+  $("achCount").textContent=`${achScore().toLocaleString("en-US")} of ${achMax().toLocaleString("en-US")} points · ${got} of ${all} earned`;
+  const tiersOf=list=>[list.reduce((n,a)=>n+(S.ach[a.id]||[]).filter(x=>x!=null).length,0),list.length*4];
+  const ciBlock=`<div class="achgrp"><h4 class="asub">Color identities · ${ciEarned()} of ${CI_ALL.length} collected</h4><p class="cinote snote">Solve a commander of each color identity in Deck Detective (Normal or Hard, all colors, or the Daily).</p>${CI_GROUPS.map(g=>`<p class="cisub">${esc(g.name)}</p><div class="cis">${g.ids.map(([k,n])=>{const got=S.ach[ciKey(k)];
+      return `<div class="ci${got?" on":""}" aria-label="${esc(n)}: ${got?"collected":"not yet"}"><span class="pp" aria-hidden="true">${ciPips(k)}</span><b>${esc(n)}</b><small>${got?"Solved · "+shortDate(got[0]-1):"Not yet"} · ${ciPts(k)} pts</small></div>`}).join("")}</div>`).join("")}</div>`;
+  $("achList").innerHTML=GAMES.map(gm=>{const list=ACH.filter(a=>GAME_OF(a.group)===gm.id),groups=[...new Set(list.map(a=>a.group))],[g1,g2]=tiersOf(list);
+    const subs=groups.map(g=>{const label=g.startsWith("Deck Detective: ")?g.slice(16).replace(/^any mode$/,"Any mode"):"";
+      return `<div class="achgrp">${label?`<h4 class="asub">${esc(label)}</h4>`:""}<div class="achs">${list.filter(a=>a.group===g).map(achCard).join("")}</div></div>`}).join("");
+    const ciP=gm.id==="detective"?[CI_ALL.reduce((n,k)=>n+(S.ach[ciKey(k)]?ciPts(k):0),0),CI_ALL.reduce((n,k)=>n+ciPts(k),0)]:[0,0];
+    const gpts=[list.reduce((n,a)=>n+earnedPts(a),0)+ciP[0],list.reduce((n,a)=>n+maxPts(a),0)+ciP[1]];
+    return `<section class="achgame g-${gm.id}" aria-label="${esc(gm.name)} achievements">${gameHead(gm.id,gm.name,g1,g2,gm.id==="detective"?` · ${ciEarned()}/${CI_ALL.length} identities`:"",gpts)}${subs}${gm.id==="detective"?ciBlock:""}</section>`}).join("")
     +(()=>{const found=SECRETS.filter(x=>S.cnt[x.id]),left=SECRETS.length-found.length;
-      return `<div class="achgrp"><h3>Secret · ${found.length} of ${SECRETS.length} found</h3><div class="achs">${found.map(secretCard).join("")}${left?hiddenCard(left):""}</div></div>`})();
-  requestAnimationFrame(()=>document.querySelectorAll("#achSum .bar i").forEach(i=>i.style.width=i.style.width))}
+      return `<section class="achgame g-secret" aria-label="Secret achievements"><header class="gh"><h3>Secrets</h3><div class="gp"><b class="gpts">${found.reduce((n,x)=>n+x.pts,0)}<small> / ${SECRETS.reduce((n,x)=>n+x.pts,0)} pts</small></b><span>${found.length} of ${SECRETS.length} found</span><div class="abar" aria-hidden="true"><i style="width:${Math.round(found.length/SECRETS.length*100)}%"></i></div></div></header><div class="achs">${found.map(secretCard).join("")}${left?hiddenCard(left):""}</div></section>`})()}
 
 /* ---- Game modes: one section per entry in MODES (js/core.js) ---- */
 const pctStr=(a,b)=>b?Math.round(a/b*100)+"%":"–";
@@ -214,7 +291,7 @@ function pickStats(m){
   if(cd.n)h+=`<button type="button" class="btn" id="cdReset">Start over</button>`;
   return h}
 function drawModes(){
-  $("modeList").innerHTML=GAMES.map(g=>`<div class="gamegrp"><h3>${esc(g.name)}</h3><div class="modesgrid">${MODES.filter(m=>m.game===g.id).map(m=>`<section class="card mode" id="${esc(m.id)}" aria-labelledby="m-${esc(m.id)}">
+  $("modeList").innerHTML=GAMES.map(g=>`<div class="gamegrp g-${esc(g.id)}"><h3>${esc(g.name)}</h3><div class="modesgrid">${MODES.filter(m=>m.game===g.id).map(m=>`<section class="card mode" id="${esc(m.id)}" aria-labelledby="m-${esc(m.id)}">
     <div class="mhead"><h3 id="m-${esc(m.id)}">${esc(m.name)}</h3><a href="${esc(m.href)}">Play ›</a></div><p class="blurb">${esc(m.blurb)}</p>
     ${m.kind==="run"?runStats(m):m.kind==="score"?scoreStats(m):m.kind==="pick"?pickStats(m):classicStats(m)}</section>`).join("")}</div></div>`).join("")}
 
