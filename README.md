@@ -16,7 +16,7 @@ A daily guessing game for Magic: The Gathering Commander players. You're shown t
    5. Rules text (with the name blanked out)
    6. Card details. If this one opens, the case is closed and you lose. On the last clue the button becomes **Give up** and asks for a second tap, so a stray tap can't end the round.
 
-The three highest-lift cards are marked **Key evidence**. On a keyboard: `/` search, `N` next hint, `←` `→` past cases, `I` Infinite, `S` Survival, `D` Daily.
+On a keyboard: `/` search, `N` next hint, `←` `→` past cases, `I` Infinite, `S` Survival, `D` Daily.
 
 ### Modes
 

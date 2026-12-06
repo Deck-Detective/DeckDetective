@@ -271,8 +271,6 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .ovbar .btn.pri{background:var(--acc);color:var(--accInk)}
 .ovbar a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .zoom{cursor:zoom-in}
-.tile.key .face{box-shadow:0 0 0 3px var(--acc)}
-.keytag{position:absolute;left:8px;bottom:8px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dfc{position:absolute;top:8px;right:8px;background:rgba(20,20,19,.82);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none}
 .face{position:relative;background:linear-gradient(100deg,var(--soft) 30%,light-dark(#f3f0ea,#3a3733) 50%,var(--soft) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
 .face.ld,.face.noimg{animation:none;background:var(--soft)}
@@ -513,9 +511,9 @@ let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid
   else{const l=readLocal(LEGACY)||readCookie(LEGACY);if(l)S.inf=cleanSt(l)}
 }
 /* Accounts: see "Accounts (optional)" further down */
-const SB_URL="",SB_KEY="";
+const SB_URL="https://ldxkiiyyebajsybvdemr.supabase.co",SB_KEY="sb_publishable_IYfniBCqLmW_q3SyAAU7gA_Dm871irY";
 const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const PROVIDERS=[["discord","Discord"],["google","Google"]];
+const PROVIDERS=[["discord","Discord"]]; /* add ["google","Google"] once Google sign-in is set up in Supabase */
 let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",lbTab="day",lbDay=0,modalFrom=null;
 const save=()=>{const v=JSON.stringify(S);
   try{localStorage.setItem(KEY,v)}catch(e){}
@@ -682,9 +680,8 @@ function drawSkeleton(){
 }
 function drawList(){
   const max=Math.max(...G.p.c.map(x=>x[2]));
-  const keys=new Set(G.p.c.map((x,i)=>[x[2],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,3).map(x=>x[1]));
   $("list").innerHTML=G.p.c.map(([name,inc,lift],i)=>{const c=G.art[norm(name)];const a=c?img(c,"normal"):"";
-    return `<li class="tile${keys.has(i)?" key":""}" tabindex="0" data-i="${i}" style="${pinStyle(c)}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks${keys.has(i)?", key evidence":""}"><div class="face${a||G.artPending?"":" noimg"}">${a?`<img src="${esc(a)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ld')">`:G.artPending?"":`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}${keys.has(i)?`<span class="keytag">Key evidence</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
+    return `<li class="tile" tabindex="0" data-i="${i}" style="${pinStyle(c)}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="face${a||G.artPending?"":" noimg"}">${a?`<img src="${esc(a)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ld')">`:G.artPending?"":`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
   requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
 }
 function hintBody(k){
