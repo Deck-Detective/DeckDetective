@@ -17,7 +17,7 @@ const blank=()=>({played:0,won:0,streak:0,best:0,lastWin:-99,dist:[0,0,0,0,0,0,0
 const num=v=>{v=Math.floor(Number(v));return Number.isFinite(v)?v:0};
 const cleanSt=o=>{const r=blank();for(const k of ["played","won","streak","best"])r[k]=Math.max(0,num(o&&o[k]));if(o&&o.lastWin!=null)r.lastWin=num(o.lastWin);
   if(o&&Array.isArray(o.dist))r.dist=r.dist.map((_,i)=>Math.max(0,num(o.dist[i])));return r};
-const cleanBonus=o=>{const r={};if(o&&typeof o==="object")for(const k of ["pop","price","rar"])if(o[k]&&typeof o[k]==="object")r[k]={pick:Math.max(0,Math.min(3,num(o[k].pick))),ok:!!o[k].ok,ans:Math.max(0,Math.min(3,num(o[k].ans)))};return r};
+const cleanBonus=o=>{const r={};if(o&&typeof o==="object")for(const k of ["pop","price","rar"])if(o[k]&&typeof o[k]==="object")r[k]={pick:Math.max(0,Math.min(3,num(o[k].pick))),ok:!!o[k].ok,ans:Math.max(0,Math.min(3,num(o[k].ans))),...(num(o[k].v)===2?{v:2}:{})};return r};
 const cleanD=o=>o&&typeof o==="object"?{day:num(o.day),stage:Math.min(6,Math.max(0,num(o.stage))),log:Array.isArray(o.log)?o.log.slice(0,6).map(x=>x==null?null:String(x).slice(0,80)):[],guessed:Array.isArray(o.guessed)?o.guessed.slice(0,6).map(String):[],done:!!o.done,win:!!o.win,bonus:cleanBonus(o.bonus),onDay:!!o.onDay}:null;
 const readCookie=k=>{try{const m=document.cookie.split("; ").find(c=>c.startsWith(k+"="));return m?JSON.parse(decodeURIComponent(m.slice(k.length+1))):null}catch(e){return null}};
 const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
@@ -44,9 +44,22 @@ const cleanSave=b=>({inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cl
     pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[],surv:cleanSurv(b.surv),badges:cleanBadges(b.badges),cols:normCF(b.cols).replace("C",""),
     cnt:cleanCnt(b.cnt),ach:cleanAch(b.ach),lseen:!!b.lseen,
     /* Suspect Lineup was rebuilt in v2 (commanders that play the card most, not High Lift): older lineup progress is dropped */
-    lv:LINEUP_V,lnd:num(b.lv)===LINEUP_V?cleanScore(b.lnd):blankScore(),lne:num(b.lv)===LINEUP_V?cleanScore(b.lne):blankScore(),lc:num(b.lv)===LINEUP_V?cleanLC(b.lc):{}});
+    lv:LINEUP_V,lnd:num(b.lv)===LINEUP_V?cleanScore(b.lnd):blankScore(),lne:num(b.lv)===LINEUP_V?cleanScore(b.lne):blankScore(),lc:num(b.lv)===LINEUP_V?cleanLC(b.lc):{},cd:cleanCD(b.cd),cdseen:!!b.cdseen});
 const LINEUP_V=2;
-const SECRET_KEYS=["owl","photo","prism","blank","stubborn","sweep","lucky"];
+/* Command Decision: the taste profile and daily picks. See the Command Decision section below. */
+const blankCD=()=>({f:{},at:0,n:0,sk:0,r:{},recent:[],dd:{},ds:{played:0,streak:0,best:0,last:-9,crowd:0,against:0,judged:[]},recs:[]});
+const cleanCD=o=>{const r=blankCD();if(!o||typeof o!=="object")return r;
+  if(o.f&&typeof o.f==="object")for(const [k,v] of Object.entries(o.f).slice(0,600))if(/^[cit]:.{1,40}$/.test(k)&&Number.isFinite(+v))r.f[k]=Math.max(-1e4,Math.min(1e4,+v));
+  r.at=num(o.at);r.n=num(o.n);r.sk=num(o.sk);
+  if(o.r&&typeof o.r==="object")r.r=Object.fromEntries(Object.entries(o.r).filter(([k,v])=>/^[a-z0-9-]{1,120}$/.test(k)&&Array.isArray(v)).sort((a,b)=>num(b[1][2])-num(a[1][2])).slice(0,400)
+    .map(([k,v])=>[k,[num(v[0]),num(v[1]),num(v[2]),String(v[3]||"").slice(0,120)]]));
+  if(Array.isArray(o.recent))r.recent=o.recent.filter(x=>typeof x==="string").slice(0,40);
+  if(o.dd&&typeof o.dd==="object")for(const k of Object.keys(o.dd).slice(-60)){const d=num(k),v=o.dd[k];if(String(d)!==k||!v||!Array.isArray(v.p))continue;
+    r.dd[d]={p:v.p.slice(0,10).map(x=>x===0||x===1||x===-1?x:null),on:!!v.on,done:!!v.done}}
+  const ds=o.ds||{};r.ds={played:num(ds.played),streak:num(ds.streak),best:num(ds.best),last:Number.isFinite(+ds.last)?+ds.last:-9,crowd:num(ds.crowd),against:num(ds.against),judged:Array.isArray(ds.judged)?ds.judged.map(num).slice(-60):[]};
+  if(Array.isArray(o.recs))r.recs=o.recs.filter(x=>Array.isArray(x)).slice(0,5).map(x=>[String(x[0]).slice(0,120),String(x[1]).slice(0,120),String(x[2]||"").slice(0,80)]);
+  return r};
+const SECRET_KEYS=["owl","photo","prism","blank","stubborn","sweep","lucky","undecided"];
 
 let S=cleanSave({});
 {
@@ -60,7 +73,10 @@ const save=()=>{const v=JSON.stringify(S);
   /* the cookie backup keeps only past-case results (no guess lists), to stay under the browser's cookie size limit */
   const ca={};for(const [d,a] of Object.entries(S.arch))ca[d]={stage:a.stage,done:a.done,win:a.win,onDay:a.onDay};
   const lc={};for(const [d,a] of Object.entries(S.lc))lc[d]={f:[],m:[],done:a.done,onDay:a.onDay,n:a.f.length};
-  const cv=JSON.stringify(Object.assign({},S,{arch:ca,lc}));
+  /* and only the core of the Command Decision profile: the 60 strongest scores and the last week of dailies */
+  const cf=Object.fromEntries(Object.entries(S.cd.f).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,60).map(([k,v])=>[k,Math.round(v*100)/100]));
+  const cdd=Object.fromEntries(Object.entries(S.cd.dd).filter(([d])=>+d>=today-7));
+  const cv=JSON.stringify(Object.assign({},S,{arch:ca,lc,cd:Object.assign({},S.cd,{f:cf,dd:cdd,r:{},recent:[],recs:[]})}));
   try{document.cookie=`${KEY}=${encodeURIComponent(cv)}; max-age=${60*60*24*400}; path=/; SameSite=Lax${location.protocol==="https:"?"; Secure":""}`}catch(e){}
   syncSoon()};
 
@@ -84,24 +100,28 @@ const allCases=()=>{const r=Object.entries(S.arch).map(([d,a])=>[+d,a]);if(S.d)r
    MODES: every mode of every game. The profile page builds a stats section for each entry, by its kind:
    "classic" = solve or lose each case (played, win rate, streak, clues-used chart), stored as a blank() record;
    "run"     = keep going until you lose one (Survival), stored as a blankSurv() record;
-   "score"   = find as many answers as you can (Suspect Lineup), stored as a blankScore() record.
+   "score"   = find as many answers as you can (Suspect Lineup), stored as a blankScore() record;
+   "pick"    = Command Decision: picks feed the taste profile in S.cd.
    To add a mode: add its save record to cleanSave/S (and mergeSaves), an entry here, and its game logic on its page.
    daily: the game's once-a-day mode, used by the menu and the "Up next" suggestions. */
 const GAMES=[
   {id:"detective",name:"Deck Detective",href:"./",blurb:"Ten cards. Name the commander.",daily:"daily"},
-  {id:"lineup",name:"Suspect Lineup",href:"lineup.html",blurb:"One card. Name its suspects.",daily:"lineup"}
+  {id:"lineup",name:"Suspect Lineup",href:"lineup.html",blurb:"One card. Name its suspects.",daily:"lineup"},
+  {id:"decision",name:"Command Decision",href:"decision.html",blurb:"Two commanders. Pick the one you'd build.",daily:"decide"}
 ];
 const MODES=[
   {id:"daily",game:"detective",name:"Daily",kind:"classic",href:"./",blurb:"One commander for everyone, every day.",stats:()=>S.day,cases:true},
   {id:"infinite",game:"detective",name:"Infinite",kind:"classic",href:"./#infinite",blurb:"Random commanders, as many as you like.",stats:()=>S.inf},
   {id:"survival",game:"detective",name:"Survival",kind:"run",href:"./#survival",blurb:"Solve as many as you can in a row.",stats:()=>S.surv},
   {id:"lineup",game:"lineup",name:"Daily",kind:"score",href:"lineup.html",blurb:"One card for everyone, every day. Name the commanders that play it most.",stats:()=>S.lnd,lineupCases:true},
-  {id:"endless",game:"lineup",name:"Endless",kind:"score",href:"lineup.html#endless",blurb:"Random cards, as many as you like.",stats:()=>S.lne}
+  {id:"endless",game:"lineup",name:"Endless",kind:"score",href:"lineup.html#endless",blurb:"Random cards, as many as you like.",stats:()=>S.lne},
+  {id:"decide",game:"decision",name:"Daily",kind:"pick",href:"decision.html",blurb:"Ten matchups for everyone, every day. See how everyone voted.",stats:()=>S.cd.ds},
+  {id:"free",game:"decision",name:"Free play",kind:"pick",href:"decision.html#free",blurb:"Endless matchups that learn your taste and recommend commanders.",stats:()=>({played:S.cd.n})}
 ];
 const modeById=id=>MODES.find(m=>m.id===id);
 const gameById=id=>GAMES.find(g=>g.id===id);
 /* Has this game's daily been finished today? */
-const dailyDone=gid=>gid==="detective"?!!(S.d&&S.d.day===today&&S.d.done):gid==="lineup"?!!(S.lc[today]&&S.lc[today].done):false;
+const dailyDone=gid=>gid==="detective"?!!(S.d&&S.d.day===today&&S.d.done):gid==="lineup"?!!(S.lc[today]&&S.lc[today].done):gid==="decision"?!!(S.cd.dd[today]&&S.cd.dd[today].done):false;
 const modePlayed=m=>{const s=m.stats();return (m.kind==="run"?s.runs+s.run:s.played)>0};
 
 /* ---------- Color identities ----------
@@ -143,6 +163,10 @@ const ACH=[
   {id:"airtight",name:"Airtight case",group:"Suspect Lineup",tiers:[4,6,8,10],metric:()=>S.cnt.lbig,goal:n=>`Find every suspect in a lineup of ${n} or more.`},
   {id:"prime",name:"Prime suspect",group:"Suspect Lineup",tiers:[1,10,50,150],metric:()=>S.cnt.lprime,goal:n=>`Make the top suspect your first find ${n===1?"once":plural(n,"time")}.`},
   {id:"nightshift",name:"Night shift",group:"Suspect Lineup",tiers:[10,50,250,1000],metric:()=>S.lne.played,goal:n=>`Play ${plural(n,"Endless lineup")}.`},
+  {id:"decisive",name:"Decisive",group:"Command Decision",tiers:[50,250,1000,5000],metric:()=>S.cd.n,goal:n=>`Make ${plural(n,"pick")} in Command Decision.`},
+  {id:"docket",name:"On the docket",group:"Command Decision",tiers:[1,10,50,150],metric:()=>S.cd.ds.played,goal:n=>`Finish ${plural(n,"daily Command Decision")} on the day.`},
+  {id:"crowd",name:"Voice of the people",group:"Command Decision",tiers:[10,50,200,500],metric:()=>S.cd.ds.crowd,goal:n=>`Side with the majority in ${plural(n,"daily matchup")}.`},
+  {id:"contrarian",name:"Contrarian",group:"Command Decision",tiers:[10,50,200,500],metric:()=>S.cd.ds.against,goal:n=>`Go against the majority in ${plural(n,"daily matchup")}.`},
   {id:"solved",name:"Case closed",group:"Any mode",tiers:[25,100,500,1000],metric:()=>S.cnt.solved,goal:n=>`Solve ${plural(n,"case")} in any mode.`},
   {id:"sharp",name:"Sharp eye",group:"Any mode",tiers:[1,10,50,200],metric:()=>S.cnt.noClue,goal:n=>`Solve ${plural(n,"case")} with no clues open.`},
   {id:"quick",name:"Quick study",group:"Any mode",tiers:[10,50,200,500],metric:()=>S.cnt.quick,goal:n=>`Solve ${plural(n,"case")} with one clue or fewer.`},
@@ -157,7 +181,8 @@ const SECRETS=[
   {id:"blank",name:"Blank slate",desc:"Solved a colorless commander."},
   {id:"stubborn",name:"Stubborn",desc:"Solved a case after four wrong guesses."},
   {id:"sweep",name:"Clean sweep",desc:"Found every suspect in a lineup without a single wrong name."},
-  {id:"lucky",name:"Lucky streak",desc:"Named three suspects in a row, right from the start of a lineup."}
+  {id:"lucky",name:"Lucky streak",desc:"Named three suspects in a row, right from the start of a lineup."},
+  {id:"undecided",name:"Undecided",desc:"Skipped five Command Decision matchups in a row."}
 ];
 const achTier=a=>{const v=a.metric();let t=0;while(t<a.tiers.length&&v>=a.tiers[t])t++;return t}; /* tiers reached, 0–4 */
 const achTotal=()=>ACH.length*TIERS.length+SECRETS.length+CI_ALL.length;
@@ -320,6 +345,45 @@ function drawNav(current){
   el.innerHTML=`<p class="sidecap">Games</p>${GAMES.map(g=>{const done=dailyDone(g.id),on=g.id===current;
     return `<a class="sg${on?" on":""}" href="${esc(g.href)}"${on?' aria-current="page"':""}><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small><span class="st ${done?"done":"todo"}">${done?"✓ Today's daily done":"● New daily today"}</span></a>`}).join("")}`}
 
+/* ---------- Command Decision: the taste profile ----------
+   A commander c = {n, s, ci, t: [[tag, % of decks], ...]} is described by features: its colors ("c:G", weight 1/number of
+   colors, "c:C" for colorless), its exact identity ("i:BG") and its top tags ("t:Tokens", weighted against its top tag).
+   S.cd.f holds a score per feature. A pick raises the winner's features and lowers the loser's; features both share
+   cancel out. Scores fade, halving every CD_HALF days, so recent picks lead. S.cd.r: per commander [picked, passed,
+   pick number when last seen, name]. */
+const CD_HALF=45;
+function cdFeatures(c){const f={},ci=c.ci||"";
+  if(ci)for(const x of ci)f["c:"+x]=1/ci.length;else f["c:C"]=1;f["i:"+(ci||"C")]=1;
+  const t=(c.t||[]).slice(0,5),mx=Math.max(1e-9,...t.map(x=>+x[1]||0));for(const [k,v] of t)f["t:"+k]=(+v||0)/mx||0.5;return f}
+function cdDecay(){const cd=S.cd,now=Date.now();if(cd.at){const k=Math.pow(.5,(now-cd.at)/(CD_HALF*864e5));if(k<.999)for(const x in cd.f){cd.f[x]*=k;if(Math.abs(cd.f[x])<.01)delete cd.f[x]}}cd.at=now}
+function cdSeen(c,dp,dn){const r=S.cd.r[c.s]||[0,0,0,c.n];r[0]+=dp;r[1]+=dn;r[2]=S.cd.n;r[3]=c.n;S.cd.r[c.s]=r;
+  S.cd.recent=[c.s,...S.cd.recent.filter(x=>x!==c.s)].slice(0,40)}
+function cdPick(w,l){cdDecay();const f=cdFeatures(w),g=cdFeatures(l);
+  for(const k of new Set([...Object.keys(f),...Object.keys(g)])){const d=(f[k]||0)-(g[k]||0);if(d)S.cd.f[k]=(S.cd.f[k]||0)+d}
+  S.cd.n++;S.cd.sk=0;cdSeen(w,1,0);cdSeen(l,0,1)}
+function cdSkip(a,b){S.cd.sk++;cdSeen(a,0,0);cdSeen(b,0,0);if(S.cd.sk>=5&&!S.cnt.undecided)S.cnt.undecided=today+1}
+const cdMatch=c=>{const f=cdFeatures(c);let s=0;for(const k in f)s+=(S.cd.f[k]||0)*f[k];return s};
+const cdPassed=s=>(S.cd.r[s]||[0,0])[1]>=3;
+function cdChampion(){let best=null;for(const [s,v] of Object.entries(S.cd.r))if(v[0]>0&&(!best||v[0]>best.v[0]||v[0]===best.v[0]&&v[1]<best.v[1]))best={s,v};return best?{s:best.s,n:best.v[3],picked:best.v[0]}:null}
+const CD_COLOR={W:"white",U:"blue",B:"black",R:"red",G:"green",C:"colorless"};
+function cdSummary(){
+  const f=S.cd.f,by=p=>Object.entries(f).filter(([k])=>k.startsWith(p)).sort((a,b)=>b[1]-a[1]);
+  const ids=by("i:").filter(x=>x[1]>.3),cols=by("c:").filter(x=>x[1]>.3),tags=by("t:").filter(x=>x[1]>.3).slice(0,3).map(x=>x[0].slice(2));
+  const avoid=by("t:").filter(x=>x[1]<-.75).pop();
+  const idName=ids.length?COLORNAMES[ids[0][0].slice(2)]:"",colName=cols.slice(0,2).map(x=>CD_COLOR[x[0].slice(2)]).join(" and ");
+  const short=[idName||cols.slice(0,2).map(x=>CD_COLOR[x[0].slice(2)]).join("-"),...tags].filter(Boolean);
+  if(!S.cd.n)return {sentence:"No picks yet. Pick a few commanders to start your profile.",short:[],early:true};
+  const list=tags.length>1?tags.slice(0,-1).join(", ")+" and "+tags.at(-1):tags[0]||"";
+  let s=idName?`You lean towards ${idName} decks`:colName?`You lean towards ${colName} decks`:"";
+  s=s?s+(list?` built around ${list}.`:"."):list?`Any colors will do, as long as the deck is built around ${list}.`:"No clear favorites yet: keep picking.";if(avoid)s+=` You usually pass on ${avoid[0].slice(2)}.`;
+  const early=S.cd.n<20;return {sentence:(early?"Early read: ":"")+s,short,early}}
+/* Best matches from a pool of commanders: never ones passed on 3+ times, and at least two not yet shown. */
+function cdRecommend(pool,k=5){
+  const scored=pool.filter(c=>c.t&&c.t.length&&!cdPassed(c.s)).map(c=>({c,v:cdMatch(c)})).sort((a,b)=>b.v-a.v);
+  const out=scored.slice(0,k),unseen=scored.filter(x=>!S.cd.r[x.c.s]);
+  for(const u of unseen){if(out.filter(x=>!S.cd.r[x.c.s]).length>=2)break;if(out.includes(u))continue;const i=out.map((x,j)=>[x,j]).filter(([x])=>S.cd.r[x.c.s]).pop();if(!i)break;out[i[1]]=u}
+  return out.sort((a,b)=>b.v-a.v).map(x=>x.c)}
+
 /* ---------- "Up next": after a finished round, suggest something else to play ----------
    Order: today's unfinished dailies, then modes never tried, then the other game's endless mode. Returns HTML (or ""). */
 function nextUps(current,limit=2){
@@ -397,6 +461,11 @@ function mergeSaves(a,b){
   for(const k of SECRET_KEYS){const x=[a.cnt[k],b.cnt[k]].filter(Boolean);if(x.length)r.cnt[k]=Math.min(...x)}
   for(const [k,v] of Object.entries(b.ach)){const m=r.ach[k]||[];r.ach[k]=[0,1,2,3].slice(0,Math.max(m.length,v.length)).map(i=>m[i]!=null&&v[i]!=null?Math.min(m[i],v[i]):m[i]!=null?m[i]:v[i]!=null?v[i]:null)}
   r.cols=normCF(a.cols+b.cols).replace("C","");r.sent=[...new Set([...a.sent,...b.sent])].sort((x,y)=>x-y).slice(-14);
+  /* Command Decision: the profile with more picks wins; daily picks from both are kept */
+  {const x=b.cd.n>a.cd.n?b.cd:a.cd,y=x===a.cd?b.cd:a.cd;r.cd=cleanCD(JSON.parse(JSON.stringify(x)));
+    for(const [k,v] of Object.entries(y.dd)){const o=r.cd.dd[k];const cnt=e=>e.p.filter(q=>q!=null).length;if(!o||(!o.done&&v.done)||(o.done===v.done&&cnt(v)>cnt(o)))r.cd.dd[k]=v}
+    for(const k of ["played","best","crowd","against"])r.cd.ds[k]=Math.max(a.cd.ds[k],b.cd.ds[k]);r.cd.ds.judged=[...new Set([...a.cd.ds.judged,...b.cd.ds.judged])].slice(-60)}
+  r.cdseen=a.cdseen||b.cdseen;
   r.seen=a.seen||b.seen;r.lseen=a.lseen||b.lseen;if(b.pid)r.pid=b.pid; /* one player ID per account, so "How everyone did" counts you once */
   if(r.day.lastWin<today-1)r.day.streak=0;
   return r}

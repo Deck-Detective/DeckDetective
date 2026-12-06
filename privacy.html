@@ -65,7 +65,8 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4p
 
   <h2>What's sent to the server</h2>
   <p>When you finish <b>today's</b> daily case, the game sends one small message to the game's server on Cloudflare: the case number, your outcome (solved with 0 to 5 clues, or lost) and your random player ID. The server adds your outcome to that day's totals and remembers that this ID has already been counted for that day. It doesn't store your IP address, name or any other details.</p>
-  <p>Past cases you play later, Infinite games and Survival runs aren't sent anywhere.</p>
+  <p>In <b>Command Decision</b>, each pick you make in <b>today's</b> daily matchups is sent the same way: the day, which matchup, which of the two commanders you picked, and your random player ID. The server adds it to that matchup's vote count and remembers that this ID has already voted on it, so it's only counted once. That's how the game shows what share of players picked each commander. Skips aren't sent.</p>
+  <p>Past cases you play later, Infinite games, Survival runs, Suspect Lineup, past Command Decision dailies and Free play picks aren't sent anywhere.</p>
 
   <h2>If you sign in</h2>
   <p>Signing in is optional, and the game works the same without it. Sign-in is handled by Supabase, using your Discord or Google account. Deck Detective never sees your password. When you sign in, your account stores:</p>
@@ -95,7 +96,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4p
   <ul>
     <li><b>On your device:</b> clear this site's data in your browser settings (usually under "cookies and site data"). That deletes your stats, progress, achievements, settings and player ID on this device, and signs you out.</li>
     <li><b>Your account:</b> open your profile (your name in the top bar), go to <b>Account</b> and choose <b>Delete account</b>. That permanently deletes your account, your profile name and the synced copy of your progress. Progress on your device stays until you clear it as above.</li>
-    <li><b>Anonymous results:</b> the "How everyone did" totals only store anonymous counts and random IDs, so nothing there can be traced back to you.</li>
+    <li><b>Anonymous results:</b> the "How everyone did" totals and Command Decision vote counts only store anonymous counts and random IDs, so nothing there can be traced back to you.</li>
   </ul>
 
   <h2>Questions</h2>

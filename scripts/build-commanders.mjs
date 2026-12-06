@@ -1,7 +1,7 @@
 // Builds the data for Deck Detective:
 //   commanders.json  the most-played commanders (Scryfall's EDHREC order), each with its top 10 EDHREC
 //                    "High Lift Cards". Large; the game only loads it for Infinite mode.
-//   daily.json       the daily schedules (Deck Detective and Suspect Lineup). Small, so the daily case loads fast.
+//   daily.json       the daily schedules (Deck Detective, Suspect Lineup and Command Decision). Small, so the daily case loads fast.
 //   Suspect Lineup's Endless pool is stored in commanders.json too ("lineup"); see scripts/lineup.mjs.
 //
 // Each commander entry:
@@ -14,6 +14,7 @@
 //   pos    position in this list (1 = most played commander)
 //   ci     color identity, e.g. "UG" ("" for colorless), used by the game's color filter
 //   c      High Lift cards: [name, % of decks, lift]
+//   t      top EDHREC tags: [tag, % of decks] (Command Decision)
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
 // Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=500  DAILY_AHEAD=60
@@ -29,6 +30,7 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { buildLineup, buildPool, tallyCommanderPage, LINEUP } from "./lineup.mjs";
+import { buildDecision, tagsFromPage, DAILY as DECISION } from "./decision.mjs";
 
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
@@ -116,6 +118,7 @@ for await (const card of candidates()) {
     ci: "WUBRG".split("").filter((x) => (card.color_identity || []).includes(x)).join(""),
     decks,
     c: cards.map((c) => [c.name, round((c.num_decks / c.potential_decks) * 100), round(c.lift)]),
+    t: tagsFromPage(page, decks), // top EDHREC tags [[tag, % of decks]], for Command Decision
   });
   if (commanders.length % 50 === 0) console.log(`${commanders.length} commanders so far (${skipped} skipped)`);
 }
@@ -226,8 +229,13 @@ if (pool.length < Number(process.env.LINEUP_MIN_POOL || 30)) {
 const L = buildLineup(pool, prevLineup, today);
 const lineupOut = L.empty && prevLineup ? prevLineup : { v: L.v, daily: L.daily, history: L.history };
 
+// ---- Command Decision (see scripts/decision.mjs): the daily matchups go in daily.json ----
+let prevDecision = null;
+try { prevDecision = JSON.parse(await readFile(DAILY_OUT, "utf8")).decision || null; } catch {}
+const D = buildDecision(commanders, prevDecision, today);
+
 const updated = new Date().toISOString();
 // commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
 await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders, lineup: pool }));
-await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: lineupOut }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${pool.length} puzzles in the Endless pool, ${L.added} new days${L.wiped ? " (old schedule replaced)" : ""}, through day ${today + LINEUP.AHEAD}.`);
+await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: lineupOut, decision: { v: D.v, daily: D.daily } }));
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${pool.length} puzzles in the Endless pool, ${L.added} new days${L.wiped ? " (old schedule replaced)" : ""}, through day ${today + LINEUP.AHEAD}. Command Decision: ${D.added} new days, through day ${today + DECISION.AHEAD}.`);

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command Decision · Deck Detective</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#22406a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/table.css?v=3">
+</head>
+<body class="t" data-mode="decide">
+<header class="band"><div class="top">
+  <div class="ttl">
+    <h1>Command Decision</h1>
+    <p class="sub">Two commanders. Pick the one you'd rather build.</p>
+  </div>
+  <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="decide" aria-pressed="true">Daily</button><button type="button" data-m="free" aria-pressed="false">Free play</button></nav></div>
+  <div class="stats" id="stats" role="button" tabindex="0" aria-label="Open your stats on your profile"></div>
+  <div class="hacts"><a class="helpbtn" id="profBtn" href="profile.html">Profile</a><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
+</div></header>
+
+<div class="shell">
+<nav class="side" id="side" aria-label="Games"></nav>
+<main class="game decision">
+  <section class="panel">
+    <div class="daynav" id="daynav" hidden>
+      <button type="button" class="dnb" id="dayPrev" aria-label="Previous day">‹</button>
+      <select id="daySel" aria-label="Choose a daily Command Decision"></select>
+      <button type="button" class="dnb" id="dayNext" aria-label="Next day">›</button>
+    </div>
+    <div class="dprog">
+      <span class="caseno" id="caseno"></span>
+      <h2 id="progTitle">Matchup 1 of 10</h2>
+      <ol class="dots" id="dots" aria-label="Your picks" hidden></ol>
+      <p class="dflash" id="dflash" aria-live="polite"></p>
+    </div>
+    <div id="endBox"></div>
+    <section class="taste" id="taste" aria-labelledby="tasteTitle">
+      <h2 id="tasteTitle">Your taste</h2>
+      <p id="tasteText"></p>
+      <div class="tchips" id="tasteChips"></div>
+      <button type="button" class="btn" id="resultsBtn" hidden>See my results</button>
+    </section>
+  </section>
+  <section class="mat" aria-labelledby="matTitle">
+    <h2 id="matTitle">Which would you rather build?</h2>
+    <p class="note" id="matNote">Pick one. There are no wrong answers.</p>
+    <div class="duel" id="duel">
+      <figure class="dside"><button type="button" class="dcard" id="side0" aria-describedby="tags0"><img id="img0" alt=""><span class="dn" id="name0">…</span></button><figcaption><span class="pp" id="pips0"></span><span class="dtags" id="tags0"></span><button type="button" class="dview" id="view0">View card</button></figcaption></figure>
+      <span class="dvs" aria-hidden="true">or</span>
+      <figure class="dside"><button type="button" class="dcard" id="side1" aria-describedby="tags1"><img id="img1" alt=""><span class="dn" id="name1">…</span></button><figcaption><span class="pp" id="pips1"></span><span class="dtags" id="tags1"></span><button type="button" class="dview" id="view1">View card</button></figcaption></figure>
+    </div>
+    <div class="dskip"><button type="button" class="btn" id="skipBtn">Skip</button></div>
+    <p class="dflash matflash" id="matFlash" aria-hidden="true"></p>
+    <ol class="mlist" id="matRes" aria-label="How everyone voted" hidden></ol>
+  </section>
+</main>
+</div>
+
+<p class="foot">Data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> and <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
+  <div class="ovbox">
+    <img id="ovImg" alt="">
+    <div class="ovbar">
+      <button type="button" class="btn pri" id="ovFlip" hidden>Show back</button>
+      <a class="btn" id="ovLink" href="https://scryfall.com" target="_blank" rel="noopener">View on Scryfall</a>
+      <button type="button" class="btn" id="ovClose">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
+  <div class="mbox"><h2 id="acctTitle">Sign in</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
+</div>
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+  <div class="mbox">
+    <h2 id="introTitle">Command Decision</h2>
+    <p class="lead">Two commanders, one choice: which would you rather build? Every pick teaches the game a little more about your taste.</p>
+    <ol>
+      <li><b>Pick one.</b> Tap a commander, or press <kbd>←</kbd> or <kbd>→</kbd>. Each shows its colors and its most common EDHREC themes.</li>
+      <li><b>Skip</b> when you don't know either or can't decide. It doesn't count either way.</li>
+      <li><b>Your taste</b> builds up as you go: the colors and themes you keep choosing, and the commanders you'd probably enjoy building.</li>
+    </ol>
+    <p class="keys">On a keyboard: <kbd>←</kbd> <kbd>→</kbd> pick, <kbd>S</kbd> skip, <kbd>D</kbd> Daily, <kbd>F</kbd> Free play.</p>
+    <h3>Two ways to play</h3>
+    <div class="modesx">
+      <div><b>Daily</b>The same ten matchups for everyone, new every day at midnight Eastern. After each pick, see how everyone else voted.</div>
+      <div><b>Free play</b>Endless matchups chosen to learn your taste, from about 2,000 commanders. See your results whenever you like.</div>
+      <div><b>Your profile</b>All your picks add up, with recent ones counting most. It's saved with your progress and shown on your profile page.</div>
+    </div>
+    <button type="button" class="btn pri go" id="introGo">Start picking</button>
+  </div>
+</div>
+
+<script src="js/core.js?v=9"></script>
+<script>
+{
+/* ---- Command Decision ----
+   Daily: ten matchups per day from daily.json (decision.daily), built weekly by scripts/decision.mjs. Votes are
+   counted anonymously by the Worker (/api/vote, /api/votes). Picks on past days still teach the profile but aren't votes.
+   Free play: pairs chosen here from commanders.json (every commander has its top EDHREC tags in "t").
+   The taste profile itself (S.cd, cdPick, cdSummary, cdRecommend) lives in js/core.js, so the profile page can use it.
+   A commander here: {n: name, s: EDHREC slug, ci: color identity, t: [[tag, % of decks]], decks}. */
+const PAIRS=10,FINAL_EVERY=15,WILDCARD=0.2,EXPLORE=6;
+let SCH={},DSTART=today,POOL=null,mode=location.hash==="#free"?"free":"decide",viewDay=null,G=null,F=null,busy=false;
+const VOTES={},cardCache={};
+const hashDay=()=>{const m=/^#decide-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
+const asCmd=a=>({n:a[0],s:a[1],ci:a[2]||"",t:a[3]||[],decks:a[4]||0});
+const tagLine=c=>(c.t||[]).slice(0,3).map(x=>x[0]).join(" · ");
+
+async function loadSchedule(){
+  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();SCH=j.decision&&j.decision.v===1&&j.decision.daily||{}}catch(e){SCH={}}
+  const days=Object.keys(SCH).map(Number).filter(d=>d<=today);DSTART=days.length?Math.min(...days):today}
+async function loadPool(){
+  if(POOL)return POOL;
+  const r=await fetch("commanders.json");const j=await r.json();
+  POOL=(j.commanders||[]).filter(c=>Array.isArray(c.t)&&c.t.length).map(c=>({n:c.n,s:c.s,ci:c.ci||"",t:c.t,decks:c.decks,rank:c.rank||99999})).sort((a,b)=>a.rank-b.rank);
+  if(!POOL.length)throw new Error("empty");return POOL}
+
+/* ---- votes ---- */
+async function fetchVotes(day){try{const r=await fetch("api/votes?day="+day);if(!r.ok)return null;const j=await r.json();if(Array.isArray(j.votes))VOTES[day]=j.votes;return VOTES[day]}catch(e){return null}}
+async function sendVote(day,m,side){
+  if(!S.pid||day<today-1||day>today)return null;
+  try{const r=await fetch("api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({day,m,side,player:S.pid})});if(!r.ok)return null;const j=await r.json();if(Array.isArray(j.votes))VOTES[day]=j.votes;return VOTES[day]}catch(e){return null}}
+const splitPct=(v,side)=>{const t=v[0]+v[1];return t?Math.round(v[side]/t*100):null};
+/* Past days you finished on the day: once that day is over, count how often you sided with the majority. */
+async function judgePast(){
+  const ds=S.cd.ds,days=Object.entries(S.cd.dd).filter(([d,v])=>v.on&&v.done&&+d<today&&!ds.judged.includes(+d)).slice(0,5);
+  let changed=false;
+  for(const [d,v] of days){const votes=await fetchVotes(+d);if(!votes)continue;
+    v.p.forEach((side,i)=>{if(side!==0&&side!==1)return;const x=votes[i];if(!x||x[0]===x[1])return;if(x[side]>x[1-side])ds.crowd++;else ds.against++});
+    ds.judged.push(+d);ds.judged=ds.judged.slice(-60);changed=true}
+  if(changed){save();announce(checkAchievements());drawStats()}}
+
+/* ---- daily ---- */
+function startDaily(d){
+  viewDay=Math.max(DSTART,Math.min(today,d));const e=SCH[viewDay];
+  if(!e){G=null;return render()}
+  const saved=S.cd.dd[viewDay];
+  G={mode:"decide",day:viewDay,pairs:e.map(([a,b])=>[asCmd(a),asCmd(b)]),p:saved?saved.p.slice():Array(PAIRS).fill(null)};
+  G.i=G.p.findIndex(x=>x==null);if(G.i<0)G.i=PAIRS;
+  render();fetchVotes(viewDay).then(()=>{if(G&&G.mode==="decide"&&G.day===viewDay&&G.i>=PAIRS)renderEnd()})}
+function persistDaily(){const o=S.cd.dd[G.day]||{};S.cd.dd[G.day]={p:G.p.slice(),on:!!o.on,done:G.i>=PAIRS};save()}
+async function pickDaily(side){
+  const i=G.i,[a,b]=G.pairs[i],day=G.day;
+  if(side===-1)cdSkip(a,b);else cdPick(side===0?a:b,side===0?b:a);
+  G.p[i]=side;G.i=G.p.findIndex(x=>x==null);if(G.i<0)G.i=PAIRS;
+  const finished=G.i>=PAIRS;
+  if(finished&&day===today){const ds=S.cd.ds,o=S.cd.dd[day]||{};if(!o.done){ds.played++;ds.streak=ds.last===day-1?ds.streak+1:1;ds.last=day;ds.best=Math.max(ds.best,ds.streak)}
+    S.cd.dd[day]={p:G.p.slice(),on:true,done:true};save()}else persistDaily();
+  if(side!==-1){const chosen=side===0?a:b;flash(`You picked ${chosen.n}. Counting votes…`);
+    const v=(await sendVote(day,i,side))||VOTES[day]||null;
+    if(G&&G.day===day){const x=v&&v[i],pct=x?splitPct(x,side):null;
+      flash(pct==null?`You picked ${chosen.n}.`:`${pct}% picked ${chosen.n} · ${(x[0]+x[1]).toLocaleString("en-US")} vote${x[0]+x[1]===1?"":"s"}${day===today?"":" (on the day)"}`,pct!=null&&pct>=50?"good":"")}}
+  else flash("Skipped.");
+  render();announce(checkAchievements());
+  if(finished)$("endBox").scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+/* ---- free play: choosing the next pair ---- */
+const shared=(a,b)=>({colors:[...(a.ci||"C")].some(x=>(b.ci||"C").includes(x)),tags:a.t.slice(0,3).some(x=>b.t.slice(0,3).some(y=>y[0]===x[0])),top:a.t[0]&&b.t[0]&&a.t[0][0]===b.t[0][0],id:(a.ci||"")===(b.ci||"")});
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function nextPair(){
+  const recent=new Set(S.cd.recent),ok=c=>!recent.has(c.s),pool=POOL;
+  const top300=pool.slice(0,300).filter(ok),fresh=pool.filter(c=>ok(c)&&!cdPassed(c.s));
+  F.count++;
+  /* final: your two most-picked commanders this session */
+  if(F.count%FINAL_EVERY===0){const best=Object.entries(F.wins).sort((x,y)=>y[1]-x[1]).slice(0,2).map(([s])=>pool.find(c=>c.s===s)).filter(Boolean);
+    if(best.length===2)return {pair:best,kind:"final"}}
+  /* explore: nothing in common */
+  if(S.cd.n<EXPLORE){const a=rnd(top300.length?top300:pool),bs=top300.filter(c=>c!==a&&!shared(a,c).colors&&!shared(a,c).tags);
+    return {pair:[a,rnd(bs.length?bs:top300.filter(c=>c!==a))],kind:"explore"}}
+  /* wildcard: anything from the full list */
+  if(Math.random()<WILDCARD){const ws=pool.filter(ok),a=rnd(ws),b=rnd(ws.filter(c=>c!==a));return {pair:[a,b],kind:"wildcard"}}
+  /* narrow down: a good fit against a near-miss that differs in colors or in theme */
+  const ranked=fresh.map(c=>({c,v:cdMatch(c)})).sort((x,y)=>y.v-x.v).slice(0,40);
+  const a=(rnd(ranked)||{c:rnd(fresh)}).c;
+  const byColor=F.count%2===0;
+  let bs=fresh.filter(c=>c!==a&&(byColor?shared(a,c).colors&&!shared(a,c).top:shared(a,c).top&&!shared(a,c).id));
+  if(!bs.length)bs=fresh.filter(c=>c!==a);
+  const b=bs.map(c=>({c,v:cdMatch(c)})).sort((x,y)=>y.v-x.v).slice(0,25);
+  return {pair:Math.random()<.5?[a,rnd(b).c]:[rnd(b).c,a],kind:"narrow"}}
+async function startFree(){
+  if(!F){$("progTitle").textContent="Loading commanders…";
+    try{await loadPool()}catch(e){$("progTitle").textContent=POOL&&!POOL.length||e.message==="empty"?"Free play is on the way. Check back after the next update.":"Couldn't load the commanders. Check your connection and reload.";POOL=null;return}
+    F={count:0,picks:0,wins:{},cur:null,showResults:false}}
+  if(!F.cur)F.cur=nextPair();
+  G={mode:"free"};render()}
+function pickFree(side){
+  const [a,b]=F.cur.pair;
+  if(side===-1){cdSkip(a,b);flash("Skipped.")}
+  else{const w=side===0?a:b,l=side===0?b:a;cdPick(w,l);F.picks++;F.wins[w.s]=(F.wins[w.s]||0)+1;flash(F.cur.kind==="final"?`${w.n} wins the final.`:`You picked ${w.n}.`,"good")}
+  save();F.cur=nextPair();render();announce(checkAchievements())}
+
+/* ---- drawing ---- */
+function drawStats(){
+  const ds=S.cd.ds,j=ds.crowd+ds.against;
+  const nums=mode==="decide"?[["played",ds.played],["with the crowd",j?Math.round(ds.crowd/j*100)+"%":"–"],["streak",ds.streak]]:[["picks",S.cd.n],["champion",(cdChampion()||{}).n||"–"]];
+  $("stats").innerHTML=`<div class="nums">`+nums.map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
+function ddState(d){const v=S.cd.dd[d];return !v?"":v.done?" ✓":v.p.some(x=>x!=null)?" …":""}
+function drawDayNav(){
+  const nav=$("daynav");nav.hidden=mode!=="decide"||DSTART>=today&&!SCH[today-1];
+  if(nav.hidden)return;
+  let h="";for(let d=today;d>=DSTART;d--)if(SCH[d])h+=`<option value="${d}">Daily #${d+1} · ${esc(shortDate(d))}${d===today?" (today)":""}${ddState(d)}</option>`;
+  $("daySel").innerHTML=h;$("daySel").value=String(viewDay);
+  $("dayPrev").disabled=viewDay<=DSTART;$("dayNext").disabled=viewDay>=today}
+function drawTaste(){
+  const sum=cdSummary();$("tasteText").textContent=sum.sentence;
+  $("tasteChips").innerHTML=sum.short.map(x=>`<span class="tchip">${esc(x)}</span>`).join("");
+  const rb=$("resultsBtn");rb.hidden=mode!=="free"||!S.cd.n;rb.textContent="See my results";$("taste").hidden=mode==="free"&&!!(F&&F.showResults)}
+async function loadCards(cs){
+  const need=cs.map(c=>c.n).filter(n=>cardCache[norm(n)]===undefined);
+  if(need.length){try{Object.assign(cardCache,await sfCollection(need))}catch(e){}need.forEach(n=>{if(cardCache[norm(n)]===undefined)cardCache[norm(n)]=null})}}
+const cardFor=n=>cardCache[norm(n)]||cardCache[norm(n.split(" // ")[0])]||null;
+function drawDuel(pair,label){
+  const duel=$("duel");duel.hidden=!pair;$("skipBtn").parentElement.hidden=!pair;
+  if(!pair)return;
+  pair.forEach((c,k)=>{
+    $("name"+k).textContent=c.n;$("tags"+k).textContent=tagLine(c)||"No tags yet";
+    $("pips"+k).innerHTML=ciPips(c.ci||"C");$("side"+k).setAttribute("aria-label",`Pick ${c.n}`);
+    const im=$("img"+k),cc=cardFor(c.n),src=img(cc,"normal");im.alt="";
+    if(src){im.src=src;im.hidden=false}else{im.removeAttribute("src");im.hidden=cardCache[norm(c.n)]===null}
+    $("view"+k).onclick=()=>openCard(cardFor(c.n),c.n)});
+  $("matNote").textContent=label;
+  const missing=pair.filter(c=>cardCache[norm(c.n)]===undefined);
+  if(missing.length)loadCards(pair).then(()=>{const cur=G&&(G.mode==="free"?F&&F.cur&&F.cur.pair:G.pairs&&G.pairs[G.i]);if(cur&&cur[0].n===pair[0].n&&cur[1].n===pair[1].n)drawDuel(pair,label)});
+  /* load the next daily matchup's cards ahead of time */
+  if(G&&G.mode==="decide"&&G.pairs[G.i+1])loadCards(G.pairs[G.i+1])}
+function drawDots(){
+  const d=$("dots");d.hidden=G.mode!=="decide";if(d.hidden)return;
+  d.innerHTML=G.p.map((x,i)=>`<li class="${x===-1?"sk":x!=null?"on":i===G.i?"cur":""}" aria-label="Matchup ${i+1}: ${x===-1?"skipped":x!=null?"picked "+G.pairs[i][x].n:i===G.i?"now":"to come"}"></li>`).join("")}
+function render(){
+  drawStats();drawDayNav();drawNav("decision");drawTaste();
+  $("matRes").hidden=true;$("matTitle").textContent="Which would you rather build?";
+  document.body.dataset.mode=mode;
+  if(!G){$("caseno").textContent="";$("progTitle").textContent=Object.keys(SCH).length?"No matchups for this day":"New matchups are on the way";$("dots").hidden=true;drawDuel(null);$("endBox").innerHTML="";return}
+  if(G.mode==="decide"){
+    $("caseno").textContent=`Daily #${G.day+1}${G.day===today?"":" · "+shortDate(G.day)}`;
+    const done=G.i>=PAIRS;$("progTitle").textContent=done?"All ten decided":`Matchup ${G.i+1} of ${PAIRS}`;drawDots();
+    drawDuel(done?null:G.pairs[G.i],G.day===today?"Pick one. After each pick you'll see how everyone voted.":"A past daily: your picks still shape your taste, but votes only count on the day.");
+    if(done){renderEnd();$("matFlash").textContent=""}else $("endBox").innerHTML=""}
+  else{
+    $("caseno").textContent="Free play";$("progTitle").textContent=F.picks?`${F.picks} pick${F.picks===1?"":"s"} this session`:"Pick one to start";drawDots();
+    const k=F.cur.kind;drawDuel(F.cur.pair,k==="final"?"The final: your two favorites from this session.":k==="explore"?"Getting to know you: these two have nothing in common.":k==="wildcard"?"A wildcard, to keep things interesting.":"Pick one. Each pick sharpens your profile.");
+    if(F.showResults)renderResults();else $("endBox").innerHTML=""}}
+function flash(t,cls){for(const [id,extra] of [["dflash",""],["matFlash"," matflash"]]){const f=$(id);f.textContent=t;f.className="dflash"+extra+(cls?" "+cls:"")}}
+
+/* ---- results ---- */
+function shareText(){
+  if(G.mode==="decide"){const v=VOTES[G.day]||[];let crowd=0,judged=0;
+    const grid=G.p.map((x,i)=>{const y=v[i];if(x!==0&&x!==1)return "⬜";if(!y||y[0]+y[1]<2||y[0]===y[1])return "🟨";judged++;if(y[x]>y[1-x]){crowd++;return "🟩"}return "🟥"}).join("");
+    const sum=cdSummary();
+    return `Command Decision #${G.day+1}\n${judged?`${crowd} of ${judged} with the crowd`:"My picks are in"}\n${grid}${sum.short.length?"\n"+sum.short.join(" · "):""}\n${location.origin+location.pathname}#decide-${G.day+1}`}
+  const sum=cdSummary(),ch=cdChampion();
+  return `Command Decision\n${sum.short.join(" · ")||"Still deciding"}${ch?`\nChampion: ${ch.n}`:""}\n${location.origin+location.pathname}#free`}
+function shareBtn(){$("share").onclick=async()=>{const b=$("share"),t=shareText(),label=b.textContent;
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent=label},1800)}}
+function renderEnd(){
+  const v=VOTES[G.day],past=G.day!==today;
+  const rows=G.pairs.map((pr,i)=>{const x=G.p[i],y=v&&v[i],t=y?y[0]+y[1]:0;
+    return `<li class="mrow${x===-1?" sk":""}">${pr.map((c,k)=>{const pct=t?Math.round(y[k]/t*100):null;
+      return `<span class="mside${x===k?" me":""}"><b>${esc(c.n)}</b>${pct!=null?`<span class="mbar"><i style="width:${pct}%"></i></span><small>${pct}%</small>`:""}</span>`}).join(`<span class="mvs">vs</span>`)}</li>`}).join("");
+  $("endBox").innerHTML=`<div class="end win"><div><h3>${past?`Daily #${G.day+1}, decided`:"Today's ten, decided"}</h3>
+    <p>${v?"Your picks are marked on the mat, with how everyone voted.":"Your picks are marked on the mat. Votes will show there when they can be loaded."}</p>
+    ${past?`<p class="cd">Past dailies don't count as votes or toward your stats.</p>`:`<p class="cd">New matchups in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`}
+    <div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's matchups</button>`:""}<button class="btn${past?"":" pri"}" id="toFree" type="button">Keep picking in Free play</button><button class="btn" id="share" type="button">Share result</button></div>
+    ${nextUpHTML("decide")}</div></div>`;
+  const mr=$("matRes");mr.innerHTML=rows;mr.hidden=false;$("matTitle").textContent="How everyone voted";
+  $("matNote").textContent=v?`${past?"Final":"Live"} vote shares for Daily #${G.day+1}. Your picks are ticked.`:"Your picks are ticked.";
+  shareBtn();if($("toToday"))$("toToday").onclick=()=>setDay(today);$("toFree").onclick=()=>setMode("free")}
+function why(c){const f=cdFeatures(c),best=Object.entries(f).map(([k,w])=>[k,w*(S.cd.f[k]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const id=best.find(x=>x[0].startsWith("i:")),tag=best.find(x=>x[0].startsWith("t:"));
+  return [id&&COLORNAMES[id[0].slice(2)],tag&&tag[0].slice(2)].filter(Boolean).join(" · ")||tagLine(c)}
+function renderResults(){
+  const recs=cdRecommend(POOL),ch=cdChampion(),sum=cdSummary();
+  S.cd.recs=recs.map(c=>[c.n,c.s,why(c)]);save();
+  loadCards(recs).then(()=>{if(F&&F.showResults)document.querySelectorAll(".rec img[data-n]").forEach(im=>{const s=img(cardFor(im.dataset.n),"art_crop");if(s)im.src=s})});
+  $("endBox").innerHTML=`<div class="end win"><div><h3>Your results</h3><p>${esc(sum.sentence)}</p>
+    ${ch?`<p class="champ">Your champion: <b>${esc(ch.n)}</b>, picked ${plural(ch.picked,"time")}.</p>`:""}
+    <h4>Commanders to build</h4><ol class="recs">${recs.map(c=>{const a=img(cardFor(c.n),"art_crop");
+      return `<li class="rec"><a href="https://edhrec.com/commanders/${esc(c.s)}" target="_blank" rel="noopener"><span class="rth"><img ${a?`src="${esc(a)}"`:""} data-n="${esc(c.n)}" alt="" loading="lazy"></span><span><b>${esc(c.n)}</b><small>${esc(why(c))}${S.cd.r[c.s]?"":" · new to you"}</small></span></a></li>`}).join("")}</ol>
+    <div class="acts"><button class="btn pri" id="keepGoing" type="button">Keep picking</button><button class="btn" id="share" type="button">Share result</button></div>
+    ${nextUpHTML("free")}</div></div>`;
+  shareBtn();$("keepGoing").onclick=()=>{F.showResults=false;render();$("duel").scrollIntoView({behavior:"smooth",block:"nearest"})}}
+
+/* ---- controls ---- */
+function setMode(m){
+  mode=m;flash("");
+  const h=m==="free"?"#free":viewDay!=null&&viewDay!==today?"#decide-"+(viewDay+1):"";
+  if(location.hash!==h)history.replaceState(null,"",location.pathname+h);
+  document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  if(m==="free")startFree();else startDaily(viewDay==null?today:viewDay)}
+function setDay(d){viewDay=Math.max(DSTART,Math.min(today,d));setMode("decide")}
+function pick(side){
+  if(busy||!G)return;
+  if(G.mode==="decide"){if(G.i>=PAIRS)return;busy=true;pickDaily(side).finally(()=>{busy=false})}
+  else if(F&&F.cur)pickFree(side)}
+$("side0").addEventListener("click",()=>pick(0));$("side1").addEventListener("click",()=>pick(1));$("skipBtn").addEventListener("click",()=>pick(-1));
+$("resultsBtn").addEventListener("click",()=>{if(!F)return;F.showResults=!F.showResults;render();if(F.showResults)$("endBox").scrollIntoView({behavior:"smooth",block:"nearest"})});
+document.querySelectorAll(".modes button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.m==="decide")viewDay=viewDay??today;setMode(b.dataset.m)}));
+$("daySel").addEventListener("change",e=>setDay(+e.target.value));
+$("dayPrev").addEventListener("click",()=>{let d=viewDay-1;while(d>=DSTART&&!SCH[d])d--;if(d>=DSTART)setDay(d)});
+$("dayNext").addEventListener("click",()=>{let d=viewDay+1;while(d<=today&&!SCH[d])d++;if(d<=today)setDay(d)});
+const toProfile=()=>{location.href="profile.html#"+mode};
+$("stats").addEventListener("click",toProfile);
+$("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toProfile()}});
+function openIntro(){openModal("intro","#introGo")}
+function closeIntro(){closeModal("intro");if(!S.cdseen){S.cdseen=true;save()}}
+$("helpBtn").addEventListener("click",openIntro);$("introGo").addEventListener("click",closeIntro);
+$("intro").addEventListener("click",e=>{if(e.target===$("intro"))closeIntro()});
+addEventListener("hashchange",()=>{const d=hashDay();if(location.hash==="#free")setMode("free");else{viewDay=d!=null?d:today;setMode("decide")}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(cardOpen())closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro();return}
+  const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName);
+  if(typing||menuOpen()||!$("intro").hidden||!$("acctModal").hidden||cardOpen()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();pick(0)}
+  else if(e.key==="ArrowRight"){e.preventDefault();pick(1)}
+  else if(e.key==="s"||e.key==="S")pick(-1);
+  else if(e.key==="d"||e.key==="D"){viewDay=today;setMode("decide")}
+  else if(e.key==="f"||e.key==="F")setMode("free")});
+setInterval(()=>{const d=dayNum();
+  if(d!==today){const was=today;today=d;rollDaily();save();if(mode==="decide"&&viewDay===was){viewDay=today;setMode("decide")}else{drawNav("decision");drawDayNav()}return}
+  const el=$("cd");if(el)el.textContent=hms(untilMidnight())},1000);
+
+initCardViewer();
+initGameAccount();
+DD.merged=()=>{if(G&&G.mode==="decide")startDaily(viewDay);else render();announce(checkAchievements())};
+initAuth();
+loadSchedule().then(()=>{
+  const d=hashDay();viewDay=d!=null?Math.max(DSTART,Math.min(today,d)):today;
+  setMode(mode);judgePast();
+  if(!S.cdseen)openIntro();
+  setTimeout(()=>announce(checkAchievements()),800)});
+}
+</script>
+</body>
+</html>

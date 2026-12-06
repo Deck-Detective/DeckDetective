@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=2">
+<link rel="stylesheet" href="css/table.css?v=3">
 </head>
 <body class="t" data-mode="daily">
 <header class="band"><div class="top">
@@ -116,7 +116,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=7"></script>
+<script src="js/core.js?v=9"></script>
 <script>
 {
 const FALLBACK=[
@@ -448,7 +448,10 @@ async function crowd(g){
 function bonusQs(g){
   const qs=[],c=g.card,fp=g.first||c;
   const pos=g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
-  if(pos>0)qs.push({k:"pop",q:"How popular is it on EDHREC?",opts:["Top 50","51–200","201–500","501 or lower"],ans:pos<=50?0:pos<=200?1:pos<=500?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`});
+  /* dailies come from the 500 most-played, so the buckets split that range; cases answered with the old buckets keep them */
+  const oldPop=g.bonus&&g.bonus.pop&&g.bonus.pop.v!==2;
+  if(pos>0)qs.push(oldPop?{k:"pop",q:"How popular is it on EDHREC?",opts:["Top 50","51–200","201–500","501 or lower"],ans:pos<=50?0:pos<=200?1:pos<=500?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`}
+    :{k:"pop",v:2,q:"How popular is it on EDHREC?",opts:["Top 25","26–100","101–250","251 or lower"],ans:pos<=25?0:pos<=100?1:pos<=250?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`});
   const usd=parseFloat(c&&c.prices&&c.prices.usd);
   if(usd>0)qs.push({k:"price",q:"What does the card cost right now?",opts:["Under $1","$1–$5","$5–$20","Over $20"],ans:usd<1?0:usd<5?1:usd<20?2:3,fact:`$${usd.toFixed(2)} on Scryfall`});
   const rar=g.p.rarity||fp.rarity||"",ri=["common","uncommon","rare","mythic"].indexOf(rar);
@@ -465,7 +468,7 @@ function bonusHTML(g){
 }
 function answerBonus(k,i){
   const q=bonusQs(G).find(x=>x.k===k);if(!q||(G.bonus&&G.bonus[k]))return;
-  G.bonus=G.bonus||{};G.bonus[k]={pick:i,ok:i===q.ans,ans:q.ans};persist();
+  G.bonus=G.bonus||{};G.bonus[k]=Object.assign({pick:i,ok:i===q.ans,ans:q.ans},q.v?{v:q.v}:{});persist();
   const box=$("bonus");if(box)box.outerHTML=bonusHTML(G);
   drawHints();if(bonusDone(G))announce(checkAchievements());
 }

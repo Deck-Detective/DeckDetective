@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=2">
+<link rel="stylesheet" href="css/table.css?v=3">
 <style>
 /* Profile page: built on the game's styles (css/site.css); only what's new here */
 .top.ptop{grid-template-areas:"ttl hacts"}
@@ -80,6 +80,10 @@ a.rc{text-decoration:none}
 /* account */
 .acctgrid{display:grid;gap:16px;max-width:640px}
 .card .snote:first-child{margin-top:0}
+.ctaste{margin:0 0 8px;font-size:16px;line-height:1.5}
+.crecs{margin:0 0 6px;padding-left:20px;display:grid;gap:4px}
+.crecs small{color:var(--mute)}
+#cdReset{margin-top:12px}
 </style>
 </head>
 <body class="t">
@@ -124,7 +128,7 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=7"></script>
+<script src="js/core.js?v=9"></script>
 <script>
 {
 /* ---- Identity and overview ---- */
@@ -195,10 +199,30 @@ function runStats(m){
   const v=m.stats(),avg=v.runs?(v.solved-v.run)/v.runs:0;
   return `<div class="snums">${[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div><b>${esc(x)}</b><small>${l}</small></div>`).join("")}</div>
     <p class="snote">${v.runs?`Last finished run: ${v.last} in a row. Average run: ${avg>=10?Math.round(avg):avg.toFixed(1)}.`:"No finished runs yet. A run ends at your first lost case."}</p>`}
+function pickStats(m){
+  const cd=S.cd,ds=cd.ds;
+  if(m.id==="decide"){const j=ds.crowd+ds.against;
+    let h=`<div class="snums">${[["Played",ds.played],["With the crowd",j?Math.round(ds.crowd/j*100)+"%":"–"],["Streak",ds.streak],["Best",ds.best]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}</div>`;
+    let r="";for(let k=today;k>=Math.max(0,today-29);k--){const v=cd.dd[k];const cls=!v?"":v.done?"w":"p";
+      r+=`<a class="rc ${cls}" href="decision.html#decide-${k+1}" aria-label="Daily ${k+1}${v?(v.done?", done":", in progress"):", not played"}">#${k+1}<small>${!v?"–":v.done?"✓":"…"}</small></a>`}
+    return h+`<h4>Recent dailies</h4><div class="recent">${r}</div><p class="snote">"With the crowd" counts daily picks that matched the majority, once each day's voting is over.</p>`}
+  const sum=cdSummary(),ch=cdChampion();
+  let h=`<div class="snums">${[["Picks",cd.n],["Commanders seen",Object.keys(cd.r).length]].map(([l,v])=>`<div><b>${esc(v.toLocaleString("en-US"))}</b><small>${l}</small></div>`).join("")}</div>`;
+  h+=`<h4>Your taste</h4><p class="ctaste">${esc(sum.sentence)}</p>`;
+  if(ch)h+=`<p class="snote">All-time champion: <b>${esc(ch.n)}</b>, picked ${plural(ch.picked,"time")}.</p>`;
+  if(cd.recs.length)h+=`<h4>Commanders to build</h4><ul class="crecs">${cd.recs.slice(0,3).map(([n,s,w])=>`<li><a href="https://edhrec.com/commanders/${esc(s)}" target="_blank" rel="noopener">${esc(n)}</a>${w?` <small>${esc(w)}</small>`:""}</li>`).join("")}</ul><p class="snote">From your last results in Free play.</p>`;
+  if(cd.n)h+=`<button type="button" class="btn" id="cdReset">Start over</button>`;
+  return h}
 function drawModes(){
   $("modeList").innerHTML=GAMES.map(g=>`<div class="gamegrp"><h3>${esc(g.name)}</h3><div class="modesgrid">${MODES.filter(m=>m.game===g.id).map(m=>`<section class="card mode" id="${esc(m.id)}" aria-labelledby="m-${esc(m.id)}">
     <div class="mhead"><h3 id="m-${esc(m.id)}">${esc(m.name)}</h3><a href="${esc(m.href)}">Play ›</a></div><p class="blurb">${esc(m.blurb)}</p>
-    ${m.kind==="run"?runStats(m):m.kind==="score"?scoreStats(m):classicStats(m)}</section>`).join("")}</div></div>`).join("")}
+    ${m.kind==="run"?runStats(m):m.kind==="score"?scoreStats(m):m.kind==="pick"?pickStats(m):classicStats(m)}</section>`).join("")}</div></div>`).join("")}
+
+/* Command Decision: Start over clears the taste profile (daily history and stats stay). Asks for a second tap. */
+let cdArmed=0;
+document.addEventListener("click",e=>{if(e.target.id!=="cdReset")return;const b=e.target;
+  if(!b.classList.contains("danger")){b.classList.add("danger");b.textContent="Tap again to clear your taste profile";clearTimeout(cdArmed);cdArmed=setTimeout(()=>{if(b.isConnected){b.classList.remove("danger");b.textContent="Start over"}},4000);return}
+  Object.assign(S.cd,{f:{},at:0,n:0,sk:0,r:{},recent:[],recs:[]});save();drawModes();toast("Taste profile cleared","Your next picks start a fresh profile.")});
 
 /* ---- Account ---- */
 let delArmed=0;

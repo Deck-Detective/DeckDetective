@@ -254,3 +254,72 @@ body.t .lmiss .chip{border:0}
 /* ---------- other pages (profile): same width and edges as the game ---------- */
 body.t .shell>main:not(.game){width:100%;max-width:1440px;justify-self:center;padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
 @media(max-width:760px){body.t .hacts .helpbtn:not(.acct){display:none}}
+
+/* ---------- Command Decision: progress and your taste on the left, the two commanders on the mat ---------- */
+body.t[data-mode=decide]{--mat:light-dark(#6b4513,#4d3210)}
+body.t[data-mode=free]{--mat:light-dark(#46521f,#333c17)}
+@media(max-width:980px){body.t main.game.decision{grid-template-areas:"mat" "panel"}}
+body.t .dprog h2{margin:2px 0 10px}
+body.t .dots{display:flex;gap:6px;list-style:none;margin:0 0 12px;padding:0}
+body.t .dots li{width:22px;height:8px;border-radius:4px;background:var(--soft)}
+body.t .dots li.on{background:var(--mat)}
+body.t .dots li.sk{background:light-dark(#c3cbd5,#3c4959)}
+body.t .dots li.cur{background:none;box-shadow:inset 0 0 0 2px var(--mat)}
+body.t .dflash{min-height:1.5em;margin:0;font-weight:600;color:var(--mute)}
+body.t .dflash.good{color:var(--ok)}
+body.t .taste{border-top:1px solid var(--line);padding-top:16px}
+body.t .taste p{margin:0 0 10px;font-size:16px;line-height:1.5}
+body.t .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+body.t .tchips:empty{display:none}
+body.t .tchip{padding:4px 10px;border-radius:99px;background:var(--panel);font-size:14px;font-weight:600}
+body.t .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:start}
+body.t .duel[hidden]{display:none}
+body.t .dvs{align-self:center;font:800 18px/1 var(--head);color:var(--matMute);padding-top:40%}
+body.t .dside{margin:0;display:grid;gap:10px;justify-items:center;text-align:center;min-width:0}
+body.t .dcard{display:grid;gap:10px;justify-items:center;width:100%;max-width:300px;padding:0;border:0;background:none;color:var(--matInk);cursor:pointer;border-radius:14px}
+body.t .dcard img{display:block;width:100%;aspect-ratio:488/680;object-fit:cover;border-radius:4.75%/3.5%;background:rgba(255,255,255,.1);box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.3);transition:transform .15s ease}
+body.t .dcard img[hidden]{display:block;visibility:hidden}
+body.t .dcard:hover img{transform:translateY(-4px)}
+body.t .dcard:focus-visible{outline:none}
+body.t .dcard:focus-visible img{outline:3px solid var(--gold);outline-offset:4px}
+body.t .dn{font:600 17px/1.25 var(--head)}
+body.t .dside figcaption{display:grid;gap:4px;justify-items:center;color:var(--matMute);font-size:14px}
+body.t .dside .pp{display:flex;gap:2px}
+body.t .dside .pp img{width:18px;height:18px}
+body.t .dtags{color:var(--matInk)}
+body.t .dview{border:0;background:none;color:var(--matMute);font:500 13px "Fira Sans",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+body.t .dview:hover{color:var(--matInk)}
+body.t .dview:focus-visible{outline:2px solid var(--gold);border-radius:4px}
+body.t .dskip{display:flex;justify-content:center;margin-top:18px}
+body.t .dskip[hidden]{display:none}
+body.t .dskip .btn{background:transparent;color:var(--matInk);border-color:rgba(255,255,255,.4)}
+body.t .dskip .btn:hover{border-color:var(--matInk);background:rgba(255,255,255,.08)}
+@media(max-width:560px){body.t .duel{gap:10px}body.t .dvs{display:none}body.t .duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.t .dn{font-size:15px}body.t .dside figcaption{font-size:13px}}
+/* the day's results and your recommendations */
+body.t .mlist{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+body.t .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:var(--matInk)}
+body.t .mrow.sk{opacity:.7}
+body.t .mside{display:grid;gap:3px;font-size:14px;min-width:0}
+body.t .mside b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.t .mside.me b{font-weight:700}
+body.t .mside.me b::before{content:"✓ ";color:var(--gold)}
+body.t .mside small{color:var(--matMute)}
+body.t .mbar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+body.t .mbar i{display:block;height:100%;background:rgba(255,255,255,.45)}
+body.t .mside.me .mbar i{background:var(--gold)}
+body.t .mvs{font-size:12px;color:var(--matMute)}
+body.t .mlist[hidden]{display:none}
+body.t .mside b{font-size:15px}
+body.t .champ{color:var(--ink)!important}
+body.t .recs{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px}
+body.t .rec a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:6px;border-radius:10px;background:var(--bg);color:inherit;text-decoration:none;border:1px solid transparent}
+body.t .rec a:hover{border-color:var(--line)}
+body.t .rth{display:block;width:72px;height:52px;border-radius:6px;overflow:hidden;background:var(--soft)}
+body.t .rth img{width:100%;height:100%;object-fit:cover;display:block}
+body.t .rth img:not([src]){visibility:hidden}
+body.t .rec b{display:block;font:600 15px/1.3 var(--head)}
+body.t .rec small{color:var(--mute);font-size:13px}
+body.t .matflash{display:none;text-align:center;margin-top:12px;color:var(--matInk)}
+body.t .matflash.good{color:var(--matInk)}
+body.t .taste[hidden]{display:none}
+@media(max-width:980px){body.t .matflash{display:block}body.t .dprog .dflash{display:none}}

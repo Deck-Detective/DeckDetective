@@ -7,6 +7,11 @@
 //        and each player ID counts once per day.
 //   GET  /api/stats?day=5
 //        Totals for one daily case.
+//   POST /api/vote     body {"day": 5, "m": 3, "side": 1, "player": "<32 hex characters>"}
+//        Records one Command Decision daily pick (matchup m = 0–9, side 0 = left commander, 1 = right) and returns
+//        that day's counts. Same rules: only today's matchups (and yesterday's), each player counts once per matchup.
+//   GET  /api/votes?day=5
+//        Counts for one day's matchups: {"day": 5, "votes": [[left, right], ...10]}.
 // Every other request goes to the static files.
 
 const EPOCH = Date.UTC(2026, 11, 1); // case #1 = 1 December 2026, same as the game
@@ -16,6 +21,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/result" && request.method === "POST") return record(request, env);
     if (url.pathname === "/api/stats" && request.method === "GET") return stats(url, env);
+    if (url.pathname === "/api/vote" && request.method === "POST") return vote(request, env);
+    if (url.pathname === "/api/votes" && request.method === "GET") return votes(url, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
     return env.ASSETS.fetch(request);
   },
@@ -59,6 +66,41 @@ async function totals(db, day) {
   const dist = [0, 0, 0, 0, 0, 0, 0];
   for (const r of results || []) if (r.outcome >= 0 && r.outcome <= 6) dist[r.outcome] = r.n;
   return { day, total: dist.reduce((a, b) => a + b, 0), dist };
+}
+
+// ---- Command Decision votes ----
+const PAIRS = 10;
+async function vote(request, env) {
+  if (!env.DB) return json({ error: "not configured" }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad request" }, 400); }
+  const day = Number(body?.day), m = Number(body?.m), side = Number(body?.side), player = String(body?.player || "");
+  const today = easternDay();
+  if (!Number.isInteger(day) || day < today - 1 || day > today) return json({ error: "only today's matchups count" }, 400);
+  if (!Number.isInteger(m) || m < 0 || m >= PAIRS) return json({ error: "bad matchup" }, 400);
+  if (side !== 0 && side !== 1) return json({ error: "bad side" }, 400);
+  if (!/^[0-9a-f]{32}$/.test(player)) return json({ error: "bad player" }, 400);
+  const first = await env.DB.prepare("INSERT OR IGNORE INTO vote_submissions (day, matchup, player) VALUES (?, ?, ?)").bind(day, m, player).run();
+  if (first.meta.changes === 1) {
+    await env.DB.prepare(
+      "INSERT INTO votes (day, matchup, side, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, matchup, side) DO UPDATE SET n = n + 1"
+    ).bind(day, m, side).run();
+  }
+  return json(await voteTotals(env.DB, day));
+}
+
+async function votes(url, env) {
+  if (!env.DB) return json({ error: "not configured" }, 503);
+  const day = Number(url.searchParams.get("day"));
+  if (!Number.isInteger(day) || day < 0 || day > 100000) return json({ error: "bad day" }, 400);
+  return json(await voteTotals(env.DB, day), 200, "public, max-age=30");
+}
+
+async function voteTotals(db, day) {
+  const { results } = await db.prepare("SELECT matchup, side, n FROM votes WHERE day = ?").bind(day).run();
+  const v = Array.from({ length: PAIRS }, () => [0, 0]);
+  for (const r of results || []) if (r.matchup >= 0 && r.matchup < PAIRS && (r.side === 0 || r.side === 1)) v[r.matchup][r.side] = r.n;
+  return { day, votes: v };
 }
 
 function json(body, status = 200, cache = "no-store") {
