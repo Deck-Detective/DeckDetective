@@ -15,26 +15,29 @@
 :root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--acc:light-dark(#0d6b6b,#5ec4bd);--band:light-dark(#123f3e,#0e2524);--bandInk:#f4f0e8;--bandAcc:#74d3ca}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Figtree,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Figtree,system-ui,sans-serif}
 header{background:var(--band);color:var(--bandInk)}
-.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 header .wrap{padding-top:26px;padding-bottom:24px}
 header a{color:var(--bandAcc);font-weight:600;text-decoration:none}
 header a:hover{text-decoration:underline}
-h1{font:400 clamp(32px,5vw,44px)/1.1 "DM Serif Display",Georgia,serif;margin:10px 0 4px}
-.sub{margin:0;color:rgba(244,240,232,.75)}
-main{padding:clamp(24px,4vw,44px) 0 48px}
-h2{font:400 24px/1.2 "DM Serif Display",Georgia,serif;margin:34px 0 8px}
-p,li{max-width:68ch}
-ul{padding-left:1.2em}li{margin:6px 0}
-.short{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0}
-.short p{margin:6px 0}
+h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:12px 0 4px;letter-spacing:.01em}
+.sub{margin:0;color:rgba(244,240,232,.7);font-size:15px;text-wrap:balance}
+main.wrap{padding-top:clamp(24px,4vw,40px);padding-bottom:40px}
+h2{font:400 24px/1.2 "DM Serif Display",Georgia,serif;margin:40px 0 12px}
+p{margin:0 0 16px}p,li{max-width:68ch}
+ul{padding-left:1.2em;margin:0 0 16px}li{margin:8px 0}
+.short{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:0}
+.short p{margin:0}
 a{color:var(--acc)}
-code{font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
-th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+code{font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 16px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
 th{color:var(--mute);font-weight:700;font-size:13px}
-footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding:18px 0 34px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px;padding-bottom:28px}
+footer p{margin:0}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+header a:focus-visible{outline-color:var(--bandAcc)}
 @media(max-width:600px){table{font-size:14px}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
 </head>
@@ -47,13 +50,13 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
 
 <main class="wrap">
   <div class="short">
-    <p><b>The short version:</b> without an account, your stats and progress stay in your own browser. When you finish today's daily, the game sends one anonymous result (how many clues you used, or that you lost) so everyone can see "How everyone did". If you choose to sign in with Discord or Google, your progress is also saved to your account so it syncs across devices, and you can pick a name for the leaderboard. Nothing is sold or shared for advertising.</p>
+    <p><b>The short version:</b> without an account, your stats and progress stay in your own browser. When you finish today's daily, the game sends one anonymous result (how many clues you used, or that you lost) so everyone can see "How everyone did". If you choose to sign in with Discord or Google, your progress is also saved to your account so it syncs across devices. Nothing you do in the game is shown to other players, and nothing is sold or shared for advertising.</p>
   </div>
 
   <h2>What's stored in your browser</h2>
   <p>The game keeps these on your device, in your browser's local storage, with a copy in a cookie named <code>deck-detective-v2</code> as a backup:</p>
   <ul>
-    <li>Your stats for each mode (games played, wins, streaks, how many clues you needed) and the badges you've earned.</li>
+    <li>Your stats for each mode (games played, wins, streaks, how many clues you needed) and the achievements you've earned.</li>
     <li>Your progress on daily and past cases, so you can come back to them.</li>
     <li>Your settings, such as Infinite difficulty and color filter, and whether you've seen the welcome message.</li>
     <li>A random player ID, such as <code>8fe50bc0…</code>. It's made by your browser, isn't linked to your name, email or device, and is only used so your daily result is counted once.</li>
@@ -69,10 +72,9 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
   <ul>
     <li>What Discord or Google shares at sign-in: your email address, account ID, and the name and profile picture on that account. These are only used to recognise you when you sign in again and to show your email in your own account panel. They're never shown to other players.</li>
     <li>A copy of your saved progress (the same data listed above), so it syncs between your devices.</li>
-    <li>The leaderboard name you choose, if any. This is the only thing other players can see, next to your result.</li>
-    <li>Your result for each daily case you finish on its own day while signed in: the case number, how many clues you used and the time you finished. This is used for the leaderboard.</li>
+    <li>The profile name you choose, if any. It's only shown to you, on your profile page and in the game's header.</li>
   </ul>
-  <p>Players without a leaderboard name don't appear on the leaderboard. You can change or clear your name any time from the account panel.</p>
+  <p>Your profile page is private: there are no public profiles or leaderboards, and other players can't see your stats, achievements or name.</p>
 
   <h2>Other services the game uses</h2>
   <p>Like any website, your browser connects to a few services to load the game. Each one can see your IP address as part of that connection, under its own privacy policy:</p>
@@ -81,9 +83,9 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
     <tbody>
       <tr><td>Cloudflare</td><td>Hosts the site and the server that counts daily results.</td><td><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">cloudflare.com/privacypolicy</a></td></tr>
       <tr><td>Scryfall</td><td>Card search, card images and card details.</td><td><a href="https://scryfall.com/docs/privacy" target="_blank" rel="noopener">scryfall.com/docs/privacy</a></td></tr>
-      <tr><td>Supabase</td><td>Accounts, synced progress and the leaderboard. Only contacted if you sign in or open the leaderboard.</td><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">supabase.com/privacy</a></td></tr>
+      <tr><td>Supabase</td><td>Accounts and synced progress. Only contacted if you sign in.</td><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">supabase.com/privacy</a></td></tr>
       <tr><td>Discord or Google</td><td>Signing in, if you choose to.</td><td><a href="https://discord.com/privacy" target="_blank" rel="noopener">discord.com/privacy</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a></td></tr>
-      <tr><td>jsDelivr</td><td>Delivers the Supabase sign-in code, only when you sign in or open the leaderboard.</td><td><a href="https://www.jsdelivr.com/terms" target="_blank" rel="noopener">jsdelivr.com/terms</a></td></tr>
+      <tr><td>jsDelivr</td><td>Delivers the Supabase sign-in code, only when you sign in.</td><td><a href="https://www.jsdelivr.com/terms" target="_blank" rel="noopener">jsdelivr.com/terms</a></td></tr>
       <tr><td>Google Fonts</td><td>The fonts used on the page.</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a></td></tr>
     </tbody>
   </table>
@@ -91,8 +93,8 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
 
   <h2>Deleting your data</h2>
   <ul>
-    <li><b>On your device:</b> clear this site's data in your browser settings (usually under "cookies and site data"). That deletes your stats, progress, badges, settings and player ID on this device, and signs you out.</li>
-    <li><b>Your account:</b> open the account panel (your name in the top bar) and choose <b>Delete account</b>. That permanently deletes your account, the synced copy of your progress, your leaderboard name and your leaderboard results. Progress on your device stays until you clear it as above.</li>
+    <li><b>On your device:</b> clear this site's data in your browser settings (usually under "cookies and site data"). That deletes your stats, progress, achievements, settings and player ID on this device, and signs you out.</li>
+    <li><b>Your account:</b> open your profile (your name in the top bar), go to <b>Account</b> and choose <b>Delete account</b>. That permanently deletes your account, your profile name and the synced copy of your progress. Progress on your device stays until you clear it as above.</li>
     <li><b>Anonymous results:</b> the "How everyone did" totals only store anonymous counts and random IDs, so nothing there can be traced back to you.</li>
   </ul>
 

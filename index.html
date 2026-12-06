@@ -11,289 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-/*
-VOICE: a quiet game table with a detective's flourish; calm base, one confident accent, theatrical payoffs.
-IDEA: an evidence board; the case file (guess and clues) on top, the ten cards pinned below like EDHREC's grid.
-PICTURE: the ten High Lift cards as real card images, each with its lift and inclusion beneath.
-COLOUR and TYPE: warm paper greys, deep teal accent for action and progress; DM Serif Display for titles and stamps, Figtree for the rest.
-LAYOUT: guess box left and hints right on top; card grid 5 wide below, stepping down to 4, 3 and 2.
-*/
-:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--soft:light-dark(#e7e3da,#2c2a27);--acc:light-dark(#0d6b6b,#5ec4bd);--accInk:light-dark(#ffffff,#0c1d1c);--accSoft:light-dark(#d7ebe8,#173431);--band:light-dark(#123f3e,#0e2524);--bandInk:#f4f0e8;--bandMute:rgba(244,240,232,.7);--bandAcc:#74d3ca;--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
-.band{background:var(--band);color:var(--bandInk)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hacts" "stats hdr";gap:16px 28px;align-items:end;padding:26px max(4vw,16px) 22px;max-width:1320px;margin:0 auto}
-.top .ttl{grid-area:ttl}.top .hdr{grid-area:hdr;justify-self:end;align-self:end}.top .stats{grid-area:stats;justify-self:start}
-.hacts{grid-area:hacts;justify-self:end;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-self:start}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"ttl" "hacts" "hdr" "stats";gap:14px}.top .hdr{justify-self:start}.hacts{grid-area:hacts;justify-self:start;justify-content:flex-start}}
-@media(max-width:480px){.hacts{gap:8px}.hacts .helpbtn{height:38px;padding:0 11px;font-size:14px}.band .helpbtn.acct svg{width:15px;height:15px}.band .helpbtn.acct.on{padding-left:5px}.acct .av{width:26px;height:26px}}
-.band h1 span{color:var(--bandAcc)}
-.band .sub,.band .stats .cap,.band .stat small{color:var(--bandMute)}
-.band .modes{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
-.band .modes button{color:var(--bandMute)}
-.band .modes button:hover{color:var(--bandInk)}
-.band .modes button[aria-pressed=true]{background:var(--bandAcc);color:#0c1d1c}
-.band .modes button:focus-visible,.band .helpbtn:focus-visible{outline-color:var(--bandAcc)}
-.band .helpbtn{border-color:rgba(255,255,255,.28);color:var(--bandInk)}
-.band .helpbtn:hover{border-color:var(--bandAcc);color:var(--bandAcc)}
-h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:.01em}
-h1 span{color:var(--mute)}
-.sub{margin:4px 0 0;color:var(--mute);font-size:15px;text-wrap:balance}
-.stats{display:grid;gap:2px;justify-items:start;cursor:pointer;border-radius:10px;padding:4px 8px;margin:-4px -8px}
-.stats:hover,.stats:focus-visible{background:rgba(255,255,255,.08);outline:none}.stats:focus-visible{box-shadow:0 0 0 2px var(--bandAcc)}
-.stats .more{font-weight:600;color:var(--bandAcc)}
-.sbox h2{margin-bottom:12px}
-.stabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
-.stabs button{height:38px;padding:0 16px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
-.stabs button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
-.snums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:18px}
-.snums b{display:block;font:400 30px/1.1 "DM Serif Display",Georgia,serif}.snums small{color:var(--mute);font-size:13px}
-.vchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;padding-top:4px}
-.vcol{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;gap:4px;min-width:0}
-.vcol b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.vcol>span{font-size:13px;color:var(--mute);font-weight:600}
-.vtrack{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}
-.vbar{width:100%;max-width:46px;border-radius:6px 6px 0 0;background:var(--acc);transition:height .5s cubic-bezier(.2,.8,.2,1)}
-.vbar.zero{background:var(--soft)}.vbar.lost{background:var(--bad)}.vbar.lost.zero{background:var(--soft)}
-.vbar.me{outline:2px solid var(--ink);outline-offset:2px}
-.vaxis{margin:6px 0 0;font-size:12px;color:var(--mute);text-align:center}.vaxis span{opacity:.8}
-.crowd .vchart{height:140px;gap:6px}
-.crowd{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
-.crowd h4{margin:0 0 4px;font-size:14px}
-.crowd .cs{margin:0 0 10px;color:var(--mute);font-size:14px}.crowd .cs b{color:var(--ink)}
-.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
-.rc{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);cursor:pointer;display:grid;place-items:center;line-height:1.05}
-.rc small{display:block;font-size:10px;font-weight:500}
-.rc.w{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
-.rc.l{background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
-.rc.gold{background:color-mix(in srgb,#d4a72c 22%,var(--bg));color:light-dark(#7a5a00,#f0c75a);border-color:color-mix(in srgb,#d4a72c 55%,transparent)}
-.rc.p{border-style:dashed;color:var(--ink)}
-.rc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.bdg{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;color:var(--mute)}
-.bdg b{display:block;font-size:14px}.bdg small{display:block;font-size:12px;line-height:1.35;margin-top:2px}
-.bdg.on{border:1.5px solid color-mix(in srgb,#d4a72c 60%,transparent);background:color-mix(in srgb,#d4a72c 14%,var(--bg));color:var(--ink)}
-.bdg.on b::before{content:"★ ";color:#c99a1e}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:40;background:var(--band);color:var(--bandInk);border-radius:14px;padding:12px 18px;box-shadow:0 12px 34px rgba(0,0,0,.3);max-width:min(92vw,420px);transition:opacity .3s,transform .3s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast b{display:block;font-size:15px}.toast b::before{content:"★ ";color:#e8bf4a}.toast span{font-size:13px;opacity:.85}
-.band .helpbtn[hidden]{display:none}
-.band .helpbtn.acct{display:inline-flex;align-items:center;gap:8px;background:var(--bandAcc);border-color:var(--bandAcc);color:#0c1d1c}
-.band .helpbtn.acct:hover{filter:brightness(1.08);color:#0c1d1c}
-.band .helpbtn.acct svg{width:17px;height:17px;flex:none}
-.band .helpbtn.acct.on{background:transparent;border-color:rgba(255,255,255,.28);color:var(--bandInk);padding-left:6px;max-width:220px}
-.band .helpbtn.acct.on:hover{filter:none;border-color:var(--bandAcc)}
-.acct .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bandAcc);color:#0c1d1c;font-size:13px;font-weight:800;flex:none}
-.acct .an{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.provs{display:grid;gap:10px;margin:4px 0 14px}
-.btn.prov{width:100%;height:52px;color:#fff;border:0}
-.btn.prov.discord{background:#5865F2}.btn.prov.google{background:#fff;color:#1f1f1f;border:1.5px solid #c7c7c7}
-.btn.prov:disabled{opacity:.7;cursor:progress}
-.nlab{display:block;font-weight:700;margin:16px 0 6px}
-.snote.bad{color:var(--bad,#b3261e)}.snote.good{color:var(--acc)}
-.lblink{background:none;border:0;padding:0;margin-top:14px;font-weight:700;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.lbnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.mbox .lb{list-style:none;margin:0 0 12px;padding:0;display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.lb li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
-.lb li:first-child{border-top:0}.lb li.me{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
-.lb .rk{font-weight:700;color:var(--mute);text-align:right}.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .nm small{font-weight:500;color:var(--mute)}
-.lb .sc{font-size:14px;color:var(--mute);white-space:nowrap}
-.snote{font-size:13px;color:var(--mute);margin:10px 0 0}
-.stats .cap{font-size:13px;font-weight:700;color:var(--mute)}
-.stats .nums{display:flex;gap:22px;flex-wrap:wrap}
-.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
-.stat small{color:var(--mute);font-size:13px}
-.hdr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.helpbtn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
-.helpbtn:hover{color:var(--acc);border-color:var(--acc)}.helpbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.modal{position:fixed;inset:0;z-index:30;display:grid;padding:16px;background:rgba(12,12,11,.6);overflow-y:auto}
-.modal[hidden]{display:none}
-.mbox{width:min(560px,100%);background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 70px rgba(0,0,0,.35);animation:rise .35s ease;margin:auto}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-.mbox h2{font:400 clamp(26px,4vw,32px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 10px}
-.mbox .lead{font-size:17px;margin:0 0 18px}
-.mbox h3{font-size:14px;color:var(--mute);margin:18px 0 6px}
-.mbox ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
-.mbox li{padding-left:2px}
-.mbox .ex{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
-.mbox .ex b{font-size:18px}.mbox .ex .bar{flex:1;margin:0}
-.keys{font-size:14px;color:var(--mute);margin:12px 0 0}
-kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--panel);color:var(--ink)}
-@media(pointer:coarse){.keys{display:none}}
-.mbox .modesx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mbox .modesx div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
-.mbox .modesx b{display:block;font-size:15px;margin-bottom:2px}
-.mbox .go{margin-top:22px;width:100%}
-@media(max-width:480px){.mbox .modesx{grid-template-columns:minmax(0,1fr)}}
-.modes{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
-.modes button{height:40px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
-.modes button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
-.modes button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.cd{font-size:14px}
-.bonus{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-.bonus h4{margin:0 0 8px;font-size:14px}
-.bq{margin-bottom:12px}.bq p{margin:0 0 6px;font-size:15px}
-.bopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.bopts button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer;padding:4px 6px;line-height:1.2}
-.bopts button:hover:not([disabled]){border-color:var(--acc);color:var(--acc)}
-.bopts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.bopts button[disabled]{cursor:default;opacity:.55}
-.bopts button.right{opacity:1;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
-.bopts button.wrong{opacity:1;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad)}
-.bok,.bno{font-size:13px;font-weight:700}.bok{color:var(--ok)}.bno{color:var(--bad)}
-.bwait{color:var(--mute);font-style:italic;font-size:14px}
-@media(max-width:560px){.bopts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.run{font-size:15px;margin:-4px 0 12px}.run b{color:var(--ink);font-size:18px}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
-main{padding:clamp(18px,3vw,32px) max(4vw,16px);max-width:1320px;margin:0 auto;display:grid;gap:clamp(22px,3vw,36px)}
-.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,2.5vw,32px);align-items:start}
-h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
-.note{color:var(--mute);font-size:14px;margin:0 0 12px}
-.daynav{display:flex;gap:6px;margin-bottom:12px}
-.diffnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.diffnav[hidden]{display:none}
-.diffnav button{min-height:48px;border:0;border-radius:9px;background:transparent;font:700 15px Figtree,system-ui,sans-serif;color:var(--mute);cursor:pointer;line-height:1.15}
-.diffnav button small{display:block;font-size:12px;font-weight:500}
-.diffnav button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
-.diffnav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.colornav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
-.colornav[hidden]{display:none}
-.colornav .cl{font-size:13px;font-weight:700;color:var(--mute);margin-right:2px}
-.colornav button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0}
-.colornav button .ms{width:24px;height:24px;margin:0}
-.colornav button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--accSoft)}
-.colornav button:not([aria-pressed=true]) .ms{opacity:.55;filter:saturate(.6)}
-.colornav button.any{width:auto;border-radius:99px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
-.colornav button.any[aria-pressed=true]{color:var(--acc)}
-.colornav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.cfname{font-size:13px;font-weight:600;color:var(--ink);margin-left:4px}
-.diffmsg{margin:-4px 0 12px;font-size:13px;color:var(--mute)}
-.daynav[hidden]{display:none}
-.daynav select{flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer}
-.daynav select:focus-visible,.dnb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.dnb{width:44px;height:44px;flex:none;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
-.dnb:hover:not([disabled]){border-color:var(--acc);color:var(--acc)}.dnb[disabled]{opacity:.35;cursor:default}
-.guess{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.guess label{font:400 21px/1.15 "DM Serif Display",Georgia,serif;display:block;margin-bottom:10px}
-.caseno{display:block;font:700 13px/1 Figtree,system-ui,sans-serif;color:var(--acc);margin-bottom:6px}.caseno:empty{display:none}
-.field{display:flex;gap:8px}
-.field input{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
-.field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
-.btn{height:48px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--ink)}
-.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-.drop{position:absolute;left:16px;right:16px;top:calc(100% - 8px);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;max-height:340px;overflow:auto}
-.drop li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer}
-.drop .th{flex:none;width:52px;height:38px;border-radius:5px;overflow:hidden;background:var(--soft)}
-.drop .th img{width:100%;height:100%;object-fit:cover;display:block}
-.drop .dn{flex:1}
-.drop .cost{flex:none;white-space:nowrap}
-.drop li[aria-selected=true],.drop li:hover{background:var(--accSoft)}
-.drop small{color:var(--mute);display:block;font-size:13px}
-.drop .msg{color:var(--mute);cursor:default}
-.ms{width:1em;height:1em;vertical-align:-.12em;margin:0 1px}
-.cost .ms{width:1.15em;height:1.15em}
-.pick{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);animation:pop .35s ease}
-.pick[hidden]{display:none}
-.pick img{background:var(--soft);width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;background:var(--soft);box-shadow:0 4px 14px rgba(0,0,0,.15)}
-.pick h3{margin:0;font-size:17px;line-height:1.25}
-.pick small{display:block;color:var(--mute);font-size:14px;margin:2px 0 12px}
-.pick .acts{display:flex;gap:8px;flex-wrap:wrap}
-.log{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
-.loglabel{font-size:13px;font-weight:700;color:var(--mute);margin-right:2px}
-.chip.win{text-decoration:none;color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);font-weight:600}
-.log:empty{display:none}
-.chip{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);text-decoration:line-through;color:var(--mute)}
-.chip.skip{text-decoration:none;font-style:italic}
-.hints{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.hint{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
-.hint.wide{grid-column:1/-1}
-.hint h3{margin:0;font-size:13px;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
-.hint .v{margin-top:3px;font-size:17px}
-.hint.locked{background:transparent;border-style:dashed}
-.hint.post{background:transparent;border-style:dashed}
-.hint .nn{font-weight:600;color:var(--ok)}
-.hint.locked .v{color:var(--mute);font-size:14px}
-.hint.new{animation:flip .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0;border-color:var(--acc)}
-@keyframes flip{0%{transform:perspective(700px) rotateX(-85deg);opacity:0;background:var(--accSoft)}60%{opacity:1;background:var(--accSoft)}}
-@keyframes pop{from{background:var(--soft)}}
-.det{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 18px;margin:4px 0 0}
-.det dt{font-size:12px;color:var(--mute);font-weight:700}
-.det dd{margin:0;font-size:15px}
-.det div{min-width:0}
-.setname{display:block;font-size:13px;color:var(--mute);margin-top:1px}
-.oracle p{margin:.2em 0;font-size:15px}
-.pips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pips .ms{width:1.4em;height:1.4em}
-.end{border:2px solid var(--bad);border-radius:14px;padding:clamp(16px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr);gap:18px;background:var(--panel)}
-.end.win{border-color:var(--ok)}
-.evid{position:relative;width:min(340px,100%);margin:0 auto}
-.end img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:0 auto;background:var(--soft);box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.18);animation:pop .5s ease}
-.end h3{margin:0 0 4px;font:400 21px/1.2 "DM Serif Display",Georgia,serif}
-.stamp{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-12deg);font:400 clamp(24px,4.6vw,36px)/1 "DM Serif Display",Georgia,serif;letter-spacing:.04em;padding:10px 18px 8px;border:4px double currentColor;border-radius:10px;color:var(--bad);background:color-mix(in srgb,var(--bg) 78%,transparent);white-space:nowrap;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) .35s both}
-.end.win .stamp{color:var(--ok)}
-.stamp{cursor:pointer;transition:opacity .2s}
-.evid.clean .stamp{opacity:0;pointer-events:none}
-.stampbtn{display:block;margin:-8px auto 0;padding:6px 12px;min-height:36px;border:0;background:transparent;color:var(--mute);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:8px}
-.stampbtn:hover{color:var(--acc)}.stampbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@keyframes stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(2.4)}}
-.end p{margin:0 0 12px;color:var(--mute)}
-.end .acts{display:flex;gap:8px;flex-wrap:wrap}
-.end a{color:var(--acc);font-weight:700;align-self:center}
-.err{color:var(--bad);font-weight:600;grid-column:1/-1}
-/* Evidence board: cards mounted like photos, tilted, pinned */
-.board{--cork:light-dark(#e6dcc9,#24201b);background-color:var(--cork);background-image:radial-gradient(light-dark(rgba(120,90,50,.13),rgba(255,235,200,.05)) 1px,transparent 1.4px),radial-gradient(light-dark(rgba(120,90,50,.08),rgba(255,235,200,.035)) 1px,transparent 1.4px);background-size:14px 14px,23px 23px;background-position:0 0,7px 11px;border-radius:16px;padding:clamp(22px,3vw,40px) clamp(14px,2.4vw,34px) clamp(18px,2.6vw,32px);box-shadow:inset 0 0 0 1px light-dark(rgba(90,70,40,.12),rgba(255,255,255,.05)),inset 0 2px 14px light-dark(rgba(90,70,40,.12),rgba(0,0,0,.35))}
-.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,2.4vw,30px) clamp(12px,2vw,26px)}
-.tile{--rot:-1.6deg;--pin:#9a9690;position:relative;cursor:pointer;background:light-dark(#fffdf8,#2e2b27);padding:9px 9px 10px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 8px 18px light-dark(rgba(60,45,20,.16),rgba(0,0,0,.45));transform:rotate(var(--rot));transition:transform .18s ease,box-shadow .18s ease;outline-offset:4px}
-.tile:nth-child(5n+2){--rot:1.3deg}
-.tile:nth-child(5n+3){--rot:-.7deg}
-.tile:nth-child(5n+4){--rot:1.9deg}
-.tile:nth-child(5n+5){--rot:-1.2deg}
-.tile:nth-child(n+6){--rot:.9deg}.tile:nth-child(7){--rot:-1.5deg}.tile:nth-child(9){--rot:-.6deg}
-.tile::before{content:"";position:absolute;z-index:2;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 38%),var(--pinBg,var(--pin));box-shadow:0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.22)}
-.tile::after{content:"";position:absolute;z-index:1;top:3px;left:calc(50% + 2px);width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(1.5px)}
-.tile:hover,.tile:focus-visible{transform:rotate(0) translateY(-4px) scale(1.02);box-shadow:0 2px 4px rgba(0,0,0,.16),0 16px 30px light-dark(rgba(60,45,20,.24),rgba(0,0,0,.55));z-index:3}
-.tile:focus-visible{outline:2px solid var(--acc)}
-.face{aspect-ratio:488/680;border-radius:4.75%/3.5%;background:var(--soft);overflow:hidden;display:grid;place-items:center;text-align:center;padding:0}
-.face img{width:100%;height:100%;object-fit:cover;display:block}
-.face span{padding:10px;font-weight:700;color:var(--mute);font-size:14px}
-.meta{padding:8px 2px 0;color:light-dark(#1c1b1a,#efede9)}
-.meta .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta .ln{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
-.meta b{font-size:18px}
-.meta small{color:var(--mute);font-size:13px;white-space:nowrap}
-.bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.ov{position:fixed;inset:0;background:rgba(12,12,11,.78);display:none;place-items:center;z-index:20;padding:20px;overflow-y:auto}
-.ov.on{display:grid}
-.ovbox{display:grid;gap:12px;justify-items:center;margin:auto}
-.ov img{width:min(360px,86vw,calc((100vh - 120px)*488/680));aspect-ratio:488/680;border-radius:4.75%/3.5%;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#2b2a28}
-.ov img.flipin{animation:cardflip .45s ease}
-@keyframes cardflip{0%{transform:perspective(900px) rotateY(90deg)}100%{transform:none}}
-.ovbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.ovbar .btn{height:42px;background:rgba(255,255,255,.95);color:#1c1b1a;border-color:transparent}
-.ovbar .btn.pri{background:var(--acc);color:var(--accInk)}
-.ovbar a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.zoom{cursor:zoom-in}
-.dfc{position:absolute;top:8px;right:8px;background:rgba(20,20,19,.82);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none}
-.face{position:relative;background:linear-gradient(100deg,var(--soft) 30%,light-dark(#f3f0ea,#3a3733) 50%,var(--soft) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
-.face.ld,.face.noimg{animation:none;background:var(--soft)}
-@keyframes shimmer{from{background-position:100% 0}to{background-position:-200% 0}}
-.face img{opacity:0;transition:opacity .25s}.face.ld img{opacity:1}
-.tile.sk{cursor:default}.skl{height:12px;border-radius:6px;background:var(--soft);margin:6px 0}.skl.short{width:55%}
-.foot{color:var(--mute);font-size:13px;padding:8px max(4vw,16px) 28px;max-width:1320px;margin:0 auto}
-.foot a{color:var(--acc)}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.pick{grid-template-columns:110px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hint:not(.locked){grid-column:1/-1}.hint.locked{padding:9px 12px;grid-column:auto}.hint.locked .v{display:none}.hint.locked h3::after{content:"Locked";font-weight:500}.hint.locked h3 span+span{display:none}.evid{width:min(280px,100%)}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<link rel="stylesheet" href="css/site.css?v=1">
 </head>
 <body>
 <header class="band"><div class="top">
@@ -303,7 +21,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
   </div>
   <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="daily" aria-pressed="true">Daily</button><button type="button" data-m="infinite" aria-pressed="false">Infinite</button><button type="button" data-m="survival" aria-pressed="false">Survival</button></nav></div>
   <div class="stats" id="stats" role="button" tabindex="0" aria-label="Open your stats"></div>
-  <div class="hacts"><button type="button" class="helpbtn" id="lbBtn" hidden>Leaderboard</button><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
+  <div class="hacts"><a class="helpbtn" id="profBtn" href="profile.html">Profile</a><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
 </div></header>
 
 <main>
@@ -371,23 +89,8 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
   </div>
 </div>
 
-<div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsTitle" hidden>
-  <div class="mbox sbox">
-    <h2 id="statsTitle">Your stats</h2>
-    <div class="stabs" role="group" aria-label="Which stats"><button type="button" data-t="daily">Daily</button><button type="button" data-t="infinite">Infinite</button><button type="button" data-t="survival">Survival</button></div>
-    <div id="statsBody"></div>
-    <button type="button" class="btn pri go" id="statsClose">Close</button>
-  </div>
-</div>
-
 <div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
   <div class="mbox"><h2 id="acctTitle">Account</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
-</div>
-
-<div class="modal" id="lbModal" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
-  <div class="mbox sbox"><h2 id="lbTitle">Leaderboard</h2>
-    <div class="stabs" role="group" aria-label="Which leaderboard"><button type="button" data-l="day">Case</button><button type="button" data-l="streak">Streaks</button></div>
-    <div id="lbBody"></div><button type="button" class="btn pri go" id="lbClose">Close</button></div>
 </div>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
@@ -412,6 +115,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
   </div>
 </div>
 
+<script src="js/core.js?v=1"></script>
 <script>
 {
 const FALLBACK=[
@@ -486,8 +190,6 @@ async function loadData(){
 const API="https://api.scryfall.com";
 const HINTS=["Color identity","Mana cost","Set · Year","Type line","Rules text","Card details"];
 const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const symUrl=t=>"https://svgs.scryfall.io/card-symbols/"+encodeURIComponent(t.replace(/\//g,""))+".svg";
 const syms=s=>esc(s).replace(/\{([^}]+)\}/g,(m,t)=>`<img class="ms" src="${symUrl(t)}" alt="{${esc(t)}}">`);
 const face=c=>c&&c.card_faces&&!c.image_uris?c.card_faces[0]:c;
@@ -497,48 +199,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let last=0;
 async function sf(path,opt){const w=110-(Date.now()-last);if(w>0)await sleep(w);last=Date.now();const r=await fetch(API+path,opt);if(r.status===404)return null;if(!r.ok)throw new Error("Scryfall "+r.status);return r.json()}
 
-const KEY="deck-detective-v2",LEGACY="deck-detective-stats";
-const blank=()=>({played:0,won:0,streak:0,best:0,lastWin:-99,dist:[0,0,0,0,0,0,0]});
-const num=v=>{v=Math.floor(Number(v));return Number.isFinite(v)?v:0};
-const cleanSt=o=>{const r=blank();for(const k of ["played","won","streak","best"])r[k]=Math.max(0,num(o&&o[k]));if(o&&o.lastWin!=null)r.lastWin=num(o.lastWin);
-  if(o&&Array.isArray(o.dist))r.dist=r.dist.map((_,i)=>Math.max(0,num(o.dist[i])));return r};
-const cleanBonus=o=>{const r={};if(o&&typeof o==="object")for(const k of ["pop","price","rar"])if(o[k]&&typeof o[k]==="object")r[k]={pick:Math.max(0,Math.min(3,num(o[k].pick))),ok:!!o[k].ok,ans:Math.max(0,Math.min(3,num(o[k].ans)))};return r};
-const cleanD=o=>o&&typeof o==="object"?{day:num(o.day),stage:Math.min(6,Math.max(0,num(o.stage))),log:Array.isArray(o.log)?o.log.slice(0,6).map(x=>x==null?null:String(x).slice(0,80)):[],guessed:Array.isArray(o.guessed)?o.guessed.slice(0,6).map(String):[],done:!!o.done,win:!!o.win,bonus:cleanBonus(o.bonus),onDay:!!o.onDay}:null;
-const readCookie=k=>{try{const m=document.cookie.split("; ").find(c=>c.startsWith(k+"="));return m?JSON.parse(decodeURIComponent(m.slice(k.length+1))):null}catch(e){return null}};
-const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
-const cleanA=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o).slice(-500)){const d=num(k);if(d<0||String(d)!==k)continue;const v=cleanD(Object.assign({},o[k],{day:d}));if(v){delete v.day;r[d]=v}}return r};
-const normCF=x=>{x=String(x||"").toUpperCase();if(x==="C")return "C";return "WUBRG".split("").filter(c=>x.includes(c)).join("")};
-const newPid=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return ""}};
-const cleanBadges=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o))if(/^[a-z0-9_]{1,24}$/.test(k))r[k]=num(o[k]);return r};
-const blankSurv=()=>({runs:0,best:0,last:0,solved:0,run:0});
-const cleanSurv=o=>{const r=blankSurv();for(const k in r)r[k]=Math.max(0,num(o&&o[k]));return r};
-const cleanSave=b=>({inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal",cf:normCF(b.cf),
-    pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[],surv:cleanSurv(b.surv),badges:cleanBadges(b.badges),cols:normCF(b.cols).replace("C","")});
-let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid:"",sent:[],surv:blankSurv(),badges:{},cols:""};
-{
-  const c=[readLocal(KEY),readCookie(KEY)].filter(x=>x&&typeof x==="object"&&x.inf);
-  const tot=x=>num(x.inf&&x.inf.played)+num(x.day&&x.day.played)+(x.d?num(x.d.stage)+1:0);
-  if(c.length){S=cleanSave(c.sort((a,b)=>tot(b)-tot(a))[0])}
-  else{const l=readLocal(LEGACY)||readCookie(LEGACY);if(l)S.inf=cleanSt(l)}
-}
-/* Accounts: see "Accounts (optional)" further down */
-const SB_URL="https://ldxkiiyyebajsybvdemr.supabase.co",SB_KEY="sb_publishable_IYfniBCqLmW_q3SyAAU7gA_Dm871irY";
-const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const PROVIDERS=[["discord","Discord"]]; /* add ["google","Google"] once Google sign-in is set up in Supabase */
-let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",syncErr="",lbTab="day",lbDay=0,modalFrom=null;
-const save=()=>{const v=JSON.stringify(S);
-  try{localStorage.setItem(KEY,v)}catch(e){}
-  /* the cookie backup keeps only past-case results (no guess lists), to stay under the browser's cookie size limit */
-  const ca={};for(const [d,a] of Object.entries(S.arch))ca[d]={stage:a.stage,done:a.done,win:a.win};
-  const cv=JSON.stringify(Object.assign({},S,{arch:ca}));
-  try{document.cookie=`${KEY}=${encodeURIComponent(cv)}; max-age=${60*60*24*400}; path=/; SameSite=Lax${location.protocol==="https:"?"; Secure":""}`}catch(e){}
-  if(typeof syncSoon==="function")syncSoon()};
 
-/* Daily schedule: the same for every visitor, keyed to the calendar date in America/New_York */
-const etParts=()=>{const p={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p};
-const EPOCH=Date.UTC(2026,11,1);
-const dayNum=()=>{const p=etParts();return Math.round((Date.UTC(+p.year,+p.month-1,+p.day)-EPOCH)/864e5)};
-const untilMidnight=()=>{const p=etParts();return Math.max(0,86400-((+p.hour%24)*3600+(+p.minute)*60+(+p.second)))};
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function perm(cyc,n){const r=rng(20261201+cyc*7919),a=[...Array(n).keys()];
   for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -547,15 +208,8 @@ function dailyIndex(d,n){const cyc=Math.floor(d/n),a=perm(cyc,n);
   return a[((d%n)+n)%n]}
 /* The schedule in commanders.json decides; the formula is only a backstop for days it doesn't cover */
 const dailyPick=d=>SCHED[d]||(HIST[d]&&POOL.find(x=>x.n===HIST[d]))||POOL[dailyIndex(d,Math.min(DAILY_TOP,POOL.length))];
-const dateLabel=d=>new Date(EPOCH+d*864e5).toLocaleDateString("en-US",{timeZone:"UTC",month:"long",day:"numeric",year:"numeric"});
 const hms=s=>`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,"0")}m ${String(s%60).padStart(2,"0")}s`;
 
-let today=dayNum();
-if(S.day.lastWin<today-1&&S.day.streak){S.day.streak=0}
-function rollDaily(){if(S.d&&S.d.day!==today){S.arch[S.d.day]=Object.assign({},S.d);delete S.arch[S.d.day].day;S.d=null}}
-rollDaily();
-if(!S.pid)S.pid=newPid();
-save();
 
 const hashDay=()=>{const m=/^#case-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
 const hashMode=()=>location.hash==="#infinite"?"infinite":location.hash==="#survival"?"survival":"daily";
@@ -564,9 +218,9 @@ const games={days:{},infinite:null,survival:null};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function drawStats(){
-  if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="cap">Survival stats <span class="more">· details ›</span></div><div class="nums">`+[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
+  if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="cap">Survival stats <span class="more">· profile ›</span></div><div class="nums">`+[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
   const s=mode==="daily"?S.day:S.inf;
-  $("stats").innerHTML=`<div class="cap">${mode==="daily"?"Daily":"Infinite"} stats <span class="more">· details ›</span></div><div class="nums">`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
+  $("stats").innerHTML=`<div class="cap">${mode==="daily"?"Daily":"Infinite"} stats <span class="more">· profile ›</span></div><div class="nums">`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function drawModes(){document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
 function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null}}
@@ -575,10 +229,6 @@ function startDaily(d){
   const saved=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
   if(saved)Object.assign(g,{stage:saved.stage,log:(saved.log||[]).slice(),guessed:new Set(saved.guessed||[]),done:saved.done,win:saved.win,bonus:Object.assign({},saved.bonus||{}),onDay:!!saved.onDay});
   games.days[d]=g;return g}
-const caseRec=d=>d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
-const gold=(d,a)=>!!(a&&a.done&&a.win&&(a.onDay||S.sent.includes(d))); /* solved on the case's own day */
-const caseState=d=>{const a=caseRec(d);return !a?"":a.done?(a.win?(gold(d,a)?" ★":" ✓"):" ✗"):a.stage?" …":""};
-const shortDate=d=>new Date(EPOCH+d*864e5).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
 function drawDayNav(){
   $("diffnav").hidden=mode==="daily";$("colornav").hidden=mode==="daily";
   document.querySelectorAll("#colornav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c?S.cf.includes(b.dataset.c):!S.cf)));
@@ -642,7 +292,7 @@ function render(){
   $("q").value="";closeDrop();clearPick();
   if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
   const past=G.mode==="daily"&&G.day!==today;
-  $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:G.mode==="survival"?`Survival · case ${S.surv.run+(G.done&&G.win?0:1)}`:"";
+  $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:G.mode==="survival"?`Survival · case ${S.surv.run+(G.done&&G.win?0:1)}`:`Infinite · case ${infCount}`;
   $("round").textContent=G.mode==="daily"
     ?(past?`Past case #${G.day+1}, ${dateLabel(G.day)}. Results here don't count toward your daily stats or streak. Lift`:`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift`)+` is how many times more often each card appears in this commander's decks than you'd expect.`
     :G.mode==="survival"?`Survival: keep solving until you lose one. ${S.surv.run?`${S.surv.run} solved in a row so far`:"A new run"}${S.surv.best?` (best run: ${S.surv.best})`:""}. ${DIFFS[diff()].label}${S.cf?`, ${cfName(S.cf)}`:""} commanders, ${playPool().length.toLocaleString("en-US")} to draw from. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
@@ -721,7 +371,7 @@ function hintBody(k){
 }
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
-    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!(G.done&&G.win)?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
+    return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!(G.done&&G.win)?"<span>Ends the case</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
   const sk=$("skip");clearTimeout(giveUpTimer);sk.classList.remove("danger");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
 }
 function drawLog(){
@@ -763,19 +413,20 @@ function guess(c){
 function finish(win){
   G.done=true;G.win=win;
   if(G.mode==="daily"&&G.day===today)G.onDay=true;
-  if(win&&G.card)S.cols=normCF(S.cols+(G.card.color_identity||[]).join("")).replace("C","");
-  if(G.mode==="daily"&&G.day!==today){persist();save();renderEnd();drawHints();drawLog();checkBadges();return} /* past cases don't touch stats */
+  noteResult({mode:G.mode,win,stage:G.stage,ci:G.card&&G.card.color_identity,pos:winPos(G),diff:diff(),daily:G.mode==="daily"&&G.day===today,wrong:G.log.filter(x=>x!=null).length});
+  if(G.mode==="daily"&&G.day!==today){persist();save();renderEnd();drawHints();drawLog();announce(checkAchievements());return} /* past cases don't touch stats */
   if(G.mode==="survival"){const v=S.surv;
     if(win){v.run++;v.solved++;v.best=Math.max(v.best,v.run);G.runNow=v.run}
     else{G.runEnded=v.run;v.runs++;v.last=v.run;v.best=Math.max(v.best,v.run);v.run=0}
-    save();drawStats();renderEnd();drawHints();drawLog();checkBadges();return}
+    save();drawStats();renderEnd();drawHints();drawLog();announce(checkAchievements());return}
   const s=G.mode==="daily"?S.day:S.inf;s.played++;
   s.dist[win?Math.min(5,G.stage):6]++; /* hints used to solve (0–5), or a loss */
   if(win){s.won++;s.streak=G.mode==="daily"&&s.lastWin!==G.day-1?1:s.streak+1;s.best=Math.max(s.best,s.streak);if(G.mode==="daily")s.lastWin=G.day}
   else s.streak=0;
-  persist();save();drawStats();renderEnd();drawHints();drawLog();checkBadges();
-  if(G.mode==="daily")submitDaily(G.day,G.win,G.stage);
+  persist();save();drawStats();renderEnd();drawHints();drawLog();announce(checkAchievements());
 }
+/* Popularity rank of the case's commander (1 = most played), for the "Deep cuts" achievement */
+const winPos=g=>g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
 function shareText(){
   if(G.mode==="survival")return `Deck Detective Survival\n${G.runEnded} commander${G.runEnded===1?"":"s"} in a row (${DIFFS[diff()].label}${S.cf?", "+cfName(S.cf):""})${/^https?:/.test(location.protocol)?"\n"+location.origin+location.pathname+"#survival":""}`;
   const sq=G.log.map(l=>l?"🟥":"⬜").join("")+(G.win?"🟩":"");
@@ -828,13 +479,13 @@ function answerBonus(k,i){
   const q=bonusQs(G).find(x=>x.k===k);if(!q||(G.bonus&&G.bonus[k]))return;
   G.bonus=G.bonus||{};G.bonus[k]={pick:i,ok:i===q.ans,ans:q.ans};persist();
   const box=$("bonus");if(box)box.outerHTML=bonusHTML(G);
-  drawHints();if(bonusDone(G)&&typeof checkBadges==="function")checkBadges();
+  drawHints();if(bonusDone(G))announce(checkAchievements());
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[data-q]");if(b&&G)answerBonus(b.dataset.q,Number(b.dataset.i))});
 function renderEnd(){
   $("guessBox").hidden=true;
   const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded&&G.runEnded>=S.surv.best?" · your best yet":` · best: ${S.surv.best}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${daily&&SB_ON?`<button type="button" class="lblink" id="lbCase">Leaderboard for case #${G.day+1} ›</button>`:""}</div></div>`;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}</div></div>`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
@@ -915,66 +566,12 @@ $("ov").addEventListener("click",e=>{if(e.target===$("ov")||e.target===$("ovImg"
 $("ovImg").addEventListener("click",()=>{if(view&&faces(view.c)){view.side^=1;showFace(true)}});
 $("ovFlip").addEventListener("click",()=>{if(view){view.side^=1;showFace(true)}});
 $("ovClose").addEventListener("click",closeCard);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("lbModal").hidden)closeModal("lbModal");else if(!$("statsModal").hidden)closeStats();else if(!$("intro").hidden)closeIntro()}});
-/* Vertical column chart for 0–5 clues and Lost. cols: [{n, label, pct (0–1), me}] */
-function vchart(cols,axis="Hints used"){
-  return `<div class="vchart" role="img" aria-label="${esc(axis)}: ${cols.map((c,i)=>`${i===6?"lost":i} ${c.label}`).join(", ")}">${cols.map((c,i)=>`<div class="vcol"><b>${esc(c.label)}</b><div class="vtrack"><div class="vbar${i===6?" lost":""}${c.n?"":" zero"}${c.me?" me":""}" style="height:${c.n?Math.max(6,Math.round(c.pct*100)):3}%"></div></div><span>${i===6?"✗":i}</span></div>`).join("")}</div><p class="vaxis">${esc(axis)} <span>(✗ = lost)</span></p>`;
-}
-/* Badges: earned once, kept in the browser with the rest of the stats */
-const winPos=g=>g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
-const BADGES=[
-  {id:"first",name:"First case",desc:"Solve a daily case.",ok:()=>S.day.won>=1},
-  {id:"sharp",name:"Sharp eye",desc:"Solve a case with no clues open.",ok:()=>G&&G.done&&G.win&&G.stage===0},
-  {id:"streak3",name:"On a roll",desc:"Solve the daily 3 days in a row.",ok:()=>S.day.best>=3},
-  {id:"streak7",name:"Week on the case",desc:"Solve the daily 7 days in a row.",ok:()=>S.day.best>=7},
-  {id:"streak30",name:"Chief inspector",desc:"Solve the daily 30 days in a row.",ok:()=>S.day.best>=30},
-  {id:"archive5",name:"Cold cases",desc:"Solve 5 past cases.",ok:()=>Object.values(S.arch).filter(a=>a.done&&a.win&&!a.onDay).length>=5},
-  {id:"bonus",name:"Perfect bonus",desc:"Get every bonus question right.",ok:()=>{if(!G||G.mode!=="daily")return false;const [a,n]=bonusScore(G);return n>0&&a===n&&bonusDone(G)}},
-  {id:"inf25",name:"Regular",desc:"Solve 25 Infinite cases.",ok:()=>S.inf.won>=25},
-  {id:"surv5",name:"Survivor",desc:"Solve 5 in a row in Survival.",ok:()=>S.surv.best>=5},
-  {id:"surv15",name:"Unstoppable",desc:"Solve 15 in a row in Survival.",ok:()=>S.surv.best>=15},
-  {id:"deep",name:"Deep cut",desc:"Solve a commander ranked below #1,000.",ok:()=>G&&G.done&&G.win&&winPos(G)>1000},
-  {id:"rainbow",name:"Five colors",desc:"Solve commanders of all five colors.",ok:()=>S.cols==="WUBRG"}
-];
-function checkBadges(){
-  const fresh=[];for(const b of BADGES){try{if(!S.badges[b.id]&&b.ok()){S.badges[b.id]=today+1;fresh.push(b)}}catch(e){}}
-  if(fresh.length){save();fresh.forEach((b,i)=>setTimeout(()=>toast(`Badge earned: ${b.name}`,b.desc),i*3800))}
-}
-function toast(title,sub){const t=$("toast");t.innerHTML=`<b>${esc(title)}</b><span>${esc(sub)}</span>`;t.hidden=false;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>{t.classList.remove("show");setTimeout(()=>{t.hidden=true},300)},3500)}
-function badgesHTML(){
-  const got=BADGES.filter(b=>S.badges[b.id]).length;
-  return `<h3>Badges · ${got}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bdg${S.badges[b.id]?" on":""}"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>`;
-}
-/* Stats panel: numbers, hints-used breakdown, and (for Daily) the last 30 cases */
-let statsTab="daily",statsFrom=null;
-function drawStatsPanel(){
-  if(statsTab==="survival"){const v=S.surv;document.querySelectorAll(".stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===statsTab)));
-    $("statsBody").innerHTML=`<div class="snums">${[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div><b>${esc(x)}</b><small>${l}</small></div>`).join("")}</div><p class="snote">${v.runs?`Your last finished run: ${v.last} in a row. Average run: ${(v.solved-v.run)/v.runs>=10?Math.round((v.solved-v.run)/v.runs):((v.solved-v.run)/v.runs).toFixed(1)}.`:"No finished runs yet. A run ends at your first lost case."}</p>`+badgesHTML();return}
-  const s=statsTab==="daily"?S.day:S.inf,d=s.dist,max=Math.max(1,...d),counted=d.reduce((a,b)=>a+b,0);
-  document.querySelectorAll(".stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===statsTab)));
-  let h=`<div class="snums">${[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}</div>`;
-  h+=`<h3>Hints used to solve</h3>${vchart(d.map((n,i)=>({n,label:String(n),pct:n/max})))}`;
-  if(counted<s.played)h+=`<p class="snote">The breakdown counts games finished from December 6, 2026 on, when it was added.</p>`;
-  if(statsTab==="daily"){
-    let r="";for(let k=today;k>=Math.max(0,today-29);k--){const a=k===today?(S.d&&S.d.day===today?S.d:null):S.arch[k];
-      const cls=!a?"":a.done?(a.win?(gold(k,a)?"w gold":"w"):"l"):a.stage||a.log&&a.log.length?"p":"";const txt=!a?"–":a.done?(a.win?(gold(k,a)?"★":"✓"):"✗"):"…";
-      r+=`<button type="button" class="rc ${cls}" data-day="${k}" aria-label="Case ${k+1}${a?(a.done?(a.win?", solved":", lost"):", in progress"):", not played"}">#${k+1}<small>${txt}</small></button>`}
-    h+=`<h3>Recent cases</h3><div class="recent">${r}</div><p class="snote">★ = solved on the day. Tap a case to open it. Past cases you play later show here too, but only cases played on their own day count toward the numbers above.</p>`;
-  }
-  $("statsBody").innerHTML=h+badgesHTML();
-}
-function openStats(){statsTab=mode;statsFrom=document.activeElement;drawStatsPanel();$("statsModal").hidden=false;document.body.style.overflow="hidden";$("statsModal").scrollTop=0;$("statsClose").focus({preventScroll:true})}
-function closeStats(){$("statsModal").hidden=true;document.body.style.overflow="";if(statsFrom&&statsFrom.focus)statsFrom.focus({preventScroll:true})}
-$("stats").addEventListener("click",openStats);
-$("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStats()}});
-$("statsClose").addEventListener("click",closeStats);
-$("statsModal").addEventListener("click",e=>{if(e.target===$("statsModal"))closeStats();const rc=e.target.closest(".rc");if(rc){closeStats();if(mode!=="daily"){viewDay=Number(rc.dataset.day);setMode("daily")}else setDay(Number(rc.dataset.day))}});
-document.querySelectorAll(".stabs button").forEach(b=>b.addEventListener("click",()=>{statsTab=b.dataset.t;drawStatsPanel()}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro()}});
 /* Keyboard shortcuts (desktop): / search, N next hint, ← → past cases, I Infinite, D Daily */
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
   const t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable);
-  if(typing||!$("intro").hidden||!$("statsModal").hidden||$("ov").classList.contains("on"))return;
+  if(typing||!$("intro").hidden||!$("acctModal").hidden||$("ov").classList.contains("on"))return;
   const k=e.key;
   if(k==="/"){e.preventDefault();if(!$("guessBox").hidden){$("q").focus();scrollTo({top:Math.max(0,$("guessBox").getBoundingClientRect().top+scrollY-90),behavior:"smooth"})}}
   else if(k==="n"||k==="N")nextHint();
@@ -1013,139 +610,34 @@ $("daySel").addEventListener("change",e=>setDay(Number(e.target.value)));
 $("dayPrev").addEventListener("click",()=>setDay(viewDay-1));
 $("dayNext").addEventListener("click",()=>setDay(viewDay+1));
 $("round").textContent="Loading commanders…";
-/* ---- Accounts (optional): sign in with Discord or Google through Supabase ----
-   Fill in SB_URL and SB_KEY (Supabase > Project Settings > API: the project URL and the publishable key) to turn
-   accounts on. Both are meant to be public. Never put the secret / service_role key here. With them empty, the
-   game has no sign-in and no leaderboard. The Supabase library is only downloaded for people who use accounts.
-   (SB_URL, SB_KEY and the account state are declared near the top, next to the save code.) */
-function sbClient(){
-  return sbClient.p||(sbClient.p=new Promise((ok,no)=>{
-    if(window.supabase)return ok();const sc=document.createElement("script");sc.src=SB_LIB;sc.onload=ok;sc.onerror=()=>{sbClient.p=null;no(new Error("lib"))};document.head.appendChild(sc)
-  }).then(()=>sb||(sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",storageKey:SB_STORE,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}))))}
-const hasAuthStore=()=>{try{return Object.keys(localStorage).some(k=>k.startsWith(SB_STORE))}catch(e){return false}};
-/* Coming back from Discord/Google: the address has ?code=… (or ?error=…). Tidy it up and restore the page the player was on. */
-function cleanUrl(){const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return null;
-  const err=q.get("error_description")||q.get("error");let back="";try{back=sessionStorage.getItem("dd-return")||"";sessionStorage.removeItem("dd-return")}catch(e){}
-  history.replaceState(null,"",location.pathname+(back||location.hash));return err}
-async function initAuth(){
-  $("acctBtn").hidden=$("lbBtn").hidden=false;
-  const back=/[?&](code|error)=/.test(location.search);
-  if(!back&&!hasAuthStore()){drawAcct();return}
-  try{const c=await sbClient();const {data}=await c.auth.getSession();const err=cleanUrl();
-    if(err&&!data.session)toast("Sign-in didn't finish",String(err).slice(0,120));
-    c.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){me=null;prof=null;drawAcct();if(!$("acctModal").hidden)drawAcctBody()}else if(ses&&ses.user)me=ses.user});
-    if(data.session){me=data.session.user;drawAcct();await pullAndMerge(true);if(back)toast("Signed in",prof&&prof.name?`Welcome back, ${prof.name}.`:"Your progress now syncs to your account.")}
-  }catch(e){cleanUrl()}
-  drawAcct()}
-async function signIn(provider){
-  try{sessionStorage.setItem("dd-return",location.hash)}catch(e){}
-  try{const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
-  catch(e){toast("Couldn't start sign-in","Check your connection and try again.")}}
-async function signOut(){try{await (await sbClient()).auth.signOut()}catch(e){}me=null;prof=null;drawAcct();closeModal("acctModal");toast("Signed out","Your progress stays on this device.")}
-
-/* Merging two saves (this device + the account): nothing gets lost.
-   Cases: the finished one wins, then the one played on its own day, then the one further along.
-   Stats: the copy with more games played. Badges, colors and sent results: everything from both. */
-function pickCase(a,b){if(!a)return b;if(!b)return a;if(a.done!==b.done)return a.done?a:b;if(a.done)return b.onDay&&!a.onDay?b:a;
-  const n=x=>x.stage+(x.log||[]).length;return n(b)>n(a)?b:a}
-function mergeSaves(a,b){
-  const cases={};
-  for(const x of [a,b]){for(const [k,v] of Object.entries(x.arch))cases[k]=pickCase(cases[k],v);if(x.d){const v=Object.assign({},x.d);delete v.day;cases[x.d.day]=pickCase(cases[x.d.day],v)}}
-  const r=cleanSave(JSON.parse(JSON.stringify(a)));r.arch={};r.d=null;
-  for(const [k,v] of Object.entries(cases)){if(+k===today)r.d=Object.assign({day:today},v);else r.arch[k]=v}
-  const more=(x,y)=>y.played>x.played||(y.played===x.played&&y.won>x.won)?y:x;
-  r.day=cleanSt(more(a.day,b.day));r.inf=cleanSt(more(a.inf,b.inf));
-  const sv=b.surv.runs>a.surv.runs||(b.surv.runs===a.surv.runs&&b.surv.solved>a.surv.solved)?b.surv:a.surv;r.surv=Object.assign(cleanSurv(sv),{best:Math.max(a.surv.best,b.surv.best)});
-  for(const [k,v] of Object.entries(b.badges))r.badges[k]=r.badges[k]?Math.min(r.badges[k],v):v;
-  r.cols=normCF(a.cols+b.cols).replace("C","");r.sent=[...new Set([...a.sent,...b.sent])].sort((x,y)=>x-y).slice(-14);
-  r.seen=a.seen||b.seen;if(b.pid)r.pid=b.pid; /* one player ID per account, so "How everyone did" counts you once */
-  if(r.day.lastWin<today-1)r.day.streak=0;
-  return r}
-/* Pull the account copy, merge it with this device, save both. Runs at sign-in, on page load, and after each finished case. */
-async function pullAndMerge(first){
-  if(!me||syncing)return;syncing=true;syncState="syncing";drawAcctState();
-  try{const c=await sbClient();
-    const {data,error}=await c.from("profiles").select("name,save").eq("id",me.id).maybeSingle();if(error)throw error;
-    prof={name:data&&data.name||""};
-    if(data&&data.save&&data.save.inf){const before=JSON.stringify(S);S=mergeSaves(S,cleanSave(data.save));
-      if(JSON.stringify(S)!==before){syncing=true;save();refreshAfterMerge()}}
-    const {error:e2}=await c.from("profiles").upsert({id:me.id,save:S,updated_at:new Date().toISOString()});if(e2)throw e2;
-    syncState="ok";syncErr="";
-    if(first){const cur=S.d&&S.d.day===today&&S.d.done?S.d:null;if(cur)submitDaily(today,cur.win,cur.stage);if(!prof.name)setTimeout(()=>openAcct(true),400)}
-  }catch(e){syncState="err";syncErr=String(e&&(e.message||e.code)||"").slice(0,140);console.warn("Deck Detective sync failed:",e)}
-  syncing=false;drawAcctState()}
-function syncSoon(){if(!me||syncing)return;clearTimeout(syncT);syncT=setTimeout(()=>pullAndMerge(false),1500)}
+/* ---- Account (optional; the shared sign-in and sync code is in js/core.js) ----
+   Signed out, the header button opens the sign-in panel. Signed in, it shows the player's name and opens their profile. */
 function refreshAfterMerge(){if(!G)return;drawStats();if(G.mode==="daily"&&!G.done){const k=G.day;delete games.days[k];setMode("daily")}else if(G.mode==="daily")drawDayNav()}
-async function submitDaily(day,win,stage){if(!me||day!==today)return;
-  try{const c=await sbClient();await c.rpc("submit_daily",{p_day:day,p_clues:win?Math.min(5,stage):6,p_win:!!win})}catch(e){}}
-
-/* Account panel */
-const NAME_RE=/^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{1,18}[A-Za-z0-9_.-]$/;
-const PERSON=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`;
-function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");
-  if(me){const n=prof&&prof.name||"Account";b.innerHTML=`<span class="av" aria-hidden="true">${esc((prof&&prof.name||(me.email||"?")).trim().charAt(0).toUpperCase())}</span><span class="an">${esc(n)}</span>`;b.setAttribute("aria-label","Your account: "+n)}
+function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");b.hidden=false;$("profBtn").hidden=!!me;
+  if(me){const n=prof&&prof.name||"Profile";b.innerHTML=`<span class="av" aria-hidden="true">${esc(initial())}</span><span class="an">${esc(n)}</span>`;b.setAttribute("aria-label","Your profile: "+n)}
   else{b.innerHTML=PERSON+"Sign in";b.removeAttribute("aria-label")}
   b.classList.toggle("on",!!me)}
-const syncText=()=>syncState==="syncing"?"Syncing…":syncState==="err"?`Couldn't sync. It'll try again after your next game.${syncErr?` (${syncErr})`:""}`:"Progress synced.";
-function drawAcctState(){const el=$("syncState");if(el)el.textContent=syncText();drawAcct()}
-function drawAcctBody(welcome){
-  const body=$("acctBody");
-  if(!me){$("acctTitle").textContent="Sign in";
-    body.innerHTML=`<p class="lead">Sign in to keep your stats, badges and past cases in sync across devices, and to show up on the leaderboard.</p>
-      <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
-      <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`;return}
-  const pv=(me.app_metadata&&me.app_metadata.provider)||"",pl=(PROVIDERS.find(p=>p[0]===pv)||[0,pv])[1];
-  $("acctTitle").textContent=welcome?"Pick a detective name":"Your account";
-  body.innerHTML=`${welcome?`<p class="lead">You're signed in. Pick a name to show on the leaderboard, or skip it and stay off the board.</p>`:`<p>Signed in with ${esc(pl||"your account")}${me.email?` as <b>${esc(me.email)}</b>`:""}. Only you can see this.</p>`}
-    <label class="nlab" for="nameIn">Leaderboard name</label>
-    <div class="field"><input id="nameIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="3–20 letters, numbers, spaces, . _ -" value="${esc(prof&&prof.name||"")}"><button type="button" class="btn pri" id="nameSave">Save name</button></div>
-    <p class="snote" id="nameMsg">${prof&&prof.name?"Shown on the leaderboard. Clear it to hide yourself.":"Without a name you won't appear on the leaderboard."}</p>
-    <p class="snote" id="syncState">${esc(syncText())}</p>
-    <div class="acts"><button type="button" class="btn" id="signOut">Sign out</button><button type="button" class="btn danger" id="delAcct">Delete account</button></div>`}
-async function saveName(){
-  const v=$("nameIn").value.trim().replace(/\s+/g," "),msg=$("nameMsg");
-  if(v&&!NAME_RE.test(v)){msg.textContent="Use 3–20 letters, numbers, spaces, dots, dashes or underscores.";msg.className="snote bad";return}
-  msg.textContent="Saving…";msg.className="snote";
-  try{const c=await sbClient();const {error}=await c.from("profiles").upsert({id:me.id,name:v||null});
-    if(error){console.warn("Deck Detective name save failed:",error);msg.textContent=error.code==="23505"?"That name is taken. Try another.":error.code==="23514"?"Use 3–20 letters, numbers, spaces, dots, dashes or underscores.":`Couldn't save that name. (${String(error.message||error.code||"unknown error").slice(0,140)})`;msg.className="snote bad";return}
-    prof.name=v;msg.textContent=v?"Saved. You're on the leaderboard as "+v+".":"Name cleared. You won't appear on the leaderboard.";msg.className="snote good";drawAcct()}
-  catch(e){msg.textContent="Couldn't reach the server. Try again.";msg.className="snote bad"}}
-async function deleteAccount(btn){
-  if(!btn.classList.contains("armed")){btn.classList.add("armed");btn.textContent="Tap again to delete";setTimeout(()=>{if(btn.isConnected){btn.classList.remove("armed");btn.textContent="Delete account"}},4000);return}
-  btn.disabled=true;btn.textContent="Deleting…";
-  try{const c=await sbClient();const {error}=await c.rpc("delete_account");if(error)throw error;await c.auth.signOut().catch(()=>{});me=null;prof=null;drawAcct();closeModal("acctModal");
-    toast("Account deleted","Your account, synced copy and leaderboard results are gone. Progress on this device stays.")}
-  catch(e){btn.disabled=false;btn.textContent="Delete account";toast("Couldn't delete the account","Try again in a moment.")}}
+function drawSignIn(){
+  $("acctBody").innerHTML=`<p class="lead">Sign in to keep your stats, achievements and past cases in sync across devices.</p>
+    <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
+    <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`}
+let modalFrom=null;
 function openModal(id,focusSel){modalFrom=document.activeElement;$(id).hidden=false;document.body.style.overflow="hidden";$(id).scrollTop=0;const f=$(id).querySelector(focusSel);if(f)f.focus({preventScroll:true})}
 function closeModal(id){if($(id).hidden)return;$(id).hidden=true;document.body.style.overflow="";if(modalFrom&&modalFrom.focus&&modalFrom.isConnected)modalFrom.focus({preventScroll:true})}
-function openAcct(welcome){drawAcctBody(welcome);openModal("acctModal",welcome?"#nameIn":me?"#acctClose":".prov")}
-$("acctBtn").addEventListener("click",()=>openAcct(false));
+$("acctBtn").addEventListener("click",()=>{if(me){location.href="profile.html";return}drawSignIn();openModal("acctModal",".prov")});
 $("acctClose").addEventListener("click",()=>closeModal("acctModal"));
-$("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))return closeModal("acctModal");const p=e.target.closest("[data-prov]");if(p){p.disabled=true;p.textContent="Opening "+p.textContent.replace("Continue with ","")+"…";signIn(p.dataset.prov);return}
-  if(e.target.id==="nameSave")saveName();else if(e.target.id==="signOut")signOut();else if(e.target.id==="delAcct")deleteAccount(e.target)});
-$("acctModal").addEventListener("keydown",e=>{if(e.target.id==="nameIn"&&e.key==="Enter"){e.preventDefault();saveName()}});
-
-/* Leaderboard: fastest solvers of a case (fewest clues, then earliest), and the longest current daily streaks */
-async function drawLb(){
-  document.querySelectorAll("#lbModal .stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===lbTab)));
-  const body=$("lbBody");body.innerHTML=`<p class="snote">Loading…</p>`;const tab=lbTab,day=lbDay;
-  try{const c=await sbClient();
-    const {data,error}=tab==="day"?await c.rpc("leaderboard_day",{p_day:day}):await c.rpc("leaderboard_streaks");if(error)throw error;
-    if(lbTab!==tab||lbDay!==day)return;const rows=data||[];
-    const head=tab==="day"?`<div class="lbnav"><button type="button" class="dnb" id="lbPrev" aria-label="Earlier case" ${day<=0?"disabled":""}>‹</button><b>Case #${day+1} · ${esc(dateLabel(day))}${day===today?" (today)":""}</b><button type="button" class="dnb" id="lbNext" aria-label="Later case" ${day>=today?"disabled":""}>›</button></div>`:"";
-    const note=tab==="day"?"Solved on the day by signed-in players, ranked by fewest clues, then who solved it first.":"Daily cases solved in a row on their own day while signed in. Best = longest streak ever.";
-    body.innerHTML=head+(rows.length?`<ol class="lb">${rows.map(r=>`<li class="${r.is_me?"me":""}"><span class="rk">${esc(r.rank)}</span><span class="nm">${esc(r.name)}${r.is_me?" <small>(you)</small>":""}</span><span class="sc">${tab==="day"?(r.clues===0?"no clues":`${r.clues} clue${r.clues===1?"":"s"}`)+(` · ${new Date(r.solved_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})} ET`):`${r.streak} day${r.streak===1?"":"s"} · best ${r.best}`}</span></li>`).join("")}</ol>`:`<p class="snote">No one on this board yet.${me?"":" Sign in and solve the daily to be the first."}</p>`)+`<p class="snote">${note}${me&&!(prof&&prof.name)?" You need a leaderboard name to appear here.":""}</p>`;
-  }catch(e){if(lbTab===tab&&lbDay===day)body.innerHTML=`<p class="snote">Couldn't load the leaderboard. Check your connection and try again.</p>`}}
-function openLb(day,tab){lbDay=day==null?today:day;lbTab=tab||"day";drawLb();openModal("lbModal","#lbClose")}
-$("lbBtn").addEventListener("click",()=>openLb(mode==="daily"&&viewDay!=null?viewDay:today));
-$("lbClose").addEventListener("click",()=>closeModal("lbModal"));
-$("lbModal").addEventListener("click",e=>{if(e.target===$("lbModal"))return closeModal("lbModal");const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.l){lbTab=t.dataset.l;drawLb()}else if(t.id==="lbPrev"&&lbDay>0){lbDay--;drawLb()}else if(t.id==="lbNext"&&lbDay<today){lbDay++;drawLb()}});
-document.addEventListener("click",e=>{if(e.target.id==="lbCase"&&G)openLb(G.day,"day")});
-if(SB_ON)initAuth();
+$("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))return closeModal("acctModal");const p=e.target.closest("[data-prov]");
+  if(p){p.disabled=true;p.textContent="Opening "+p.textContent.replace("Continue with ","")+"…";signIn(p.dataset.prov)}});
+/* Your stats in the header open the profile, at this mode's section */
+const toProfile=()=>{location.href="profile.html#"+mode};
+$("stats").addEventListener("click",toProfile);
+$("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toProfile()}});
+DD.auth=drawAcct;
+DD.merged=()=>{refreshAfterMerge();announce(checkAchievements())};
+initAuth();
 
 loadData().then(()=>{if(UPDATED)$("upd").textContent=`, updated ${UPDATED}`;today=dayNum();rollDaily();
-  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);setTimeout(checkBadges,800)});
+  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);setTimeout(()=>announce(checkAchievements()),800)});
 }
 </script>
 </body>

@@ -25,27 +25,39 @@ On a keyboard: `/` search, `N` next hint, `←` `→` past cases, `I` Infinite, 
 - **Infinite**: random commanders, as many as you like, at three difficulties: **Easy** (the 250 most-played commanders), **Normal** (the top 1,000) and **Hard** (the full list). You can also limit it to an exact color identity, like mono-green or Simic. Today's daily never comes up here, so it can't be spoiled. Link straight to it with `#infinite`.
 - **Survival**: keep solving random commanders until you lose one, then share how long your run was. It uses the same difficulty and color settings as Infinite and has its own stats (current run, best run). Link: `#survival`.
 
-Tap your stats in the header to open the stats panel: how many hints you needed per solve and, for Daily, your last 30 cases. Finished dailies can be shared with a spoiler-free result and a link to the case; on phones this opens the share menu.
+Finished dailies can be shared with a spoiler-free result and a link to the case; on phones this opens the share menu.
 
 After a daily there's a short **Bonus round**: three multiple-choice questions about the commander (how popular it is on EDHREC, its current price, and its original rarity). The matching rows in Card details stay hidden until each question is answered, and the score is added to the shared result as stars.
 
-A daily solved on its own day gets a gold ★ in the case picker and in Recent cases. Past cases solved later get a plain ✓.
+A daily solved on its own day gets a gold ★ in the case picker and on the profile. Past cases solved later get a plain ✓.
 
-The stats panel also shows **badges**, 12 one-time achievements such as solving with no clues, daily streaks of 3, 7 and 30, five past cases solved, a perfect bonus round, and Survival runs of 5 and 15. A small message pops up when you earn one.
+### Profile and achievements
+
+The **profile page** (`profile.html`, opened from **Profile** in the header, your name once signed in, or by tapping your stats) has everything about your play in one place:
+
+- Your name and account status, and totals across all modes (cases solved, daily streak, best Survival run, achievements).
+- **Achievements**: 14 tiered sets with Bronze, Silver, Gold and Platinum targets (for example *Sharp eye*: solve 1 / 10 / 50 / 200 cases with no clues open), plus 5 secret ones that stay hidden until earned. Each shows its progress toward the next tier. A message pops up in the game when you reach a new tier.
+- A stats section for each game mode: played, win rate, streaks and a clues-used chart (or runs for Survival), and for Daily the last 30 cases, each linking to that case.
+- Account settings when signed in: profile name, sync status, sign out and delete account.
+
+The profile is private. There are no public profiles or leaderboards.
 
 After a daily, **How everyone did** shows how many players finished that case, how many solved it, and how many clues they needed (see [Community results](#community-results)).
 
 Stats (played, win rate, streak, best) are kept separately for each mode, in the player's browser storage with a cookie as backup.
 
-**Accounts are optional.** Players can sign in with Discord or Google (no passwords) to sync their stats, badges and past cases across devices, and pick a name for the **Leaderboard**. It has two boards: the fastest solvers of each daily case (fewest clues, then who solved it first) and the longest current daily streaks. Without an account the game works exactly the same, and nothing leaves the browser except the anonymous daily result described below. See `privacy.html`, linked in the footer, for the full details, and [Accounts and leaderboard](#accounts-and-leaderboard) for setup.
+**Accounts are optional.** Players can sign in with Discord or Google (no passwords) to sync their stats, achievements and past cases across devices, and set a profile name. Without an account the game works exactly the same, and nothing leaves the browser except the anonymous daily result described below. See `privacy.html`, linked in the footer, for the full details, and [Accounts](#accounts) for setup.
 
 ## How it works
 
-The site is a single static page with no build step. The only server code is a small Cloudflare Worker for the optional community results.
+The site is plain static files with no build step: the game page, the profile page, one shared script and one shared stylesheet. The only server code is a small Cloudflare Worker for the optional community results.
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole game: markup, styles and script in one file. |
+| `index.html` | The game: its markup and the game logic. |
+| `profile.html` | The profile page: overview, achievements, per-mode stats and account settings. |
+| `js/core.js` | Shared by both pages: saved progress, dates, the list of game modes, achievements, and sign-in and sync. |
+| `css/site.css` | Shared styles for both pages. |
 | `privacy.html` | The privacy page: what's stored in the browser, what's sent to the server, and the outside services used. |
 | `daily.json` | The daily schedule (small, so the daily loads fast). Generated by the build script. |
 | `commanders.json` | The full commander list, only downloaded for Infinite. Generated by the build script. |
@@ -54,7 +66,7 @@ The site is a single static page with no build step. The only server code is a s
 | `wrangler.jsonc` | Cloudflare config: the Worker, the site files, and the D1 database binding. |
 | `.assetsignore` | Repo files that aren't published as part of the site. |
 | `schema.sql` | Database tables for those results (Cloudflare D1). |
-| `supabase.sql` | Database setup for accounts and the leaderboard (Supabase). |
+| `supabase.sql` | Database setup for accounts (Supabase). |
 | `.github/workflows/build-commanders.yml` | Runs the build every Monday and commits the result. |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Site icons: a simplified favicon for browser tabs, and the full icon for home screens. |
 | `app-icon.png`, `app-icon.svg` | The full 1024×1024 app icon (used for the Discord sign-in app), and its source. |
@@ -113,18 +125,18 @@ How it counts:
 
 - When a player finishes **today's** daily, the game sends the outcome (solved with 0–5 clues, or lost) once. Past cases played later aren't counted.
 - Each browser gets a random ID, stored with its stats, so the same player is only counted once per day. The ID isn't linked to anything else, and no names, IP addresses or other personal data are stored.
-- A determined person could still inflate these numbers. It's meant as a friendly snapshot. For signed-in players, the [leaderboard](#accounts-and-leaderboard) is kept separately in Supabase.
+- A determined person could still inflate these numbers. It's meant as a friendly snapshot.
 
-## Accounts and leaderboard
+## Accounts
 
-Sign-in, synced progress and the leaderboard use [Supabase](https://supabase.com). Until `SB_URL` and `SB_KEY` are filled in near the top of the script in `index.html`, the game has no sign-in or leaderboard buttons and never contacts Supabase. The Supabase library is loaded from jsDelivr, and only for players who sign in or open the leaderboard.
+Sign-in and synced progress use [Supabase](https://supabase.com). Until `SB_URL` and `SB_KEY` are filled in near the top of the accounts part of `js/core.js`, there's no sign-in and the site never contacts Supabase. The Supabase library is loaded from jsDelivr, and only for players who sign in.
 
 ### Setup
 
 1. **Database.** In the Supabase dashboard, open **SQL Editor**, paste in all of `supabase.sql` and run it. It creates:
-   - `profiles`: one row per player with their leaderboard name (optional) and a copy of their saved progress. Players can only read and change their own row.
-   - `daily_results`: one result per player per daily case, for the leaderboard. Players can't touch this table directly.
-   - Functions the game calls: `submit_daily` (only accepts **today's** case, once per player, with 15 minutes' grace after midnight Eastern), `leaderboard_day`, `leaderboard_streaks` and `delete_account`.
+   - `profiles`: one row per player with their profile name (optional) and a copy of their saved progress. Players can only read and change their own row.
+   - `delete_account`, the function behind **Delete account**.
+   It also removes the leaderboard tables and functions from earlier versions, if they're there.
 2. **Site address.** Under **Authentication → URL Configuration**, set the **Site URL** to the game's address (for example `https://deckdetective.com`), and add the same address with a trailing slash to **Redirect URLs**. Add `http://localhost:8000/` as well if you want to test sign-in locally.
 3. **Discord.**
    1. In Supabase, open **Authentication → Sign In / Providers → Discord** and copy the **Callback URL** (it looks like `https://<project-ref>.supabase.co/auth/v1/callback`).
@@ -134,19 +146,23 @@ Sign-in, synced progress and the leaderboard use [Supabase](https://supabase.com
    1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and set up the OAuth consent screen (Google Auth Platform): app name, support email, the game's domain, and the privacy page (`https://<your domain>/privacy.html`) as the privacy policy. Add your domain and `<project-ref>.supabase.co` as authorized domains. Choose **External**, and publish the app (rather than leaving it in testing) so anyone can sign in. The game only asks for the basic email and profile scopes.
    2. Create an OAuth client of type **Web application**. Add the game's address under authorized JavaScript origins and the Supabase callback URL under authorized redirect URIs. Copy the Client ID and Client Secret.
    3. In Supabase, open **Sign In / Providers → Google**, turn it on and paste them in.
-5. **Turn it on in the game.** From **Project Settings** in Supabase, copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`). Put them in `SB_URL` and `SB_KEY` in `index.html` and push. Both are designed to be public. Never put the secret key (or the old `service_role` key) in the site.
+5. **Turn it on in the game.** From **Project Settings** in Supabase, copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`). Put them in `SB_URL` and `SB_KEY` in `js/core.js` and push. Both are designed to be public. Never put the secret key (or the old `service_role` key) in the site.
 
 Client secrets only go into the Supabase dashboard. They never go in this repo.
 
 ### How it works
 
-- **Sign-in** sends the player to Discord or Google and back (the PKCE flow), then returns them to the page they were on.
-- **Syncing.** On sign-in and on each page load, the game fetches the account's copy, merges it with what's on the device and saves the result in both places. It syncs again after every finished game. Merging never throws anything away: case progress keeps the finished (or furthest along) version, stats keep the copy with more games played, and badges are combined.
-- **Leaderboard results** are recorded by the database when a signed-in player finishes today's daily, so they can't be backdated or sent twice. Players need a leaderboard name to appear. Without one they're still counted, just not listed.
-- **Deleting an account** (from the account panel) removes the account, its synced copy and its leaderboard results. Progress on the device stays.
-- **Names** must be 3–20 characters (letters, numbers, spaces, `.`, `_`, `-`) and are unique regardless of capitals. To remove an offensive name, open **Table Editor → profiles** in Supabase and clear that row's `name`.
+- **Sign-in** sends the player to Discord or Google and back (the PKCE flow). It always returns to the game's address, the one allowed in Supabase. If sign-in started on the profile page, the game forwards the player back there.
+- **Syncing.** On sign-in and on each page load, the site fetches the account's copy, merges it with what's on the device and saves the result in both places. It syncs again after every finished game. Merging never throws anything away: case progress keeps the finished (or furthest along) version, stats keep the copy with more games played, achievement counters keep the higher number, and earned achievements are combined.
+- **Deleting an account** (Profile → Account) removes the account and its synced copy. Progress on the device stays.
+- **Names** must be 3–20 characters (letters, numbers, spaces, `.`, `_`, `-`). They're only shown to the player themselves.
 
-Limits worth knowing: the card lists (and so the answers) are public in `daily.json`, and stats come from the player's browser. A determined player can look up the answer or edit their saved stats. The leaderboard rules make that harder (today's case only, one result each), but it's a friendly leaderboard, not a tamper-proof one.
+## Adding a game mode or achievement
+
+Both pages read the same lists in `js/core.js`:
+
+- **Modes.** Each entry in `MODES` has an id, a name, a short blurb, a link, a `kind` and a `stats()` function that returns its saved record. The profile page builds a section for every entry: `"classic"` modes (solve or lose each case) get played, win rate, streaks and a clues-used chart; `"run"` modes (keep going until you lose, like Survival) get current run, best run, runs and solved. A new mode needs its save record added to `cleanSave` (and to `mergeSaves` for syncing), an entry in `MODES`, and its game logic and a button in `index.html`.
+- **Achievements.** Each tiered set in `ACH` has a name, a group (the heading it's shown under), four targets, a `metric()` that returns a number that only goes up, and a `goal(n)` sentence. Secrets in `SECRETS` are one-off flags set in `noteResult()`. Earned tiers are stored in `S.ach`, so new sets are awarded automatically (and retroactively, where the numbers already exist) the next time someone plays or opens their profile.
 
 ## Deployment
 
