@@ -25,10 +25,10 @@ LAYOUT: guess box left and hints right on top; card grid 5 wide below, stepping 
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 .band{background:var(--band);color:var(--bandInk)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hdr" "stats stats";gap:16px 28px;align-items:end;padding:26px max(4vw,16px) 22px;max-width:1320px;margin:0 auto}
-.top .ttl{grid-area:ttl}.top .hdr{grid-area:hdr;justify-self:end;align-self:start}.top .stats{grid-area:stats;justify-self:start}
-.hacts{grid-row:2;grid-column:1/-1;justify-self:end;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-self:end}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"ttl" "hdr" "hacts" "stats";gap:14px}.top .hdr{justify-self:start}.hacts{grid-area:hacts;justify-self:start;justify-content:flex-start}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hacts" "stats hdr";gap:16px 28px;align-items:end;padding:26px max(4vw,16px) 22px;max-width:1320px;margin:0 auto}
+.top .ttl{grid-area:ttl}.top .hdr{grid-area:hdr;justify-self:end;align-self:end}.top .stats{grid-area:stats;justify-self:start}
+.hacts{grid-area:hacts;justify-self:end;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-self:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"ttl" "hacts" "hdr" "stats";gap:14px}.top .hdr{justify-self:start}.hacts{grid-area:hacts;justify-self:start;justify-content:flex-start}}
 @media(max-width:480px){.hacts{gap:8px}.hacts .helpbtn{height:38px;padding:0 11px;font-size:14px}.band .helpbtn.acct svg{width:15px;height:15px}.band .helpbtn.acct.on{padding-left:5px}.acct .av{width:26px;height:26px}}
 .band h1 span{color:var(--bandAcc)}
 .band .sub,.band .stats .cap,.band .stat small{color:var(--bandMute)}
@@ -41,7 +41,7 @@ button,input{font:inherit;color:inherit}
 .band .helpbtn:hover{border-color:var(--bandAcc);color:var(--bandAcc)}
 h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:.01em}
 h1 span{color:var(--mute)}
-.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
+.sub{margin:4px 0 0;color:var(--mute);font-size:15px;text-wrap:balance}
 .stats{display:grid;gap:2px;justify-items:start;cursor:pointer;border-radius:10px;padding:4px 8px;margin:-4px -8px}
 .stats:hover,.stats:focus-visible{background:rgba(255,255,255,.08);outline:none}.stats:focus-visible{box-shadow:0 0 0 2px var(--bandAcc)}
 .stats .more{font-weight:600;color:var(--bandAcc)}

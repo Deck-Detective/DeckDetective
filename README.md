@@ -56,7 +56,8 @@ The site is a single static page with no build step. The only server code is a s
 | `schema.sql` | Database tables for those results (Cloudflare D1). |
 | `supabase.sql` | Database setup for accounts and the leaderboard (Supabase). |
 | `.github/workflows/build-commanders.yml` | Runs the build every Monday and commits the result. |
-| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Site icons. |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Site icons: a simplified favicon for browser tabs, and the full icon for home screens. |
+| `app-icon.png`, `app-icon.svg` | The full 1024×1024 app icon (used for the Discord sign-in app), and its source. |
 
 ### Data
 
