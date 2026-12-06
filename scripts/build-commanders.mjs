@@ -1,5 +1,7 @@
-// Builds commanders.json for Deck Detective: the most-played commanders (Scryfall's EDHREC order)
-// with each one's top 10 EDHREC "High Lift Cards".
+// Builds the data for Deck Detective:
+//   commanders.json  the most-played commanders (Scryfall's EDHREC order), each with its top 10 EDHREC
+//                    "High Lift Cards". Large; the game only loads it for Infinite mode.
+//   daily.json       the daily schedule. Small, so the daily case loads fast.
 //
 // Each commander entry:
 //   n      name                      s      EDHREC page slug
@@ -8,6 +10,7 @@
 //   rarity rarity of its first printing: common / uncommon / rare / mythic (or special / bonus)
 //   rank   Scryfall's EDHREC popularity rank (1 = most played)
 //   decks  number of EDHREC decks with this commander
+//   pos    position in this list (1 = most played commander)
 //   c      High Lift cards: [name, % of decks, lift]
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
@@ -23,6 +26,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
 const OUT = "commanders.json";
+const DAILY_OUT = "daily.json";
 const DAILY_TOP = Number(process.env.DAILY_TOP || 500);
 const DAILY_AHEAD = Number(process.env.DAILY_AHEAD || 60);
 const NO_REPEAT_DAYS = 365;
@@ -110,6 +114,8 @@ if (commanders.length < 25) {
   process.exit(1);
 }
 
+commanders.forEach((c, i) => (c.pos = i + 1));
+
 // ---- Daily schedule ----
 // Today's date in America/New_York, as a day number counted from EPOCH.
 function easternDay(date = new Date()) {
@@ -118,8 +124,16 @@ function easternDay(date = new Date()) {
     .formatToParts(date).forEach((x) => (p[x.type] = x.value));
   return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day) - EPOCH) / 864e5);
 }
-let prev = {};
-try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
+// The schedule lives in daily.json, with a copy in commanders.json. Merge both, so a day scheduled in either
+// is kept even if one file was not committed last time.
+const prev = { daily: {}, history: [] };
+for (const file of [OUT, DAILY_OUT]) {
+  try {
+    const j = JSON.parse(await readFile(file, "utf8"));
+    Object.assign(prev.daily, j.daily || {});
+    for (const h of j.history || []) if (!prev.history.some(([d]) => d === h[0])) prev.history.push(h);
+  } catch {}
+}
 const today = easternDay();
 const daily = {};
 for (const [d, entry] of Object.entries(prev.daily || {})) if (entry?.n) daily[d] = entry; // keep every scheduled day, past ones too (the game's past-cases picker uses them), untouched
@@ -141,5 +155,8 @@ for (let d = today; d <= today + DAILY_AHEAD; d++) {
 }
 history.sort((a, b) => a[0] - b[0]);
 
-await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), epoch: "2026-12-01", daily, history, commanders }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped). Daily schedule: ${added} new days, covered through day ${today + DAILY_AHEAD}.`);
+const updated = new Date().toISOString();
+// commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
+await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders }));
+await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history }));
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, covered through day ${today + DAILY_AHEAD}.`);
