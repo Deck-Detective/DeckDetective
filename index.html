@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=6">
+<link rel="stylesheet" href="css/table.css?v=7">
 </head>
 <body class="t" data-mode="daily">
 <header class="band"><div class="top">
@@ -349,7 +349,11 @@ function hintBody(k){
   if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
     return `<div class="oracle">${t.split("\n").map(l=>`<p>${syms(l).replace(/\u0001/g,"<b>CARDNAME</b>")}</p>`).join("")}</div>`}
-  const fp=G.first||c,cap=x=>x?x[0].toUpperCase()+x.slice(1):"";
+  return `<dl class="det">${detailRows().map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
+/* The card details: [label, HTML]. Facts the daily's bonus round asks about stay hidden until it's answered. */
+function detailRows(){
+  const c=G.card,fp=G.first||c,cap=x=>x?x[0].toUpperCase()+x.slice(1):"";
   const hidden=G.mode==="daily"?new Set(bonusQs(G).filter(q=>!(G.bonus&&G.bonus[q.k])).map(q=>q.k)):new Set(),wait=`<span class="bwait">Answer the bonus round</span>`;
   const rows=[
     ["Name",esc(c.name)],
@@ -360,8 +364,23 @@ function hintBody(k){
     ["Artist",esc(fp.artist||c.artist||"")],
     ["Price",c.prices&&c.prices.usd?(hidden.has("price")?wait:"$"+esc(c.prices.usd)):""]
   ].filter(r=>r[1]);
-  return `<dl class="det">${rows.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  return rows;
 }
+/* The case report's fact sheet: identity and first printing, then the card details (without the name, which is the heading) */
+function factsHTML(){
+  const c=G.card,ci=c.color_identity||[],fp=G.first||c,set=G.p.set||fp.set||"",yr=G.p.year||String(fp.released_at||"").slice(0,4);
+  const idn=ci.length?COLORNAMES[normCF(ci.join(""))]||ci.map(x=>COLORS[x]).join(" · "):"Colorless";
+  const rows=[["Color identity",`<span class="fpips">${(ci.length?ci:["C"]).map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join("")}</span>${esc(idn)}`],
+    ["Set and year",`${esc(String(set).toUpperCase())} · ${esc(yr)}`],...detailRows().filter(r=>r[0]!=="Name")];
+  const shown=rows.filter(r=>!r[1].includes("bwait")),held=rows.filter(r=>r[1].includes("bwait"));
+  const what=[...new Set(held.map(r=>/EDHREC/.test(r[0])?"popularity":r[0].toLowerCase()))],list=what.length>1?what.slice(0,-1).join(", ")+" and "+what.at(-1):what[0];
+  return shown.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")+(held.length?`<p class="fwait">Answer the bonus round below to see its ${list}.</p>`:"")}
+/* How the case went: each wrong guess or skip, the clue it opened, and how it ended */
+function trailHTML(){
+  const steps=G.log.map((l,i)=>`<li class="${l?"x":"sk"}"><b>${l?esc(l):"Skipped"}</b><small>${i<HINTS.length-1||G.win?"Opened "+HINTS[i].toLowerCase():"Opened the last clue"}</small></li>`);
+  steps.unshift(`<li class="start"><b>Case opened</b><small>The ten cards of evidence</small></li>`);
+  steps.push(G.win?`<li class="ok"><b>${esc(G.card.name)}</b><small>Solved with ${G.stage?plural(G.stage,"clue"):"no clues"} showing</small></li>`:`<li class="cold"><b>Cold case</b><small>All six clues out</small></li>`);
+  return `<ol class="trail">${steps.join("")}</ol>`}
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
     return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!G.done?"<span>Ends the case</span>":k===5&&!G.win?"<span>Opened last</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
@@ -475,6 +494,7 @@ function answerBonus(k,i){
   const q=bonusQs(G).find(x=>x.k===k);if(!q||(G.bonus&&G.bonus[k]))return;
   G.bonus=G.bonus||{};G.bonus[k]=Object.assign({pick:i,ok:i===q.ans,ans:q.ans},q.v?{v:q.v}:{});persist();
   const box=$("bonus");if(box)box.outerHTML=bonusHTML(G);
+  const fx=$("facts");if(fx)fx.innerHTML=factsHTML();
   drawHints();if(bonusDone(G))announce(checkAchievements());
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[data-q]");if(b&&G)answerBonus(b.dataset.q,Number(b.dataset.i))});
@@ -483,7 +503,27 @@ const setDone=on=>document.querySelector("main.game").classList.toggle("done",!!
 function renderEnd(){
   $("guessBox").hidden=true;setDone(true);
   const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div class="endmain"><h3>${G.win?"Solved":"Cold case"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out and the trail has gone cold."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}</div><div class="endside">${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${nextUpHTML(G.mode)}</div></div>`;
+  const kicker=daily?`Daily case #${G.day+1}${past?" · "+shortDate(G.day):""}`:surv?"Survival":"Infinite";
+  const line=G.win?(hints===0?"Solved with no clues. Sharp eye.":`Solved with ${plural(hints,"clue")} showing.`):"All six clues are out and the trail has gone cold.";
+  $("endBox").innerHTML=`<article class="report ${G.win?"win":"lost"}" aria-labelledby="repName">
+    <div class="rcard"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button></div>
+    <div class="rmain">
+      <p class="rkick">${esc(kicker)} · <span class="${G.win?"good":"bad"}">${G.win?"Solved":"Cold case"}</span></p>
+      <h2 class="rname" id="repName">${esc(c.name)}</h2>
+      <p class="rline">${line}${wrong.length?` ${plural(wrong.length,"wrong guess","wrong guesses")}.`:""}</p>
+      ${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}
+      <div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a class="redh" href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>
+      ${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}
+      <h3 class="rh">Case file</h3>
+      <dl class="facts" id="facts">${factsHTML()}</dl>
+    </div>
+    <div class="rside">
+      <h3 class="rh">How it went</h3>${trailHTML()}
+      ${daily?`<div class="crowd" id="crowd" hidden></div>`:""}
+    </div>
+  </article>
+  ${daily&&c?bonusHTML(G):""}
+  ${nextUpHTML(G.mode)}`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
