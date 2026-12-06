@@ -10,14 +10,15 @@
 <meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/table.css?v=2">
 </head>
-<body>
+<body class="t" data-mode="lineup">
 <header class="band"><div class="top">
   <div class="ttl">
     <h1>Suspect <span>Lineup</span></h1>
-    <p class="sub">One card, and the commanders it shows up for far more than anywhere else. Name as many suspects as you can.</p>
+    <p class="sub">One card, and the commanders whose decks run it most. Name as many suspects as you can.</p>
   </div>
   <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="lineup" aria-pressed="true">Daily</button><button type="button" data-m="endless" aria-pressed="false">Endless</button></nav></div>
   <div class="stats" id="stats" role="button" tabindex="0" aria-label="Open your stats on your profile"></div>
@@ -26,20 +27,13 @@
 
 <div class="shell">
 <nav class="side" id="side" aria-label="Games"></nav>
-<main>
-  <section class="desk">
-    <div class="lcol">
+<main class="game lineup">
+  <section class="panel">
       <div class="daynav" id="daynav" hidden>
         <button type="button" class="dnb" id="dayPrev" aria-label="Previous lineup">‹</button>
         <select id="daySel" aria-label="Choose a daily lineup"></select>
         <button type="button" class="dnb" id="dayNext" aria-label="Next lineup">›</button>
       </div>
-      <figure class="lcard">
-        <button type="button" class="lzoom" id="cardBtn" aria-label="Enlarge the evidence card"><img id="cardImg" alt=""></button>
-        <figcaption>Evidence: <b id="cardName">…</b></figcaption>
-      </figure>
-    </div>
-    <div>
       <div class="guess" id="guessBox">
         <span class="caseno" id="caseno"></span>
         <label for="q">Name a suspect</label>
@@ -55,7 +49,14 @@
       <h2 class="lh">The lineup</h2>
       <ol class="slots" id="slots" aria-label="Suspects"></ol>
       <div class="log lmiss" id="misses" hidden></div>
-    </div>
+  </section>
+  <section class="mat" aria-labelledby="matTitle">
+    <h2 id="matTitle">Who plays this card?</h2>
+    <p class="note">Name the commanders whose decks run it most.</p>
+      <figure class="lcard">
+        <button type="button" class="lzoom" id="cardBtn" aria-label="Enlarge the evidence card"><img id="cardImg" alt=""></button>
+        <figcaption>Evidence: <b id="cardName">…</b></figcaption>
+      </figure>
   </section>
 </main>
 </div>
@@ -79,11 +80,11 @@
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
   <div class="mbox">
     <h2 id="introTitle">Suspect Lineup</h2>
-    <p class="lead">Every card on the board is evidence: it turns up far more often in some commanders' decks than anywhere else. Here's one card. Who are its suspects?</p>
+    <p class="lead">Here's one card. Which commanders' decks run it the most? Those are its suspects.</p>
     <ol>
       <li><b>Study the card.</b> Tap it to see it large.</li>
-      <li><b>Name a suspect.</b> Search any commander. If the card is one of that commander's ten highest-lift cards, they're in the lineup.</li>
-      <li><b>Keep going.</b> Each hidden suspect shows its lift, so you know how strong the link is. Name as many as you can.</li>
+      <li><b>Name a suspect.</b> Search any commander. If they're one of the (up to 15) commanders that play this card most, by share of their EDHREC decks, they're in the lineup.</li>
+      <li><b>Keep going.</b> Each hidden suspect shows how many of their decks run the card, so you know how strong the link is. Name as many as you can.</li>
       <li><b>Three wrong names</b> close the lineup, or press <b>I'm done</b> to stop. Then everyone is revealed.</li>
     </ol>
     <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>←</kbd> <kbd>→</kbd> past lineups, <kbd>D</kbd> Daily, <kbd>E</kbd> Endless.</p>
@@ -97,13 +98,13 @@
   </div>
 </div>
 
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=7"></script>
 <script>
 {
 /* ---- Suspect Lineup ----
    Daily: the card for each day comes from daily.json (lineup.daily), built weekly by scripts/lineup.mjs.
-   Endless: random cards picked from commanders.json with the same rules (LINEUP_RULES in js/core.js).
-   A round: G = { mode, day, card, a: suspects [[commander, slug, lift, % of decks]], found: names, miss: names, done } */
+   Endless: random cards from the pool in commanders.json (lineup), also built weekly by scripts/lineup.mjs.
+   A round: G = { mode, day, card, a: suspects [[commander, slug, decks running the card, % of that commander's decks]], ranked, found: names, miss: names, done } */
 const STRIKES=3;
 let LD={},LSTART=today,POOLS=null,mode=location.hash==="#endless"?"endless":"lineup",viewDay=null,G=null,endlessG=null,recent=[];
 const cardCache={},artCache={};
@@ -112,11 +113,11 @@ const rec=m=>m==="endless"?S.lne:S.lnd;
 const SIL=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c1.2-4.6 4.6-7 8.5-7s7.3 2.4 8.5 7z"/></svg>`;
 
 async function loadSchedule(){
-  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();LD=(j.lineup&&j.lineup.daily)||{}}catch(e){LD={}}
+  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();LD=j.lineup&&j.lineup.v===LINEUP_V&&j.lineup.daily||{}}catch(e){LD={}}
   const days=Object.keys(LD).map(Number);LSTART=days.length?Math.min(...days):today}
 async function loadPool(){
   if(POOLS)return POOLS;
-  const r=await fetch("commanders.json");const j=await r.json();POOLS=lineupPuzzles(j.commanders||[]);return POOLS}
+  const r=await fetch("commanders.json");const j=await r.json();POOLS=Array.isArray(j.lineup)?j.lineup:[];if(!POOLS.length)throw new Error("empty");return POOLS}
 
 /* ---- rounds ---- */
 function newRound(m,e,day){
@@ -126,11 +127,11 @@ function newRound(m,e,day){
 function persist(){if(G.mode!=="lineup")return;const o=S.lc[G.day]||{};S.lc[G.day]={f:G.found.slice(),m:G.miss.slice(),q:G.seq,done:G.done,onDay:!!o.onDay||G.done&&G.day===today};save()}
 async function startDaily(d){
   viewDay=Math.max(LSTART,Math.min(today,d));const e=LD[viewDay];
-  if(!e){G=null;$("cardName").textContent="No lineup for this day";return render()}
+  if(!e){G=null;$("cardName").textContent=Object.keys(LD).length?"No lineup for this day":"New lineups are on the way";return render()}
   G=newRound("lineup",e,viewDay);render()}
 async function startEndless(){
   $("cardName").textContent="…";$("slots").innerHTML="";$("lfound").textContent="Loading cards…";
-  let pool;try{pool=await loadPool()}catch(e){$("lfound").textContent="Couldn't load the cards. Check your connection and reload.";return}
+  let pool;try{pool=await loadPool()}catch(e){$("lfound").textContent=POOLS&&!POOLS.length||e.message==="empty"?"New Endless cards are on the way. Check back after the next update.":"Couldn't load the cards. Check your connection and reload.";POOLS=null;return}
   const skip=new Set([LD[today]&&LD[today].card,...recent]);
   const choices=pool.filter(p=>!skip.has(p.card));const e=(choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
   recent=[e.card,...recent].slice(0,30);
@@ -139,7 +140,7 @@ function setMode(m){
   mode=m;closeDrop();$("q").value="";flash("");
   const h=m==="endless"?"#endless":viewDay!=null&&viewDay!==today?"#lineup-"+(viewDay+1):"";
   if(location.hash!==h)history.replaceState(null,"",location.pathname+h);
-  document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  document.body.dataset.mode=m;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
   drawStats();
   if(m==="endless"){if(endlessG){G=endlessG;render()}else startEndless()}
   else startDaily(viewDay==null?today:viewDay)}
@@ -148,7 +149,7 @@ function setDay(d){viewDay=Math.max(LSTART,Math.min(today,d));setMode("lineup")}
 /* ---- drawing ---- */
 function drawStats(){
   const s=rec(mode),avg=s.total?Math.round(s.found/s.total*100)+"%":"–";
-  $("stats").innerHTML=`<div class="cap">${mode==="endless"?"Endless":"Daily lineup"} stats <span class="more">· profile ›</span></div><div class="nums">`+[["Played",s.played],["Found",avg],["Perfect",s.perfect],["Streak",s.streak]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
+  $("stats").innerHTML=`<div class="nums">`+[["played",s.played],["found",avg],["perfect",s.perfect],["streak",s.streak]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function lcState(d){const c=S.lc[d];return !c?"":c.done?(c.f.length&&LD[d]&&c.f.length===LD[d].a.length?" ★":` ${c.f.length}/${LD[d]?LD[d].a.length:"?"}`):(c.f.length||c.m.length?" …":"")}
 function drawDayNav(){
   const nav=$("daynav");nav.hidden=mode!=="lineup"||LSTART>=today&&!LD[today-1];
@@ -167,10 +168,10 @@ async function loadArt(){
   if(G)drawSlots()}
 const artFor=n=>artCache[norm(n)]||artCache[norm(n.split(" // ")[0])]||null;
 function drawSlots(pop){
-  $("slots").innerHTML=G.a.map(([n,slug,lift,pct],i)=>{
+  $("slots").innerHTML=G.a.map(([n,slug,decks,pct],i)=>{
     const got=G.found.includes(n),show=got||G.done,a=show?img(artFor(n),"art_crop"):"";
     const cls=got?"found":G.done?"missed":"hidden";
-    const body=show?`<b>${esc(n)}</b><small>${lift}x lift · ${pct}% of decks</small>`:`<b>Suspect ${i+1}</b><small>${lift}x lift</small>`;
+    const body=show?`<b>${esc(n)}</b><small>In ${pct}% of their decks (${Number(decks).toLocaleString("en-US")})</small>`:`<b>Suspect ${i+1}</b><small>In ${pct}% of their decks</small>`;
     return `<li class="slot ${cls}${pop===n?" pop":""}"><span class="sth">${a?`<img src="${esc(a)}" alt="" loading="lazy">`:SIL}</span><div>${show?`<a href="https://edhrec.com/commanders/${esc(slug)}" target="_blank" rel="noopener">${body}</a>`:body}</div></li>`}).join("")}
 function drawProgress(){
   const n=G.found.length,t=G.a.length;
@@ -194,7 +195,7 @@ function guess(c){
   if(G.found.some(n=>sameCard(n,name))||G.miss.some(n=>sameCard(n,name))){flash(`You already named ${name}.`);return}
   const hit=G.a.find(x=>sameCard(x[0],name));
   G.seq+=hit?"h":"m";
-  if(hit){G.found.push(hit[0]);artCache[norm(hit[0])]=artCache[norm(hit[0])]||c;flash(`✓ ${hit[0]}: ${hit[2]}x lift`,"good");drawSlots(hit[0])}
+  if(hit){G.found.push(hit[0]);artCache[norm(hit[0])]=artCache[norm(hit[0])]||c;flash(`✓ ${hit[0]}: in ${hit[3]}% of their decks`,"good");drawSlots(hit[0])}
   else{G.miss.push(name);flash(`✗ ${name} isn't in this lineup.`,"bad");drawSlots()}
   drawProgress();persist();
   if(G.found.length===G.a.length||G.miss.length>=STRIKES)finish();else $("q").focus({preventScroll:true})}
@@ -250,7 +251,7 @@ addEventListener("hashchange",()=>{const d=hashDay();if(location.hash==="#endles
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(cardOpen())closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro();return}
   const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName);
-  if(typing||!$("intro").hidden||!$("acctModal").hidden||cardOpen()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(typing||menuOpen()||!$("intro").hidden||!$("acctModal").hidden||cardOpen()||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==="/"){e.preventDefault();if(!$("guessBox").hidden)$("q").focus()}
   else if(e.key==="d"||e.key==="D"){viewDay=today;setMode("lineup")}
   else if(e.key==="e"||e.key==="E")setMode("endless")

@@ -1,0 +1,89 @@
+# Cards that never appear as a Suspect Lineup card. One card name per line; # starts a comment.
+# Basic lands (and their snow versions) are always excluded, so they don't need to be listed.
+# Most staples are already kept out automatically (see scripts/lineup.mjs): this list is for the ones that slip
+# through, or any card that just doesn't feel fair. Changes apply from the next build.
+
+# Mana rocks
+Sol Ring
+Arcane Signet
+Mind Stone
+Fellwar Stone
+Thought Vessel
+Commander's Sphere
+Wayfarer's Bauble
+Talisman of Progress
+Talisman of Dominance
+Talisman of Indulgence
+Talisman of Impulse
+Talisman of Unity
+Talisman of Hierarchy
+Talisman of Creativity
+Talisman of Conviction
+Talisman of Curiosity
+Talisman of Resilience
+Azorius Signet
+Dimir Signet
+Rakdos Signet
+Gruul Signet
+Selesnya Signet
+Orzhov Signet
+Izzet Signet
+Golgari Signet
+Boros Signet
+Simic Signet
+
+# Lands
+Command Tower
+Exotic Orchard
+Reliquary Tower
+Path of Ancestry
+Evolving Wilds
+Terramorphic Expanse
+Myriad Landscape
+Rogue's Passage
+Bojuka Bog
+
+# Ramp
+Farseek
+Cultivate
+Kodama's Reach
+Rampant Growth
+Nature's Lore
+Three Visits
+Skyshroud Claim
+
+# Removal, protection and interaction
+Counterspell
+Swords to Plowshares
+Path to Exile
+Beast Within
+Chaos Warp
+Generous Gift
+Cyclonic Rift
+Anguished Unmaking
+Assassin's Trophy
+Heroic Intervention
+Teferi's Protection
+Lightning Greaves
+Swiftfoot Boots
+Swan Song
+Negate
+Arcane Denial
+Blasphemous Act
+Toxic Deluge
+Damnation
+Wrath of God
+
+# Card draw and tutors
+Rhystic Study
+Smothering Tithe
+Mystic Remora
+Night's Whisper
+Sign in Blood
+Demonic Tutor
+Vampiric Tutor
+Enlightened Tutor
+Worldly Tutor
+Ponder
+Preordain
+Brainstorm

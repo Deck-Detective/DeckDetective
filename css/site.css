@@ -1,17 +1,14 @@
-/* Deck Detective styles, shared by the game (index.html) and the profile page (profile.html). */
+/* Deck Detective styles, shared by the game pages (index.html, lineup.html) and the profile page (profile.html). */
 /* Anything marked hidden stays hidden, whatever its display style (buttons, panels, links styled as buttons) */
 [hidden]{display:none!important}
 /*
-VOICE: a quiet game table with a detective's flourish; calm base, one confident accent, theatrical payoffs.
-IDEA: an evidence board; the case file (guess and clues) on top, the ten cards pinned below like EDHREC's grid.
-PICTURE: the ten High Lift cards as real card images, each with its lift and inclusion beneath.
-COLOUR and TYPE: warm paper greys, deep teal accent for action and progress; DM Serif Display for titles and stamps, Figtree for the rest.
-LAYOUT: guess box left and hints right on top; card grid 5 wide below, stepping down to 4, 3 and 2.
+Base styles and components. The look itself (colours, type, layout of the game, the menu drawer) is set on top of
+these by css/table.css, which every page loads after this file.
 */
 :root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--soft:light-dark(#e7e3da,#2c2a27);--acc:light-dark(#0d6b6b,#5ec4bd);--accInk:light-dark(#ffffff,#0c1d1c);--accSoft:light-dark(#d7ebe8,#173431);--band:light-dark(#123f3e,#0e2524);--bandInk:#f4f0e8;--bandMute:rgba(244,240,232,.7);--bandAcc:#74d3ca;--ok:light-dark(#2f6f4f,#6cbf94);--bad:light-dark(#9b3a2c,#e08a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 .band{background:var(--band);color:var(--bandInk)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hacts" "stats hdr";gap:16px 32px;align-items:end;padding:24px max(4vw,16px);max-width:1320px;margin:0 auto}
@@ -30,7 +27,7 @@ button,input{font:inherit;color:inherit}
 .asec{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
 .sync{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0 0 12px}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}.sync.err::before{background:var(--bad)}.sync.busy::before{background:var(--mute)}
 .band .helpbtn:hover{border-color:var(--bandAcc);color:var(--bandAcc)}
-h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:.01em}
+h1{font:400 clamp(28px,4vw,40px)/1.05 "Bitter",Georgia,serif;margin:0;letter-spacing:.01em}
 h1 span{color:var(--mute)}
 .sub{margin:4px 0 0;color:var(--mute);font-size:15px;text-wrap:balance}
 .stats{display:grid;gap:2px;justify-items:start;cursor:pointer;border-radius:10px;padding:4px 8px;margin:-4px -8px}
@@ -41,7 +38,7 @@ h1 span{color:var(--mute)}
 .stabs button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .stabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .snums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:0}
-.snums b{display:block;font:400 30px/1.1 "DM Serif Display",Georgia,serif}.snums small{color:var(--mute);font-size:13px}
+.snums b{display:block;font:400 30px/1.1 "Bitter",Georgia,serif}.snums small{color:var(--mute);font-size:13px}
 .vchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;padding-top:4px}
 .vcol{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;gap:4px;min-width:0}
 .vcol b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -57,7 +54,7 @@ h1 span{color:var(--mute)}
 .crowd h4{margin:0 0 4px;font-size:14px}
 .crowd .cs{margin:0 0 12px;color:var(--mute);font-size:14px}.crowd .cs b{color:var(--ink)}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
-.rc{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);cursor:pointer;display:grid;place-items:center;line-height:1.05}
+.rc{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:700 13px "Fira Sans",system-ui,sans-serif;color:var(--mute);cursor:pointer;display:grid;place-items:center;line-height:1.05}
 .rc small{display:block;font-size:10px;font-weight:500}
 .rc.w{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .rc.l{background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
@@ -94,7 +91,7 @@ h1 span{color:var(--mute)}
 .modal[hidden]{display:none}
 .mbox{width:min(560px,100%);background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(20px,4vw,32px);box-shadow:0 24px 70px rgba(0,0,0,.35);animation:rise .35s ease;margin:auto}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
-.mbox h2{font:400 clamp(26px,4vw,32px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 12px}
+.mbox h2{font:400 clamp(26px,4vw,32px)/1.1 "Bitter",Georgia,serif;margin:0 0 12px}
 .mbox .lead{font-size:17px;margin:0 0 20px}
 .mbox p{margin:0 0 12px}.mbox a{color:var(--acc);font-weight:600}
 .mbox h3{font-size:14px;font-weight:700;color:var(--ink);margin:24px 0 8px}
@@ -103,7 +100,7 @@ h1 span{color:var(--mute)}
 .mbox .ex{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
 .mbox .ex b{font-size:18px}.mbox .ex .bar{flex:1;margin:0}
 .keys,.mbox .keys{font-size:14px;color:var(--mute);margin:16px 0 0;line-height:1.9}
-kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--panel);color:var(--ink)}
+kbd{font:600 12px/1 "Fira Sans",system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--panel);color:var(--ink)}
 @media(pointer:coarse){.keys{display:none}}
 .mbox .modesx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mbox .modesx div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
@@ -119,7 +116,7 @@ kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);bo
 .bonus h4{margin:0 0 8px;font-size:14px}
 .bq{margin-bottom:16px}.bq:last-child{margin-bottom:0}.bq p{margin:0 0 8px;font-size:15px}
 .bopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.bopts button{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer;padding:4px 6px;line-height:1.2}
+.bopts button{min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px "Fira Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer;padding:4px 6px;line-height:1.2}
 .bopts button:hover:not([disabled]){border-color:var(--acc);color:var(--acc)}
 .bopts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bopts button[disabled]{cursor:default;opacity:.55}
@@ -131,12 +128,12 @@ kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);bo
 .run{font-size:15px;margin:-4px 0 12px}.run b{color:var(--ink)}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
 main{padding:clamp(24px,3vw,32px) max(4vw,16px);max-width:1320px;margin:0 auto;display:grid;gap:clamp(24px,3vw,40px)}
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,2.5vw,32px);align-items:start}
-h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
+h2{font:400 21px/1.15 "Bitter",Georgia,serif;margin:0 0 4px}
 .note{color:var(--mute);font-size:14px;margin:0 0 12px}
 .daynav{display:flex;gap:8px;margin-bottom:12px}
 .diffnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .diffnav[hidden]{display:none}
-.diffnav button{min-height:48px;border:0;border-radius:8px;background:transparent;font:700 15px Figtree,system-ui,sans-serif;color:var(--mute);cursor:pointer;line-height:1.15}
+.diffnav button{min-height:48px;border:0;border-radius:8px;background:transparent;font:700 15px "Fira Sans",system-ui,sans-serif;color:var(--mute);cursor:pointer;line-height:1.15}
 .diffnav button small{display:block;font-size:12px;font-weight:500}
 .diffnav button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .diffnav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -153,13 +150,13 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .cfname{font-size:13px;font-weight:600;color:var(--ink)}
 .diffmsg{margin:-4px 0 12px;font-size:14px;color:var(--mute)}
 .daynav[hidden]{display:none}
-.daynav select{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.daynav select{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font:600 15px "Fira Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer}
 .daynav select:focus-visible,.dnb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dnb{width:48px;height:48px;flex:none;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
 .dnb:hover:not([disabled]){border-color:var(--acc);color:var(--acc)}.dnb[disabled]{opacity:.35;cursor:default}
 .guess{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.guess label{font:400 21px/1.15 "DM Serif Display",Georgia,serif;display:block;margin-bottom:12px}
-.caseno{display:block;font:700 13px/1 Figtree,system-ui,sans-serif;color:var(--acc);margin-bottom:4px}.caseno:empty{display:none}
+.guess label{font:400 21px/1.15 "Bitter",Georgia,serif;display:block;margin-bottom:12px}
+.caseno{display:block;font:700 13px/1 "Fira Sans",system-ui,sans-serif;color:var(--acc);margin-bottom:4px}.caseno:empty{display:none}
 .field{display:flex;gap:8px}
 .field input{flex:1;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
 .field input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
@@ -218,8 +215,8 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .end.win{border-color:var(--ok)}
 .evid{position:relative;width:min(340px,100%);margin:0 auto}
 .end img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;margin:0 auto;background:var(--soft);box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.18);animation:pop .5s ease}
-.end h3{margin:0 0 4px;font:400 21px/1.2 "DM Serif Display",Georgia,serif}
-.stamp{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-12deg);font:400 clamp(24px,4.6vw,36px)/1 "DM Serif Display",Georgia,serif;letter-spacing:.04em;padding:10px 18px 8px;border:4px double currentColor;border-radius:10px;color:var(--bad);background:color-mix(in srgb,var(--bg) 78%,transparent);white-space:nowrap;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) .35s both}
+.end h3{margin:0 0 4px;font:400 21px/1.2 "Bitter",Georgia,serif}
+.stamp{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-12deg);font:400 clamp(24px,4.6vw,36px)/1 "Bitter",Georgia,serif;letter-spacing:.04em;padding:10px 18px 8px;border:4px double currentColor;border-radius:10px;color:var(--bad);background:color-mix(in srgb,var(--bg) 78%,transparent);white-space:nowrap;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:stamp .5s cubic-bezier(.2,1.5,.4,1) .35s both}
 .end.win .stamp{color:var(--ok)}
 .stamp{cursor:pointer;transition:opacity .2s}
 .evid.clean .stamp{opacity:0;pointer-events:none}

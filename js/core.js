@@ -42,7 +42,10 @@ const cleanCnt=o=>{const r={ids:[]};for(const k of CNT_KEYS)r[k]=Math.max(0,num(
 const cleanAch=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o))if(/^[a-z0-9_]{1,24}$/.test(k)&&Array.isArray(o[k]))r[k]=o[k].slice(0,4).map(x=>x==null?null:num(x));return r};
 const cleanSave=b=>({inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal",cf:normCF(b.cf),
     pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[],surv:cleanSurv(b.surv),badges:cleanBadges(b.badges),cols:normCF(b.cols).replace("C",""),
-    cnt:cleanCnt(b.cnt),ach:cleanAch(b.ach),lnd:cleanScore(b.lnd),lne:cleanScore(b.lne),lc:cleanLC(b.lc),lseen:!!b.lseen});
+    cnt:cleanCnt(b.cnt),ach:cleanAch(b.ach),lseen:!!b.lseen,
+    /* Suspect Lineup was rebuilt in v2 (commanders that play the card most, not High Lift): older lineup progress is dropped */
+    lv:LINEUP_V,lnd:num(b.lv)===LINEUP_V?cleanScore(b.lnd):blankScore(),lne:num(b.lv)===LINEUP_V?cleanScore(b.lne):blankScore(),lc:num(b.lv)===LINEUP_V?cleanLC(b.lc):{}});
+const LINEUP_V=2;
 const SECRET_KEYS=["owl","photo","prism","blank","stubborn","sweep","lucky"];
 
 let S=cleanSave({});
@@ -92,18 +95,9 @@ const MODES=[
   {id:"daily",game:"detective",name:"Daily",kind:"classic",href:"./",blurb:"One commander for everyone, every day.",stats:()=>S.day,cases:true},
   {id:"infinite",game:"detective",name:"Infinite",kind:"classic",href:"./#infinite",blurb:"Random commanders, as many as you like.",stats:()=>S.inf},
   {id:"survival",game:"detective",name:"Survival",kind:"run",href:"./#survival",blurb:"Solve as many as you can in a row.",stats:()=>S.surv},
-  {id:"lineup",game:"lineup",name:"Daily",kind:"score",href:"lineup.html",blurb:"One card for everyone, every day. Name the commanders it's evidence for.",stats:()=>S.lnd,lineupCases:true},
+  {id:"lineup",game:"lineup",name:"Daily",kind:"score",href:"lineup.html",blurb:"One card for everyone, every day. Name the commanders that play it most.",stats:()=>S.lnd,lineupCases:true},
   {id:"endless",game:"lineup",name:"Endless",kind:"score",href:"lineup.html#endless",blurb:"Random cards, as many as you like.",stats:()=>S.lne}
 ];
-/* Suspect Lineup puzzles: a card is a puzzle when MIN–MAX commanders have it in their high-lift top 10 ("suspects"),
-   with at least MIN_TOP of them among the TOP most-played. Must match scripts/lineup.mjs, which builds the daily schedule. */
-const LINEUP_RULES={MIN:4,MAX:12,TOP:500,MIN_TOP:2};
-function lineupPuzzles(commanders){
-  const idx=new Map();
-  commanders.forEach((c,i)=>{for(const [card,pct,lift] of c.c){if(!idx.has(card))idx.set(card,[]);idx.get(card).push([c.n,c.s,lift,pct,c.pos||i+1])}});
-  const R=LINEUP_RULES,out=[];
-  for(const [card,v] of idx)if(v.length>=R.MIN&&v.length<=R.MAX&&v.filter(x=>x[4]<=R.TOP).length>=R.MIN_TOP)out.push({card,a:v.sort((x,y)=>y[2]-x[2]||x[4]-y[4]).map(x=>x.slice(0,4))});
-  return out}
 const modeById=id=>MODES.find(m=>m.id===id);
 const gameById=id=>GAMES.find(g=>g.id===id);
 /* Has this game's daily been finished today? */
@@ -147,7 +141,7 @@ const ACH=[
   {id:"stakeout",name:"Stakeout",group:"Suspect Lineup",tiers:[3,7,30,100],metric:()=>S.lnd.best,goal:n=>`Find at least one suspect in ${n} daily lineups in a row.`},
   {id:"memory",name:"Photographic memory",group:"Suspect Lineup",tiers:[3,5,8,12],metric:()=>S.cnt.lbest,goal:n=>`Find ${n} suspects in a single lineup.`},
   {id:"airtight",name:"Airtight case",group:"Suspect Lineup",tiers:[4,6,8,10],metric:()=>S.cnt.lbig,goal:n=>`Find every suspect in a lineup of ${n} or more.`},
-  {id:"prime",name:"Prime suspect",group:"Suspect Lineup",tiers:[1,10,50,150],metric:()=>S.cnt.lprime,goal:n=>`Make the highest-lift suspect your first find ${n===1?"once":plural(n,"time")}.`},
+  {id:"prime",name:"Prime suspect",group:"Suspect Lineup",tiers:[1,10,50,150],metric:()=>S.cnt.lprime,goal:n=>`Make the top suspect your first find ${n===1?"once":plural(n,"time")}.`},
   {id:"nightshift",name:"Night shift",group:"Suspect Lineup",tiers:[10,50,250,1000],metric:()=>S.lne.played,goal:n=>`Play ${plural(n,"Endless lineup")}.`},
   {id:"solved",name:"Case closed",group:"Any mode",tiers:[25,100,500,1000],metric:()=>S.cnt.solved,goal:n=>`Solve ${plural(n,"case")} in any mode.`},
   {id:"sharp",name:"Sharp eye",group:"Any mode",tiers:[1,10,50,200],metric:()=>S.cnt.noClue,goal:n=>`Solve ${plural(n,"case")} with no clues open.`},
@@ -186,7 +180,7 @@ function noteResult(r){
   if(r.wrong>=4&&!c.stubborn)c.stubborn=today+1;
   if(r.daily){const sec=86400-untilMidnight();if(sec<3600&&!c.owl)c.owl=today+1;if(untilMidnight()<300&&!c.photo)c.photo=today+1}
   return now}
-/* Record a finished Suspect Lineup round. r: {found, total, firstTop: first find was the highest-lift suspect, seq: "h"/"m" in guess order} */
+/* Record a finished Suspect Lineup round. r: {found, total, firstTop: first find was the top suspect, seq: "h"/"m" in guess order} */
 function noteLineup(r){
   const c=S.cnt;c.lbest=Math.max(c.lbest,r.found);if(r.found&&r.found===r.total)c.lbig=Math.max(c.lbig,r.total);
   if(r.firstTop)c.lprime++;
@@ -294,8 +288,35 @@ function vchart(cols,axis="Hints used",xs){
 
 /* ---------- Left-hand menu: the games, with today's daily status ----------
    Pages put <nav id="side"></nav> next to <main>; drawNav(current game id) fills it. On phones it becomes a row of buttons. */
+/* Games menu: on pages with <body class="t">, the games list lives in a drawer that slides in from the left,
+   opened by a menu button added before the page title. It also holds links to the profile and to How to play. */
+function initMenu(){
+  const side=$("side"),body=document.body,ttl=document.querySelector(".ttl");
+  if(!side||!ttl||$("drawer")||!body.classList.contains("t"))return;
+  const btn=document.createElement("button");btn.type="button";btn.className="menubtn";btn.id="menuBtn";
+  btn.setAttribute("aria-label","Games menu");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls","drawer");
+  btn.innerHTML='<span></span><i id="menuDot" hidden></i>';ttl.prepend(btn);
+  const drawer=document.createElement("div");drawer.className="drawer";drawer.id="drawer";side.before(drawer);drawer.append(side);
+  const onProfile=/profile\.html$/.test(location.pathname);
+  drawer.insertAdjacentHTML("beforeend",`<nav class="drawlinks" aria-label="More">${onProfile?'<a href="./">Back to the game</a>':'<a href="profile.html">Your profile</a>'}${$("helpBtn")?'<button type="button" id="helpBtn2">How to play</button>':""}<a href="privacy.html">Privacy</a></nav>`);
+  const scrim=document.createElement("div");scrim.className="scrim";scrim.id="scrim";scrim.hidden=true;drawer.after(scrim);
+  const isOpen=()=>body.classList.contains("menu");
+  function setMenu(on){if(on===isOpen())return;body.classList.toggle("menu",on);btn.setAttribute("aria-expanded",on);scrim.hidden=!on;
+    if(on){const f=drawer.querySelector(".sg.on")||drawer.querySelector("a");f&&setTimeout(()=>f.focus(),60)}else btn.focus()}
+  btn.onclick=()=>setMenu(!isOpen());scrim.onclick=()=>setMenu(false);
+  document.addEventListener("keydown",e=>{if(!isOpen())return;
+    if(e.key==="Escape"){e.stopImmediatePropagation();setMenu(false)}
+    else if(e.key==="Tab"){const a=[...drawer.querySelectorAll("a,button")];if(!a.length)return;const i=a.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}},true);
+  drawer.addEventListener("click",e=>{if(e.target.closest("a.sg.on")){e.preventDefault();setMenu(false)}
+    if(e.target.id==="helpBtn2"){setMenu(false);$("helpBtn").click()}});
+  /* a dot on the button when another game's daily is still waiting */
+  const dot=()=>{$("menuDot").hidden=!side.querySelector(".sg:not(.on) .st.todo")};
+  new MutationObserver(dot).observe(side,{childList:true});
+}
+function menuOpen(){return document.body.classList.contains("menu")}
 function drawNav(current){
-  const el=$("side");if(!el)return;
+  const el=$("side");if(!el)return;initMenu();
   el.innerHTML=`<p class="sidecap">Games</p>${GAMES.map(g=>{const done=dailyDone(g.id),on=g.id===current;
     return `<a class="sg${on?" on":""}" href="${esc(g.href)}"${on?' aria-current="page"':""}><b>${esc(g.name)}</b><small>${esc(g.blurb)}</small><span class="st ${done?"done":"todo"}">${done?"✓ Today's daily done":"● New daily today"}</span></a>`}).join("")}`}
 

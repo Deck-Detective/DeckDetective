@@ -1,7 +1,8 @@
 // Builds the data for Deck Detective:
 //   commanders.json  the most-played commanders (Scryfall's EDHREC order), each with its top 10 EDHREC
 //                    "High Lift Cards". Large; the game only loads it for Infinite mode.
-//   daily.json       the daily schedule. Small, so the daily case loads fast.
+//   daily.json       the daily schedules (Deck Detective and Suspect Lineup). Small, so the daily case loads fast.
+//   Suspect Lineup's Endless pool is stored in commanders.json too ("lineup"); see scripts/lineup.mjs.
 //
 // Each commander entry:
 //   n      name                      s      EDHREC page slug
@@ -23,10 +24,11 @@
 // number of colors (two mono-color days in a row is fine, three is not). Past days, today and tomorrow are
 // never changed, so every player sees the same daily even when the list is rebuilt. Days further ahead are
 // only swapped out if they break a variety rule (this fixes schedules made before the rules existed).
-// Takes roughly 15–20 minutes for 2000 commanders, because it waits between requests to be polite to EDHREC.
+// Takes roughly 25–30 minutes for 2000 commanders plus the Suspect Lineup card pages, because it waits between
+// requests to be polite to EDHREC.
 
 import { readFile, writeFile } from "node:fs/promises";
-import { buildLineup, LINEUP } from "./lineup.mjs";
+import { buildLineup, buildPool, tallyCommanderPage, LINEUP } from "./lineup.mjs";
 
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
@@ -79,6 +81,7 @@ async function* candidates() {
 }
 
 const commanders = [];
+const tally = new Map(); // every card seen on a commander page, for Suspect Lineup (scripts/lineup.mjs)
 let skipped = 0;
 
 for await (const card of candidates()) {
@@ -95,6 +98,7 @@ for await (const card of candidates()) {
   } finally {
     await sleep(300);
   }
+  if (page) tallyCommanderPage(tally, page);
   const list = page?.container?.json_dict?.cardlists?.find((l) => l.tag === "highliftcards");
   const cards = (list?.cardviews || []).filter((c) => c.lift && c.potential_decks).slice(0, 10);
   const decks = cards[0]?.potential_decks || 0;
@@ -210,13 +214,20 @@ for (let d = today; d <= today + DAILY_AHEAD; d++) {
 }
 history.sort((a, b) => a[0] - b[0]);
 
-// Suspect Lineup's schedule lives in daily.json too (see scripts/lineup.mjs).
-let prevLineup = null;
+// ---- Suspect Lineup (see scripts/lineup.mjs): the Endless pool goes in commanders.json, the schedule in daily.json ----
+let prevLineup = null, prevPool = [];
 try { prevLineup = JSON.parse(await readFile(DAILY_OUT, "utf8")).lineup || null; } catch {}
-const L = buildLineup(commanders, prevLineup, today);
+try { const j = JSON.parse(await readFile(OUT, "utf8")); if (Array.isArray(j.lineup)) prevPool = j.lineup; } catch {}
+let pool = await buildPool(tally, { getJSON, sleep });
+if (pool.length < Number(process.env.LINEUP_MIN_POOL || 30)) {
+  console.warn(`Suspect Lineup: only ${pool.length} good puzzles this time — keeping last week's pool of ${prevPool.length}.`);
+  pool = prevPool;
+}
+const L = buildLineup(pool, prevLineup, today);
+const lineupOut = L.empty && prevLineup ? prevLineup : { v: L.v, daily: L.daily, history: L.history };
 
 const updated = new Date().toISOString();
 // commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
-await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders }));
-await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: { daily: L.daily, history: L.history } }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${L.added} new days from ${L.pool} suitable cards, through day ${today + LINEUP.AHEAD}.`);
+await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders, lineup: pool }));
+await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: lineupOut }));
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${pool.length} puzzles in the Endless pool, ${L.added} new days${L.wiped ? " (old schedule replaced)" : ""}, through day ${today + LINEUP.AHEAD}.`);

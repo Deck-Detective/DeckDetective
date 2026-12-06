@@ -10,8 +10,9 @@
 <meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/table.css?v=2">
 <style>
 /* Profile page: built on the game's styles (css/site.css); only what's new here */
 .top.ptop{grid-template-areas:"ttl hacts"}
@@ -24,12 +25,12 @@
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
 /* identity + overview */
 .who{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.bigav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accInk);font:400 30px/1 "DM Serif Display",Georgia,serif;flex:none}
+.bigav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--accInk);font:400 30px/1 "Bitter",Georgia,serif;flex:none}
 .who h2{font-size:clamp(26px,3.4vw,32px);margin:0}
 .who p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .who .acts{margin-left:auto}
 .over{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);text-align:center}
-.over b{display:block;font:400 30px/1.1 "DM Serif Display",Georgia,serif}.over small{color:var(--mute);font-size:13px}
+.over b{display:block;font:400 30px/1.1 "Bitter",Georgia,serif}.over small{color:var(--mute);font-size:13px}
 @media(max-width:560px){.over{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.who .acts{margin-left:0;width:100%}}
 /* achievements */
 .achsum{display:flex;align-items:center;gap:12px}
@@ -69,7 +70,7 @@
 .modesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .gamegrp+.gamegrp{margin-top:24px}
 .gamegrp>h3{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
-.mode h3{font:400 24px/1.15 "DM Serif Display",Georgia,serif;margin:0}
+.mode h3{font:400 24px/1.15 "Bitter",Georgia,serif;margin:0}
 .mode .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
 .mode .mhead a{font-weight:700;color:var(--acc);font-size:15px;white-space:nowrap}
 .mode .blurb{margin:0 0 16px;color:var(--mute);font-size:14px}
@@ -81,7 +82,7 @@ a.rc{text-decoration:none}
 .card .snote:first-child{margin-top:0}
 </style>
 </head>
-<body>
+<body class="t">
 <header class="band"><div class="top ptop">
   <div class="ttl">
     <h1><a href="./">Deck <span>Detective</span></a></h1>
@@ -123,7 +124,7 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=7"></script>
 <script>
 {
 /* ---- Identity and overview ---- */

@@ -9,22 +9,22 @@
 <meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* A plain, readable policy page in the game's palette. */
-:root{color-scheme:light dark;--bg:light-dark(#f8f6f1,#161514);--panel:light-dark(#efece5,#201e1c);--line:light-dark(#e1ddd3,#353230);--ink:light-dark(#1c1b1a,#efede9);--mute:light-dark(#69655e,#a6a19a);--acc:light-dark(#0d6b6b,#5ec4bd);--band:light-dark(#123f3e,#0e2524);--bandInk:#f4f0e8;--bandAcc:#74d3ca}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141b);--panel:light-dark(#f2f4f7,#18202a);--line:light-dark(#dde2e8,#2b3644);--ink:light-dark(#17212d,#e7ecf2);--mute:light-dark(#5b6675,#9ba7b6);--acc:light-dark(#1d5fa8,#8cb9ea)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Figtree,system-ui,sans-serif}
-header{background:var(--band);color:var(--bandInk)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Fira Sans",system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 header .wrap{padding-top:26px;padding-bottom:24px}
-header a{color:var(--bandAcc);font-weight:600;text-decoration:none}
+header a{color:var(--acc);font-weight:600;text-decoration:none}
 header a:hover{text-decoration:underline}
-h1{font:400 clamp(28px,4vw,40px)/1.05 "DM Serif Display",Georgia,serif;margin:12px 0 4px;letter-spacing:.01em}
-.sub{margin:0;color:rgba(244,240,232,.7);font-size:15px;text-wrap:balance}
+h1{font:800 clamp(28px,4vw,36px)/1.1 "Bitter",Georgia,serif;margin:12px 0 4px}
+.sub{margin:0;color:var(--mute);font-size:15px;text-wrap:balance}
 main.wrap{padding-top:clamp(24px,4vw,40px);padding-bottom:40px}
-h2{font:400 24px/1.2 "DM Serif Display",Georgia,serif;margin:40px 0 12px}
+h2{font:800 22px/1.25 "Bitter",Georgia,serif;margin:40px 0 12px}
 p{margin:0 0 16px}p,li{max-width:68ch}
 ul{padding-left:1.2em;margin:0 0 16px}li{margin:8px 0}
 .short{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:0}
@@ -37,7 +37,7 @@ th{color:var(--mute);font-weight:700;font-size:13px}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px;padding-bottom:28px}
 footer p{margin:0}
 a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-header a:focus-visible{outline-color:var(--bandAcc)}
+
 @media(max-width:600px){table{font-size:14px}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
 </head>

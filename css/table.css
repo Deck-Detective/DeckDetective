@@ -2,7 +2,7 @@
    IDEA: the game is played at a table. The ten cards are dealt onto a playmat, which is the one bold thing on the
    page; everything around it is plain, quiet interface. Each mode has its own mat colour (daily blue, infinite green,
    survival red), the way players own mats for different decks.
-   LAYOUT: desktop puts the mat on the left and the case panel (guess, clues, results) on the right, so the whole
+   LAYOUT: desktop puts the case panel (guess, clues, results) on the left and the mat on the right, so the whole
    puzzle fits on one screen. Phones stack the panel first, then the mat.
    TYPE: Bitter for the title, headings and card names; Fira Sans for everything else. Sentence case throughout.
    COLOUR: white page and blue-black ink; gold (the rare-set-symbol colour) for the main action; green and red only
@@ -99,7 +99,7 @@ body.t .scrim{position:fixed;inset:0;z-index:24;background:rgba(10,18,30,.42);an
 @keyframes tfade{from{opacity:0}}
 
 /* ---------- the game: mat on the left, case panel on the right ---------- */
-body.t main.game{width:100%;max-width:1440px;margin:0;justify-self:center;padding:24px max(3vw,16px) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,400px);grid-template-areas:"mat panel";gap:32px;align-items:start}
+body.t main.game{width:100%;max-width:1440px;margin:0;justify-self:center;padding:24px max(3vw,16px) 32px;display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);grid-template-areas:"panel mat";gap:32px;align-items:start}
 body.t .mat{grid-area:mat;container-type:inline-size;background:var(--mat);color:var(--matInk);border-radius:18px;padding:22px clamp(16px,2.4vw,28px) 26px}
 body.t #endBox:empty{display:none}
 body.t .panel{grid-area:panel;display:grid;gap:20px;align-content:start}
@@ -222,3 +222,35 @@ body.t .foot a{color:var(--acc)}
 body.t .daynav{margin:0}
 body.t .end img{max-width:250px}
 @media(max-width:760px){body.t .modes,body.t .band .modes{width:100%}}
+
+/* ---------- Suspect Lineup: guessing and the lineup on the left, the one evidence card on the mat ---------- */
+body.t[data-mode=lineup]{--mat:light-dark(#3e2d66,#2c2049)}
+body.t[data-mode=endless]{--mat:light-dark(#1b4d5a,#153a44)}
+body.t main.game.lineup{grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"panel mat"}
+@media(max-width:980px){body.t main.game.lineup{grid-template-columns:minmax(0,1fr);grid-template-areas:"mat" "panel"}}
+body.t .lineup .mat{position:sticky;top:16px}
+@media(max-width:980px){body.t .lineup .mat{position:static}}
+body.t .lcard{gap:12px}
+body.t .lzoom{width:min(300px,100%)}
+@media(max-width:980px){body.t .lzoom{width:min(220px,62%)}}
+body.t .lzoom img{box-shadow:0 1px 2px rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.35)}
+body.t .lzoom:focus-visible{outline:3px solid var(--gold)}
+body.t .lcard figcaption{color:var(--matMute);font-size:14px}
+body.t .lcard figcaption b{color:var(--matInk);font:600 15px var(--head)}
+body.t .lstat{font-size:15px;color:var(--mute)}
+body.t .lstat b{color:var(--ink)}
+body.t .strikes{font:500 14px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+body.t .strikes i{border-color:light-dark(#b9c2cd,#3c4959)}
+body.t .lflash{font-weight:600}
+body.t .lh{font:800 21px/1.2 var(--head);margin:8px 0 0}
+body.t .slots{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+body.t .slot{border:1px solid transparent;border-radius:10px;background:var(--panel)}
+body.t .slot .sth{border-radius:6px}
+body.t .slot b{font-weight:600}
+body.t .slot.hidden{background:none;border:1px dashed light-dark(#c3cbd5,#3c4959)}
+body.t .slot.found{background:light-dark(#ebf6ee,#15281c);border-color:transparent}
+body.t .lmiss .chip{border:0}
+
+/* ---------- other pages (profile): same width and edges as the game ---------- */
+body.t .shell>main:not(.game){width:100%;max-width:1440px;justify-self:center;padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+@media(max-width:760px){body.t .hacts .helpbtn:not(.acct){display:none}}
