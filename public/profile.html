@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Profile · Deck Detective</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,7 +172,7 @@ a.rc{text-decoration:none}
 {
 /* ---- Identity line and dashboard ---- */
 let SCHED=null; /* today's daily puzzles, from daily.json: only used for the lineup's suspect count */
-fetch("daily.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{SCHED=j;drawToday()}).catch(()=>{});
+fetch("data/daily.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{SCHED=j;drawToday()}).catch(()=>{});
 function drawWho(){
   const n=me?(prof&&prof.name)||"":"";
   $("who").innerHTML=`<div class="bigav" aria-hidden="true">${me?esc(initial()):PERSON}</div>

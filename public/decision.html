@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Command Decision · Deck Detective</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#22406a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,11 +116,11 @@ const asCmd=a=>({n:a[0],s:a[1],ci:a[2]||"",t:a[3]||[],decks:a[4]||0});
 const tagLine=c=>(c.t||[]).slice(0,3).map(x=>x[0]).join(" · ");
 
 async function loadSchedule(){
-  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();SCH=j.decision&&j.decision.v===1&&j.decision.daily||{}}catch(e){SCH={}}
+  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();SCH=j.decision&&j.decision.v===1&&j.decision.daily||{}}catch(e){SCH={}}
   const days=Object.keys(SCH).map(Number).filter(d=>d<=today);DSTART=days.length?Math.min(...days):today}
 async function loadPool(){
   if(POOL)return POOL;
-  const r=await fetch("commanders.json");const j=await r.json();
+  const r=await fetch("data/commanders.json");const j=await r.json();
   POOL=(j.commanders||[]).filter(c=>Array.isArray(c.t)&&c.t.length).map(c=>({n:c.n,s:c.s,ci:c.ci||"",t:c.t,decks:c.decks,rank:c.rank||99999})).sort((a,b)=>a.rank-b.rank);
   if(!POOL.length)throw new Error("empty");return POOL}
 

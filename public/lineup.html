@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suspect Lineup · Deck Detective</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#123f3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,11 +114,11 @@ const rec=m=>m==="endless"?S.lne:S.lnd;
 const SIL=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c1.2-4.6 4.6-7 8.5-7s7.3 2.4 8.5 7z"/></svg>`;
 
 async function loadSchedule(){
-  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();LD=j.lineup&&j.lineup.v===LINEUP_V&&j.lineup.daily||{}}catch(e){LD={}}
+  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();LD=j.lineup&&j.lineup.v===LINEUP_V&&j.lineup.daily||{}}catch(e){LD={}}
   const days=Object.keys(LD).map(Number);LSTART=days.length?Math.min(...days):today}
 async function loadPool(){
   if(POOLS)return POOLS;
-  const r=await fetch("commanders.json");const j=await r.json();POOLS=Array.isArray(j.lineup)?j.lineup:[];if(!POOLS.length)throw new Error("empty");return POOLS}
+  const r=await fetch("data/commanders.json");const j=await r.json();POOLS=Array.isArray(j.lineup)?j.lineup:[];if(!POOLS.length)throw new Error("empty");return POOLS}
 
 /* ---- rounds ---- */
 function newRound(m,e,day){

@@ -20,7 +20,7 @@
 // changed, so everyone gets the same puzzle even when the data is rebuilt. No card repeats within a year while
 // there are unused ones left. Schedules from before this version (v1, built from High Lift cards) are replaced.
 //
-// Data written:  daily.json   lineup: { v: 2, daily: { day: entry }, history: [[day, card]] }
+// Data written (in public/data/):  daily.json   lineup: { v: 2, daily: { day: entry }, history: [[day, card]] }
 //                commanders.json  lineup: [entry, ...]  (the Endless pool)
 //   entry: { card, slug (its EDHREC page), a: [[commander, EDHREC slug, decks running the card, % of that commander's decks], ...] },
 //   suspects in ranked order.
@@ -148,12 +148,13 @@ if (process.argv[1] && /lineup\.mjs$/.test(process.argv[1].replace(/\\/g, "/")))
   new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
     .formatToParts(new Date()).forEach((x) => (p[x.type] = x.value));
   const today = Math.round((Date.UTC(+p.year, +p.month - 1, +p.day) - EPOCH) / 864e5);
-  const cj = JSON.parse(await readFile("commanders.json", "utf8"));
-  const dj = JSON.parse(await readFile("daily.json", "utf8"));
+  const CJ = "public/data/commanders.json", DJ = "public/data/daily.json";
+  const cj = JSON.parse(await readFile(CJ, "utf8"));
+  const dj = JSON.parse(await readFile(DJ, "utf8"));
   const pool = Array.isArray(cj.lineup) ? cj.lineup : [];
   if (!pool.length) { console.error("commanders.json has no Suspect Lineup pool yet. Run node scripts/build-commanders.mjs first."); process.exit(1); }
   const L = buildLineup(pool, dj.lineup, today);
   dj.lineup = { v: L.v, daily: L.daily, history: L.history };
-  await writeFile("daily.json", JSON.stringify(dj));
+  await writeFile(DJ, JSON.stringify(dj));
   console.log(`Suspect Lineup: ${L.added} new days from ${pool.length} puzzles${L.wiped ? " (old schedule replaced)" : ""}, covered through day ${today + LINEUP.AHEAD}.`);
 }

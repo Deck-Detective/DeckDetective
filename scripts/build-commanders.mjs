@@ -1,4 +1,5 @@
 // Builds the data for Deck Detective:
+// Writes two files into public/data/, the folder the site serves its data from:
 //   commanders.json  the most-played commanders (Scryfall's EDHREC order), each with its top 10 EDHREC
 //                    "High Lift Cards". Large; the game only loads it for Infinite mode.
 //   daily.json       the daily schedules (Deck Detective, Suspect Lineup and Command Decision). Small, so the daily case loads fast.
@@ -34,8 +35,9 @@ import { buildDecision, tagsFromPage, DAILY as DECISION } from "./decision.mjs";
 
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
-const OUT = "commanders.json";
-const DAILY_OUT = "daily.json";
+// Paths are relative to the repo folder, which is where the script is run from (also by the GitHub Action).
+const OUT = "public/data/commanders.json";
+const DAILY_OUT = "public/data/daily.json";
 const DAILY_TOP = Number(process.env.DAILY_TOP || 500);
 const DAILY_AHEAD = Number(process.env.DAILY_AHEAD || 60);
 const NO_REPEAT_DAYS = 365;

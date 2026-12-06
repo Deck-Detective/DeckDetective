@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck Detective (new design preview)</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Deck Detective</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#22406a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4">
-<link rel="stylesheet" href="css/table.css?v=1">
+<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/table.css?v=7">
 </head>
 <body class="t" data-mode="daily">
-<p class="preview-note">You're looking at the new design. <a href="./">Go back to the current one</a></p>
 <header class="band"><div class="top">
   <div class="ttl">
-    <button type="button" class="menubtn" id="menuBtn" aria-label="Games menu" aria-expanded="false" aria-controls="drawer"><span></span><i id="menuDot" hidden></i></button>
     <h1>Deck <span>Detective</span></h1>
     <p class="sub">Ten cards that show up far more in one commander's decks than anywhere else. Whose deck is it?</p>
   </div>
@@ -29,8 +26,7 @@
 </div></header>
 
 <div class="shell">
-<div class="drawer" id="drawer"><nav class="side" id="side" aria-label="Games"></nav><nav class="drawlinks" aria-label="More"><a href="profile.html">Your profile</a><button type="button" id="helpBtn2">How to play</button></nav></div>
-<div class="scrim" id="scrim" hidden></div>
+<nav class="side" id="side" aria-label="Games"></nav>
 <main class="game">
   <section class="mat" aria-labelledby="matTitle">
     <h2 id="matTitle">Whose deck is it?</h2>
@@ -59,6 +55,7 @@
         <button type="button" class="any" data-c="">Any</button>
         <span class="cfname" id="cfname"></span>
       </div>
+      <p class="achnote" id="achnote" hidden></p>
       <p class="diffmsg" id="diffmsg" hidden>Your new settings start with the next commander.</p>
       <div id="endBox"></div>
       <div class="guess" id="guessBox">
@@ -80,7 +77,7 @@
 </main>
 </div>
 
-<p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/bonzanin/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>. Built with AI assistance (<a href="https://github.com/bonzanin/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem or a strange card list? <a href="https://github.com/bonzanin/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+<p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/Deck-Detective/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>. Built with AI assistance (<a href="https://github.com/Deck-Detective/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem or a strange card list? <a href="https://github.com/Deck-Detective/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
@@ -120,7 +117,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=13"></script>
 <script>
 {
 const FALLBACK=[
@@ -172,7 +169,7 @@ function takeSchedule(j){
 function loadPool(){
   if(!poolP)poolP=(async()=>{
     try{
-      const r=await fetch("commanders.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
+      const r=await fetch("data/commanders.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
       const j=await r.json();const list=(j.commanders||[]).filter(okEntry).map(cleanEntry);
       if(list.length<10)throw new Error("short list");
       POOL=list;COUNT=COUNT||list.length;
@@ -187,7 +184,7 @@ function loadPool(){
 }
 async function loadData(){
   try{
-    const r=await fetch("daily.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
+    const r=await fetch("data/daily.json",{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
     takeSchedule(await r.json());
     if(!Object.keys(SCHED).length)throw new Error("empty schedule");
   }catch(e){await loadPool()} /* no daily.json yet: fall back to the full list */
@@ -217,7 +214,8 @@ function drawStats(){
   $("stats").innerHTML=`<div class="nums">`+[["played",s.played],["won",s.played?Math.round(s.won/s.played*100)+"%":"–"],["streak",s.streak],["best streak",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function drawModes(){document.body.dataset.mode=mode;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
-function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null}}
+/* diffAt / cfAt: the settings the round was dealt with (changing them mid-round only applies to the next commander) */
+function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null,diffAt:diff(),cfAt:S.cf}}
 function startDaily(d){
   const g=newGame("daily",dailyPick(d));g.day=d;
   const saved=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
@@ -229,6 +227,9 @@ function drawDayNav(){
   $("cfname").textContent=cfName(S.cf);
   document.querySelectorAll("#diffnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.d===diff())));
   if(mode==="daily")$("diffmsg").hidden=true;
+  /* which achievements these settings can earn (rules in noteResult, js/core.js) */
+  const an=$("achnote");an.hidden=mode==="daily"||!S.cf&&diff()!=="easy";
+  an.textContent=S.cf?"Color filter on: practice only. These rounds count in your stats but don't earn achievements.":"Easy counts toward Infinite and Survival achievements, but not the \"any mode\" ones, color identities or secrets. Play Normal or Hard for those.";
   const nav=$("daynav");nav.hidden=mode!=="daily";if(mode!=="daily")return;
   const sel=$("daySel");let h="";for(let d=today;d>=0;d--)h+=`<option value="${d}">Case #${d+1} · ${esc(shortDate(d))}${d===today?" (today)":""}${caseState(d)}</option>`;
   sel.innerHTML=h;sel.value=String(viewDay);
@@ -269,7 +270,7 @@ function setMode(m){
   const needPool=m!=="daily"?!games[m]:!games.days[viewDay]&&!SCHED[viewDay];
   if(needPool&&!POOL_READY){ /* full list not loaded yet: show placeholders while it downloads */
     drawDayNav();$("caseno").textContent="";$("round").textContent="Loading commanders…";
-    $("endBox").innerHTML="";$("guessBox").hidden=false;$("log").innerHTML="";drawSkeleton();$("hints").innerHTML="";$("skip").disabled=true;
+    $("endBox").innerHTML="";setDone(false);$("guessBox").hidden=false;$("log").innerHTML="";drawSkeleton();$("hints").innerHTML="";$("skip").disabled=true;
     loadPool().then(()=>{if(mode===m)setMode(m)});return;
   }
   if(m==="daily"){G=games.days[viewDay]||startDaily(viewDay)}
@@ -282,7 +283,7 @@ function setMode(m){
 }
 function render(){
   $("q").value="";closeDrop();clearPick();
-  if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
+  if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";setDone(false);$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
   const past=G.mode==="daily"&&G.day!==today;
   $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:G.mode==="survival"?`Survival · case ${S.surv.run+(G.done&&G.win?0:1)}`:`Infinite · case ${infCount}`;
   $("round").textContent=G.mode==="daily"
@@ -290,7 +291,7 @@ function render(){
     :G.mode==="survival"?`Survival: keep solving until you lose one. ${S.surv.run?`${S.surv.run} solved in a row so far`:"A new run"}${S.surv.best?` (best run: ${S.surv.best})`:""}. ${DIFFS[diff()].label}${S.cf?`, ${cfName(S.cf)}`:""} commanders, ${playPool().length.toLocaleString("en-US")} to draw from. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
     :`Infinite mode, ${DIFFS[diff()].label.toLowerCase()}${S.cf?`, ${cfName(S.cf)}`:""}: random picks from ${S.cf?`the ${playPool().length.toLocaleString("en-US")} ${cfName(S.cf)} commanders among`:""} the ${diffPool().length.toLocaleString("en-US")} most-played commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
   drawList();drawHints();drawLog();
-  if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
+  if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";setDone(false);$("guessBox").hidden=false}
 }
 /* Earliest paper printing (Scryfall's not:reprint), skipping promos when a regular printing exists */
 async function firstPrint(name){
@@ -348,7 +349,11 @@ function hintBody(k){
   if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
     return `<div class="oracle">${t.split("\n").map(l=>`<p>${syms(l).replace(/\u0001/g,"<b>CARDNAME</b>")}</p>`).join("")}</div>`}
-  const fp=G.first||c,cap=x=>x?x[0].toUpperCase()+x.slice(1):"";
+  return `<dl class="det">${detailRows().map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
+/* The card details: [label, HTML]. Facts the daily's bonus round asks about stay hidden until it's answered. */
+function detailRows(){
+  const c=G.card,fp=G.first||c,cap=x=>x?x[0].toUpperCase()+x.slice(1):"";
   const hidden=G.mode==="daily"?new Set(bonusQs(G).filter(q=>!(G.bonus&&G.bonus[q.k])).map(q=>q.k)):new Set(),wait=`<span class="bwait">Answer the bonus round</span>`;
   const rows=[
     ["Name",esc(c.name)],
@@ -359,8 +364,23 @@ function hintBody(k){
     ["Artist",esc(fp.artist||c.artist||"")],
     ["Price",c.prices&&c.prices.usd?(hidden.has("price")?wait:"$"+esc(c.prices.usd)):""]
   ].filter(r=>r[1]);
-  return `<dl class="det">${rows.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+  return rows;
 }
+/* The case report's fact sheet: identity and first printing, then the card details (without the name, which is the heading) */
+function factsHTML(){
+  const c=G.card,ci=c.color_identity||[],fp=G.first||c,set=G.p.set||fp.set||"",yr=G.p.year||String(fp.released_at||"").slice(0,4);
+  const idn=ci.length?COLORNAMES[normCF(ci.join(""))]||ci.map(x=>COLORS[x]).join(" · "):"Colorless";
+  const rows=[["Color identity",`<span class="fpips">${(ci.length?ci:["C"]).map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join("")}</span>${esc(idn)}`],
+    ["Set and year",`${esc(String(set).toUpperCase())} · ${esc(yr)}`],...detailRows().filter(r=>r[0]!=="Name")];
+  const shown=rows.filter(r=>!r[1].includes("bwait")),held=rows.filter(r=>r[1].includes("bwait"));
+  const what=[...new Set(held.map(r=>/EDHREC/.test(r[0])?"popularity":r[0].toLowerCase()))],list=what.length>1?what.slice(0,-1).join(", ")+" and "+what.at(-1):what[0];
+  return shown.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")+(held.length?`<p class="fwait">Answer the bonus round below to see its ${list}.</p>`:"")}
+/* How the case went: each wrong guess or skip, the clue it opened, and how it ended */
+function trailHTML(){
+  const steps=G.log.map((l,i)=>`<li class="${l?"x":"sk"}"><b>${l?esc(l):"Skipped"}</b><small>${i<HINTS.length-1||G.win?"Opened "+HINTS[i].toLowerCase():"Opened the last clue"}</small></li>`);
+  steps.unshift(`<li class="start"><b>Case opened</b><small>The ten cards of evidence</small></li>`);
+  steps.push(G.win?`<li class="ok"><b>${esc(G.card.name)}</b><small>Solved with ${G.stage?plural(G.stage,"clue"):"no clues"} showing</small></li>`:`<li class="cold"><b>Cold case</b><small>All six clues out</small></li>`);
+  return `<ol class="trail">${steps.join("")}</ol>`}
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
     return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!G.done?"<span>Ends the case</span>":k===5&&!G.win?"<span>Opened last</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
@@ -405,7 +425,7 @@ function guess(c){
 function finish(win){
   G.done=true;G.win=win;
   if(G.mode==="daily"&&G.day===today)G.onDay=true;
-  noteResult({mode:G.mode,win,stage:G.stage,ci:G.card&&G.card.color_identity,pos:winPos(G),diff:diff(),daily:G.mode==="daily"&&G.day===today,wrong:G.log.filter(x=>x!=null).length});
+  noteResult({mode:G.mode,win,stage:G.stage,ci:G.card&&G.card.color_identity,pos:winPos(G),diff:G.diffAt||diff(),cf:G.mode==="daily"?"":(G.cfAt??S.cf),daily:G.mode==="daily"&&G.day===today,wrong:G.log.filter(x=>x!=null).length});
   if(G.mode==="daily"&&G.day!==today){persist();save();renderEnd();drawHints();drawLog();announce(checkAchievements());return} /* past cases don't touch stats */
   if(G.mode==="survival"){const v=S.surv;
     if(win){v.run++;v.solved++;v.best=Math.max(v.best,v.run);G.runNow=v.run}
@@ -452,7 +472,10 @@ async function crowd(g){
 function bonusQs(g){
   const qs=[],c=g.card,fp=g.first||c;
   const pos=g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
-  if(pos>0)qs.push({k:"pop",q:"How popular is it on EDHREC?",opts:["Top 50","51–200","201–500","501 or lower"],ans:pos<=50?0:pos<=200?1:pos<=500?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`});
+  /* dailies come from the 500 most-played, so the buckets split that range; cases answered with the old buckets keep them */
+  const oldPop=g.bonus&&g.bonus.pop&&g.bonus.pop.v!==2;
+  if(pos>0)qs.push(oldPop?{k:"pop",q:"How popular is it on EDHREC?",opts:["Top 50","51–200","201–500","501 or lower"],ans:pos<=50?0:pos<=200?1:pos<=500?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`}
+    :{k:"pop",v:2,q:"How popular is it on EDHREC?",opts:["Top 25","26–100","101–250","251 or lower"],ans:pos<=25?0:pos<=100?1:pos<=250?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`});
   const usd=parseFloat(c&&c.prices&&c.prices.usd);
   if(usd>0)qs.push({k:"price",q:"What does the card cost right now?",opts:["Under $1","$1–$5","$5–$20","Over $20"],ans:usd<1?0:usd<5?1:usd<20?2:3,fact:`$${usd.toFixed(2)} on Scryfall`});
   const rar=g.p.rarity||fp.rarity||"",ri=["common","uncommon","rare","mythic"].indexOf(rar);
@@ -469,15 +492,38 @@ function bonusHTML(g){
 }
 function answerBonus(k,i){
   const q=bonusQs(G).find(x=>x.k===k);if(!q||(G.bonus&&G.bonus[k]))return;
-  G.bonus=G.bonus||{};G.bonus[k]={pick:i,ok:i===q.ans,ans:q.ans};persist();
+  G.bonus=G.bonus||{};G.bonus[k]=Object.assign({pick:i,ok:i===q.ans,ans:q.ans},q.v?{v:q.v}:{});persist();
   const box=$("bonus");if(box)box.outerHTML=bonusHTML(G);
+  const fx=$("facts");if(fx)fx.innerHTML=factsHTML();
   drawHints();if(bonusDone(G))announce(checkAchievements());
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[data-q]");if(b&&G)answerBonus(b.dataset.q,Number(b.dataset.i))});
+/* A finished case widens the case panel across the page (the evidence moves below it), so the answer, the clues and the results all fit near the top */
+const setDone=on=>document.querySelector("main.game").classList.toggle("done",!!on);
 function renderEnd(){
-  $("guessBox").hidden=true;
+  $("guessBox").hidden=true;setDone(true);
   const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Cold case"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out and the trail has gone cold."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${nextUpHTML(G.mode)}</div></div>`;
+  const kicker=daily?`Daily case #${G.day+1}${past?" · "+shortDate(G.day):""}`:surv?"Survival":"Infinite";
+  const line=G.win?(hints===0?"Solved with no clues. Sharp eye.":`Solved with ${plural(hints,"clue")} showing.`):"All six clues are out and the trail has gone cold.";
+  $("endBox").innerHTML=`<article class="report ${G.win?"win":"lost"}" aria-labelledby="repName">
+    <div class="rcard"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button></div>
+    <div class="rmain">
+      <p class="rkick">${esc(kicker)} · <span class="${G.win?"good":"bad"}">${G.win?"Solved":"Cold case"}</span></p>
+      <h2 class="rname" id="repName">${esc(c.name)}</h2>
+      <p class="rline">${line}${wrong.length?` ${plural(wrong.length,"wrong guess","wrong guesses")}.`:""}</p>
+      ${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}
+      <div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a class="redh" href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>
+      ${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}
+      <h3 class="rh">Case file</h3>
+      <dl class="facts" id="facts">${factsHTML()}</dl>
+    </div>
+    <div class="rside">
+      <h3 class="rh">How it went</h3>${trailHTML()}
+      ${daily?`<div class="crowd" id="crowd" hidden></div>`:""}
+    </div>
+  </article>
+  ${daily&&c?bonusHTML(G):""}
+  ${nextUpHTML(G.mode)}`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
@@ -521,7 +567,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(cardOpen())close
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
   const t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable);
-  if(typing||document.body.classList.contains("menu")||!$("intro").hidden||!$("acctModal").hidden||$("ov").classList.contains("on"))return;
+  if(typing||menuOpen()||!$("intro").hidden||!$("acctModal").hidden||$("ov").classList.contains("on"))return;
   const k=e.key;
   if(k==="/"){e.preventDefault();if(!$("guessBox").hidden){$("q").focus();scrollTo({top:Math.max(0,$("guessBox").getBoundingClientRect().top+scrollY-90),behavior:"smooth"})}}
   else if(k==="n"||k==="N")nextHint();
@@ -574,23 +620,6 @@ initAuth();
 loadData().then(()=>{if(UPDATED)$("upd").textContent=`, updated ${UPDATED}`;today=dayNum();rollDaily();
   const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);drawNav("detective");setTimeout(()=>announce(checkAchievements()),800)});
 }
-</script>
-<script>
-/* Games menu: a drawer that slides in from the left */
-(()=>{const btn=$("menuBtn"),side=$("drawer"),scrim=$("scrim"),body=document.body;
-  const isOpen=()=>body.classList.contains("menu");
-  function setMenu(on){if(on===isOpen())return;body.classList.toggle("menu",on);btn.setAttribute("aria-expanded",on);scrim.hidden=!on;
-    if(on){const f=side.querySelector(".sg.on")||side.querySelector("a");f&&setTimeout(()=>f.focus(),60)}else btn.focus()}
-  btn.onclick=()=>setMenu(!isOpen());scrim.onclick=()=>setMenu(false);
-  document.addEventListener("keydown",e=>{if(!isOpen())return;
-    if(e.key==="Escape"){e.stopImmediatePropagation();setMenu(false)}
-    else if(e.key==="Tab"){const a=[...side.querySelectorAll("a,button")];if(!a.length)return;const i=a.indexOf(document.activeElement);
-      if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}},true);
-  side.addEventListener("click",e=>{const a=e.target.closest("a.sg.on");if(a){e.preventDefault();setMenu(false)}if(e.target.id==="helpBtn2"){setMenu(false);$("helpBtn").click()}});
-  /* a dot on the button when another game's daily is still waiting */
-  const dot=()=>{$("menuDot").hidden=!$("side").querySelector(".sg:not(.on) .st.todo")};
-  new MutationObserver(dot).observe($("side"),{childList:true});dot();
-})();
 </script>
 </body>
 </html>
