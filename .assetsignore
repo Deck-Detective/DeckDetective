@@ -1,0 +1,11 @@
+# Files in the repo that are not part of the public site (same format as .gitignore).
+.git
+.github
+.wrangler
+node_modules
+worker
+functions
+scripts
+schema.sql
+wrangler.jsonc
+.assetsignore

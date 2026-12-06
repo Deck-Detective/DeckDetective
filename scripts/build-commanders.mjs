@@ -11,6 +11,7 @@
 //   rank   Scryfall's EDHREC popularity rank (1 = most played)
 //   decks  number of EDHREC decks with this commander
 //   pos    position in this list (1 = most played commander)
+//   ci     color identity, e.g. "UG" ("" for colorless), used by the game's color filter
 //   c      High Lift cards: [name, % of decks, lift]
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
@@ -102,6 +103,7 @@ for await (const card of candidates()) {
     year: card.released_at ? Number(card.released_at.slice(0, 4)) : null,
     rarity: card.rarity,
     rank: card.edhrec_rank ?? null,
+    ci: "WUBRG".split("").filter((x) => (card.color_identity || []).includes(x)).join(""),
     decks,
     c: cards.map((c) => [c.name, round((c.num_decks / c.potential_decks) * 100), round(c.lift)]),
   });

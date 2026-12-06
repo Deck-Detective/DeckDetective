@@ -51,6 +51,12 @@ h1 span{color:var(--mute)}
 .drow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
 .drow>span{color:var(--mute);text-align:right;white-space:nowrap}
 .dbar{height:26px;border-radius:6px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;min-width:30px;font-variant-numeric:tabular-nums}
+.crowd{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.crowd h4{margin:0 0 4px;font-size:14px}
+.crowd .cs{margin:0 0 10px;color:var(--mute);font-size:14px}.crowd .cs b{color:var(--ink)}
+.crowd .drow{grid-template-columns:3.6em minmax(0,1fr)}
+.crowd .dbar{height:22px;font-size:12px}
+.dbar.me{outline:2px solid var(--ink);outline-offset:2px}
 .dbar.zero{background:var(--soft);color:var(--mute)}.dbar.lost{background:var(--bad);color:#fff}.dbar.lost.zero{background:var(--soft);color:var(--mute)}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
 .rc{height:42px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);cursor:pointer;display:grid;place-items:center;line-height:1.05}
@@ -78,6 +84,9 @@ h1 span{color:var(--mute)}
 .mbox li{padding-left:2px}
 .mbox .ex{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
 .mbox .ex b{font-size:18px}.mbox .ex .bar{flex:1;margin:0}
+.keys{font-size:14px;color:var(--mute);margin:12px 0 0}
+kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--panel);color:var(--ink)}
+@media(pointer:coarse){.keys{display:none}}
 .mbox .modesx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .mbox .modesx div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .mbox .modesx b{display:block;font-size:15px;margin-bottom:2px}
@@ -99,6 +108,17 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .diffnav button small{display:block;font-size:12px;font-weight:500}
 .diffnav button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .diffnav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.colornav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+.colornav[hidden]{display:none}
+.colornav .cl{font-size:13px;font-weight:700;color:var(--mute);margin-right:2px}
+.colornav button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0}
+.colornav button .ms{width:24px;height:24px;margin:0}
+.colornav button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--accSoft)}
+.colornav button:not([aria-pressed=true]) .ms{opacity:.55;filter:saturate(.6)}
+.colornav button.any{width:auto;border-radius:99px;padding:0 14px;font-weight:700;font-size:14px;color:var(--mute)}
+.colornav button.any[aria-pressed=true]{color:var(--acc)}
+.colornav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cfname{font-size:13px;font-weight:600;color:var(--ink);margin-left:4px}
 .diffmsg{margin:-4px 0 12px;font-size:13px;color:var(--mute)}
 .daynav[hidden]{display:none}
 .daynav select{flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer}
@@ -117,6 +137,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .btn.pri:hover{filter:brightness(1.08)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .drop{position:absolute;left:16px;right:16px;top:calc(100% - 8px);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px;max-height:340px;overflow:auto}
 .drop li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer}
 .drop .th{flex:none;width:52px;height:38px;border-radius:5px;overflow:hidden;background:var(--soft)}
@@ -210,6 +231,8 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 .ovbar .btn.pri{background:var(--acc);color:var(--accInk)}
 .ovbar a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .zoom{cursor:zoom-in}
+.tile.key .face{box-shadow:0 0 0 3px var(--acc)}
+.keytag{position:absolute;left:8px;bottom:8px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dfc{position:absolute;top:8px;right:8px;background:rgba(20,20,19,.82);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none}
 .face{position:relative;background:linear-gradient(100deg,var(--soft) 30%,light-dark(#f3f0ea,#3a3733) 50%,var(--soft) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
 .face.ld,.face.noimg{animation:none;background:var(--soft)}
@@ -247,7 +270,18 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
         <button type="button" data-d="normal">Normal<small>Top 1,000</small></button>
         <button type="button" data-d="hard">Hard<small>All</small></button>
       </div>
-      <p class="diffmsg" id="diffmsg" hidden>Your new difficulty starts with the next commander.</p>
+      <div class="colornav" id="colornav" role="group" aria-label="Color identity filter" hidden>
+        <span class="cl">Colors</span>
+        <button type="button" data-c="W" aria-label="White"><img class="ms" src="https://svgs.scryfall.io/card-symbols/W.svg" alt=""></button>
+        <button type="button" data-c="U" aria-label="Blue"><img class="ms" src="https://svgs.scryfall.io/card-symbols/U.svg" alt=""></button>
+        <button type="button" data-c="B" aria-label="Black"><img class="ms" src="https://svgs.scryfall.io/card-symbols/B.svg" alt=""></button>
+        <button type="button" data-c="R" aria-label="Red"><img class="ms" src="https://svgs.scryfall.io/card-symbols/R.svg" alt=""></button>
+        <button type="button" data-c="G" aria-label="Green"><img class="ms" src="https://svgs.scryfall.io/card-symbols/G.svg" alt=""></button>
+        <button type="button" data-c="C" aria-label="Colorless"><img class="ms" src="https://svgs.scryfall.io/card-symbols/C.svg" alt=""></button>
+        <button type="button" class="any" data-c="">Any</button>
+        <span class="cfname" id="cfname"></span>
+      </div>
+      <p class="diffmsg" id="diffmsg" hidden>Your new settings start with the next commander.</p>
       <div id="endBox"></div>
       <div class="guess" id="guessBox">
         <label for="q"><span class="caseno" id="caseno"></span>Name the commander</label>
@@ -305,8 +339,9 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
       <li><b>Study the evidence.</b> Each card shows its <b>lift</b>: how many times more often it appears in this commander's decks than you'd expect. The higher the lift, the stronger the clue.
         <div class="ex" aria-hidden="true"><span>Example</span><b>44x</b><div class="bar"><i style="width:100%"></i></div><span>41% of decks</span></div></li>
       <li><b>Make a guess.</b> Search any commander, check its card, then press Submit.</li>
-      <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. If the last clue (card details) opens, the case is closed.</li>
+      <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case is closed.</li>
     </ol>
+    <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>N</kbd> next hint, <kbd>←</kbd> <kbd>→</kbd> past cases, <kbd>I</kbd> Infinite, <kbd>D</kbd> Daily.</p>
     <h3>Two ways to play</h3>
     <div class="modesx">
       <div><b>Daily</b>One commander for everyone, new every day at midnight Eastern. One try, and you can share your result.</div>
@@ -355,6 +390,7 @@ const cleanEntry=e=>{const o={n:e.n,s:e.s.replace(/[^a-z0-9-]/gi,""),c:e.c.slice
   if(Number(e.rank)>0)o.rank=Math.floor(Number(e.rank));
   if(Number(e.decks)>0)o.decks=Math.floor(Number(e.decks));
   if(Number(e.pos)>0)o.pos=Math.floor(Number(e.pos));
+  if(typeof e.ci==="string"&&/^[WUBRG]{0,5}$/.test(e.ci))o.ci=e.ci;
   return o};
 function takeSchedule(j){
   SCHED={};HIST={};for(const [d,e] of Object.entries(j.daily||{}))if(okEntry(e))SCHED[d]=cleanEntry(e);
@@ -409,11 +445,14 @@ const cleanD=o=>o&&typeof o==="object"?{day:num(o.day),stage:Math.min(6,Math.max
 const readCookie=k=>{try{const m=document.cookie.split("; ").find(c=>c.startsWith(k+"="));return m?JSON.parse(decodeURIComponent(m.slice(k.length+1))):null}catch(e){return null}};
 const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const cleanA=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o).slice(-500)){const d=num(k);if(d<0||String(d)!==k)continue;const v=cleanD(Object.assign({},o[k],{day:d}));if(v){delete v.day;r[d]=v}}return r};
-let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal"};
+const normCF=x=>{x=String(x||"").toUpperCase();if(x==="C")return "C";return "WUBRG".split("").filter(c=>x.includes(c)).join("")};
+const newPid=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return ""}};
+let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid:"",sent:[]};
 {
   const c=[readLocal(KEY),readCookie(KEY)].filter(x=>x&&typeof x==="object"&&x.inf);
   const tot=x=>num(x.inf&&x.inf.played)+num(x.day&&x.day.played)+(x.d?num(x.d.stage)+1:0);
-  if(c.length){const b=c.sort((a,b)=>tot(b)-tot(a))[0];S={inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal"}}
+  if(c.length){const b=c.sort((a,b)=>tot(b)-tot(a))[0];S={inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal",cf:normCF(b.cf),
+    pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[]}}
   else{const l=readLocal(LEGACY)||readCookie(LEGACY);if(l)S.inf=cleanSt(l)}
 }
 const save=()=>{const v=JSON.stringify(S);
@@ -443,6 +482,7 @@ let today=dayNum();
 if(S.day.lastWin<today-1&&S.day.streak){S.day.streak=0}
 function rollDaily(){if(S.d&&S.d.day!==today){S.arch[S.d.day]=Object.assign({},S.d);delete S.arch[S.d.day].day;S.d=null}}
 rollDaily();
+if(!S.pid)S.pid=newPid();
 save();
 
 const hashDay=()=>{const m=/^#case-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
@@ -463,7 +503,9 @@ function startDaily(d){
 const caseState=d=>{const a=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];return !a?"":a.done?(a.win?" ✓":" ✗"):a.stage?" …":""};
 const shortDate=d=>new Date(EPOCH+d*864e5).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
 function drawDayNav(){
-  $("diffnav").hidden=mode!=="infinite";
+  $("diffnav").hidden=mode!=="infinite";$("colornav").hidden=mode!=="infinite";
+  document.querySelectorAll("#colornav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c?S.cf.includes(b.dataset.c):!S.cf)));
+  $("cfname").textContent=cfName(S.cf);
   document.querySelectorAll("#diffnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.d===diff())));
   if(mode!=="infinite")$("diffmsg").hidden=true;
   const nav=$("daynav");nav.hidden=mode!=="daily";if(mode!=="daily")return;
@@ -474,14 +516,34 @@ function drawDayNav(){
 function setDay(d){d=Math.max(0,Math.min(today,d));if(mode==="daily"&&d===viewDay)return;viewDay=d;setMode("daily")}
 const DIFFS={easy:{label:"Easy",top:250},normal:{label:"Normal",top:1000},hard:{label:"Hard",top:Infinity}};
 const diff=()=>DIFFS[S.diff]?S.diff:"normal";
+const COLORNAMES={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colorless",WU:"Azorius",UB:"Dimir",BR:"Rakdos",RG:"Gruul",WG:"Selesnya",WB:"Orzhov",UR:"Izzet",BG:"Golgari",WR:"Boros",UG:"Simic",
+  WUB:"Esper",UBR:"Grixis",BRG:"Jund",WRG:"Naya",WUG:"Bant",WBG:"Abzan",WUR:"Jeskai",UBG:"Sultai",WBR:"Mardu",URG:"Temur",WUBRG:"Five-color"};
+const cfName=cf=>cf?COLORNAMES[cf]||"Four-color ("+cf.split("").map(c=>COLORNAMES[c]).join(", ")+")":"Any colors";
+/* Which commanders match the color filter (exact color identity). Uses the list's own colors when it has them; otherwise asks Scryfall once per filter. */
+const cfCache={};
+function cfReady(){const cf=S.cf;return !cf||POOL.some(x=>x.ci!=null)||cfCache[cf]instanceof Set}
+async function ensureCF(){
+  const cf=S.cf;if(cfReady())return;
+  if(!cfCache[cf])cfCache[cf]=(async()=>{
+    const names=new Set();let url=API+"/cards/search?unique=cards&order=edhrec&q="+encodeURIComponent(`is:commander game:paper id=${cf==="C"?"c":cf.toLowerCase()}`);
+    try{for(let pg=0;url&&pg<12;pg++){const j=await sf(url.slice(API.length));if(!j)break;j.data.forEach(c=>names.add(c.name));url=j.has_more?j.next_page:null}}catch(e){}
+    cfCache[cf]=names;
+  })();
+  await cfCache[cf];
+}
+function colorMatch(x){const cf=S.cf;if(!cf)return true;if(x.ci!=null)return (cf==="C"?"":cf)===x.ci;const set=cfCache[cf];return set instanceof Set?set.has(x.n):true}
 const diffPool=()=>POOL.slice(0,Math.min(POOL.length,DIFFS[diff()].top));
+const playPool=()=>diffPool().filter(colorMatch);
 let orderDiff=null;
 function startInfinite(){
-  const skip=dailyPick(today).n,pool=diffPool();
-  if(orderDiff!==diff()){order=[];idx=-1;orderDiff=diff()}
+  const skip=dailyPick(today).n,pool=playPool();
+  if(!pool.length||pool.length===1&&pool[0].n===skip)return null;
+  if(orderDiff!==diff()+"|"+S.cf){order=[];idx=-1;orderDiff=diff()+"|"+S.cf}
   do{idx++;if(idx>=order.length){const lastP=order[order.length-1];order=shuffle(pool.slice());if(order[0]===lastP)order.push(order.shift());idx=0}}while(order[idx].n===skip&&pool.length>1);
   infCount++;const g=newGame("infinite",order[idx]);games.infinite=g;return g}
 
+/* No commander matches the filters: keep a placeholder game and say so */
+function G0(){const g=newGame("infinite",games.infinite&&games.infinite.p||POOL[0]);g.empty=true;g.done=true;g.artPending=false;return g}
 function setMode(m){
   mode=m;drawModes();drawStats();
   if(m==="daily"&&(viewDay==null||viewDay>today||viewDay<0))viewDay=today;
@@ -492,17 +554,21 @@ function setMode(m){
     loadPool().then(()=>{if(mode===m)setMode(m)});return;
   }
   if(m==="daily"){G=games.days[viewDay]||startDaily(viewDay)}
-  else{G=games.infinite||startInfinite()}
+  else{
+    if(!games.infinite&&!cfReady()){$("round").textContent="Finding commanders in those colors…";drawDayNav();drawSkeleton();ensureCF().then(()=>{if(mode==="infinite")setMode("infinite")});return}
+    G=games.infinite||startInfinite()||G0();
+  }
   try{history.replaceState(null,"",m==="infinite"?"#infinite":viewDay!==today?"#case-"+(viewDay+1):location.pathname+location.search)}catch(e){}
-  drawDayNav();render();if(!G.card)load(G);
+  drawDayNav();render();if(!G.card&&!G.empty)load(G);
 }
 function render(){
   $("q").value="";closeDrop();clearPick();
+  if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
   const past=G.mode==="daily"&&G.day!==today;
   $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:"";
   $("round").textContent=G.mode==="daily"
     ?(past?`Past case #${G.day+1}, ${dateLabel(G.day)}. Results here don't count toward your daily stats or streak. Lift`:`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift`)+` is how many times more often each card appears in this commander's decks than you'd expect.`
-    :`Infinite mode, ${DIFFS[diff()].label.toLowerCase()}: random picks from the ${diffPool().length.toLocaleString("en-US")} most-played commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
+    :`Infinite mode, ${DIFFS[diff()].label.toLowerCase()}${S.cf?`, ${cfName(S.cf)}`:""}: random picks from ${S.cf?`the ${playPool().length.toLocaleString("en-US")} ${cfName(S.cf)} commanders among`:""} the ${diffPool().length.toLocaleString("en-US")} most-played commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
   drawList();drawHints();drawLog();
   if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
 }
@@ -547,8 +613,9 @@ function drawSkeleton(){
 }
 function drawList(){
   const max=Math.max(...G.p.c.map(x=>x[2]));
+  const keys=new Set(G.p.c.map((x,i)=>[x[2],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,3).map(x=>x[1]));
   $("list").innerHTML=G.p.c.map(([name,inc,lift],i)=>{const c=G.art[norm(name)];const a=c?img(c,"normal"):"";
-    return `<li class="tile" tabindex="0" data-i="${i}" style="${pinStyle(c)}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="face${a||G.artPending?"":" noimg"}">${a?`<img src="${esc(a)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ld')">`:G.artPending?"":`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
+    return `<li class="tile${keys.has(i)?" key":""}" tabindex="0" data-i="${i}" style="${pinStyle(c)}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks${keys.has(i)?", key evidence":""}"><div class="face${a||G.artPending?"":" noimg"}">${a?`<img src="${esc(a)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ld')">`:G.artPending?"":`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}${keys.has(i)?`<span class="keytag">Key evidence</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
   requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
 }
 function hintBody(k){
@@ -577,7 +644,7 @@ function hintBody(k){
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
     return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!(G.done&&G.win)?"<span>you lose</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
-  const sk=$("skip");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
+  const sk=$("skip");clearTimeout(giveUpTimer);sk.classList.remove("danger");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
 }
 function drawLog(){
   const chips=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`);
@@ -589,8 +656,11 @@ function advance(label){
   clearPick();
   G.log.push(label);G.stage++;drawLog();
   if(G.stage>=6){finish(false);return}
-  persist();drawHints(G.stage-1);
+  persist();drawHints(G.stage-1);showNewClue(G.stage-1);
 }
+/* If the clue that just opened is off-screen (common on phones), bring it into view */
+function showNewClue(k){const el=$("hints").children[k];if(!el)return;const r=el.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 let pending=null;
 function choose(c){
   if(!G||!G.card||G.done||!c)return;
@@ -627,10 +697,32 @@ function shareText(){
 }
 function toggleStamp(){const box=document.querySelector(".evid"),b=$("stampBtn");if(!box||!b)return;
   const hide=!box.classList.contains("clean");box.classList.toggle("clean",hide);b.textContent=hide?"Show stamp":"Hide stamp";b.setAttribute("aria-pressed",String(hide))}
+/* "How everyone did": anonymous totals for a daily case from /api/stats. Today's result is sent once per browser.
+   If the server part isn't set up (or the page is opened from disk), this stays hidden. */
+async function crowd(g){
+  const day=g.day,mine=g.win?Math.min(5,g.stage):6;let data=null;
+  try{
+    if(day===today&&S.pid&&!S.sent.includes(day)){
+      const r=await fetch("api/result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({day,outcome:mine,player:S.pid})});
+      if(r.ok){data=await r.json();S.sent=[...S.sent,day].slice(-14);save()}
+    }
+    if(!data){const r=await fetch("api/stats?day="+day);if(r.ok)data=await r.json()}
+  }catch(e){}
+  const box=$("crowd");if(!box||G!==g||!data||!Array.isArray(data.dist))return;
+  const tot=Number(data.total)||0,d=data.dist.map(x=>Number(x)||0);
+  if(!tot){box.hidden=false;box.innerHTML=`<h4>How everyone did</h4><p class="snote">No results for this case yet.</p>`;return}
+  const solved=tot-d[6],max=Math.max(1,...d),solvedPct=Math.round(solved/tot*100);
+  const best=d.slice(0,6).reduce((bi,x,i,a)=>x>a[bi]?i:bi,0);
+  box.hidden=false;
+  box.innerHTML=`<h4>How everyone did</h4><p class="cs"><b>${tot.toLocaleString("en-US")}</b> player${tot===1?"":"s"} · <b>${solvedPct}%</b> solved${solved?` · most with ${best} clue${best===1?"":"s"}`:""}</p>
+    <div class="dist">${d.map((n,i)=>`<div class="drow"><span>${i===6?"Lost":i===1?"1 clue":i+" clues"}</span><div class="dbar${i===6?" lost":""}${n?"":" zero"}${i===mine&&S.sent.includes(day)?" me":""}" style="width:${Math.max(8,Math.round(n/max*100))}%">${n?Math.round(n/tot*100)+"%":"0"}</div></div>`).join("")}</div>
+    <p class="snote">${S.sent.includes(day)?"Only players finishing on the day are counted. The outlined bar is your result.":"Counted from players who finished this case on its day."}</p>`;
+}
 function renderEnd(){
   $("guessBox").hidden=true;
   const c=G.card,hints=G.stage,daily=G.mode==="daily",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div></div></div>`;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily?`<div class="crowd" id="crowd" hidden></div>`:""}</div></div>`;
+  if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
   if(daily){
@@ -640,7 +732,7 @@ function renderEnd(){
       /* phones: the system share sheet; elsewhere: copy to the clipboard */
       if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
       try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent="Share result"},1800)};
-  }else{$("next").onclick=()=>{$("diffmsg").hidden=true;G=startInfinite();render();load(G)}}
+  }else{$("next").onclick=()=>{$("diffmsg").hidden=true;games.infinite=null;setMode("infinite")}}
 }
 setInterval(()=>{
   const d=dayNum();
@@ -678,7 +770,16 @@ $("q").addEventListener("keydown",e=>{
 });
 $("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();choose(res[+li.dataset.i])}});
 $("q").addEventListener("blur",()=>setTimeout(closeDrop,150));
-$("skip").addEventListener("click",()=>{if(G&&G.card&&!G.done)advance(null)});
+/* Next hint; on the last clue it becomes Give up, which asks once before ending the round */
+let giveUpTimer=0;
+function resetGiveUp(){clearTimeout(giveUpTimer);const b=$("skip");b.classList.remove("danger");if(G)b.textContent=G.stage>=5?"Give up":"Next hint"}
+function nextHint(){
+  if(!(G&&G.card&&!G.done))return;
+  const b=$("skip");
+  if(G.stage>=5&&!b.classList.contains("danger")){b.classList.add("danger");b.textContent="Tap again to give up";clearTimeout(giveUpTimer);giveUpTimer=setTimeout(resetGiveUp,4000);return}
+  resetGiveUp();advance(null);
+}
+$("skip").addEventListener("click",nextHint);
 
 /* Card viewer: any Scryfall card object (or just a name), with a Scryfall link and a flip for double-faced cards */
 const faces=c=>c&&!c.image_uris&&Array.isArray(c.card_faces)&&c.card_faces.length>1&&c.card_faces.every(f=>f.image_uris)?c.card_faces:null;
@@ -725,6 +826,19 @@ $("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.pre
 $("statsClose").addEventListener("click",closeStats);
 $("statsModal").addEventListener("click",e=>{if(e.target===$("statsModal"))closeStats();const rc=e.target.closest(".rc");if(rc){closeStats();if(mode!=="daily"){viewDay=Number(rc.dataset.day);setMode("daily")}else setDay(Number(rc.dataset.day))}});
 document.querySelectorAll(".stabs button").forEach(b=>b.addEventListener("click",()=>{statsTab=b.dataset.t;drawStatsPanel()}));
+/* Keyboard shortcuts (desktop): / search, N next hint, ← → past cases, I Infinite, D Daily */
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+  const t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable);
+  if(typing||!$("intro").hidden||!$("statsModal").hidden||$("ov").classList.contains("on"))return;
+  const k=e.key;
+  if(k==="/"){e.preventDefault();if(!$("guessBox").hidden){$("q").focus();scrollTo({top:Math.max(0,$("guessBox").getBoundingClientRect().top+scrollY-90),behavior:"smooth"})}}
+  else if(k==="n"||k==="N")nextHint();
+  else if(k==="ArrowLeft"&&mode==="daily"&&viewDay>0){e.preventDefault();setDay(viewDay-1)}
+  else if(k==="ArrowRight"&&mode==="daily"&&viewDay<today){e.preventDefault();setDay(viewDay+1)}
+  else if((k==="i"||k==="I")&&mode!=="infinite")setMode("infinite");
+  else if((k==="d"||k==="D")&&mode!=="daily")setMode("daily");
+});
 /* One-time welcome: shown on a first visit, reopened from "How to play" */
 let introFrom=null;
 function openIntro(){introFrom=document.activeElement;$("intro").hidden=false;document.body.style.overflow="hidden";$("intro").scrollTop=0;$("introGo").focus({preventScroll:true})}
@@ -740,7 +854,14 @@ window.addEventListener("hashchange",()=>{if(location.hash==="#infinite"){if(mod
   const hd=hashDay();const d=hd!=null&&hd>=0&&hd<=today?hd:today;if(mode!=="daily"||d!==viewDay){viewDay=d;setMode("daily")}});
 document.querySelectorAll("#diffnav button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.d===diff())return;S.diff=b.dataset.d;save();
-  if(G&&G.mode==="infinite"&&!G.done&&!G.log.length){games.infinite=null;$("diffmsg").hidden=true;setMode("infinite")} /* nothing played yet: switch now */
+  if(G&&G.mode==="infinite"&&(G.empty||!G.done&&!G.log.length)){games.infinite=null;$("diffmsg").hidden=true;setMode("infinite")} /* nothing played yet: switch now */
+  else{$("diffmsg").hidden=false;drawDayNav()}
+}));
+document.querySelectorAll("#colornav button").forEach(b=>b.addEventListener("click",()=>{
+  const c=b.dataset.c;let cf=S.cf;
+  if(!c)cf="";else if(c==="C")cf=cf==="C"?"":"C";else{cf=cf==="C"?"":cf;cf=cf.includes(c)?cf.replace(c,""):cf+c}
+  cf=normCF(cf);if(cf===S.cf)return;S.cf=cf;save();
+  if(G&&G.mode==="infinite"&&(G.empty||!G.done&&!G.log.length)){games.infinite=null;$("diffmsg").hidden=true;setMode("infinite")}
   else{$("diffmsg").hidden=false;drawDayNav()}
 }));
 $("daySel").addEventListener("change",e=>setDay(Number(e.target.value)));
