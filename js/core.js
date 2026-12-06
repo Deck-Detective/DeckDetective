@@ -35,7 +35,7 @@ const cleanScore=o=>{const r=blankScore();for(const k of ["played","found","tota
   if(o&&Array.isArray(o.dist))r.dist=r.dist.map((_,i)=>Math.max(0,num(o.dist[i])));return r};
 const cleanLCase=o=>o&&typeof o==="object"?{f:Array.isArray(o.f)?o.f.slice(0,20).map(x=>String(x).slice(0,120)):[],m:Array.isArray(o.m)?o.m.slice(0,3).map(x=>String(x).slice(0,120)):[],done:!!o.done,onDay:!!o.onDay,q:typeof o.q==="string"?o.q.replace(/[^hm]/g,"").slice(0,20):""}:null;
 const cleanLC=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o).slice(-400)){const d=num(k);if(d<0||String(d)!==k)continue;const v=cleanLCase(o[k]);if(v)r[d]=v}return r};
-const CNT_KEYS=["v","solved","noClue","quick","clutch","deep","hard","lbest","lbig","lprime"]; /* l…: Suspect Lineup (most found in one lineup, largest perfect lineup, first find was the top suspect) */
+const CNT_KEYS=["v","solved","noClue","quick","clutch","deep","hard","lbest","lbig","lprime","lbottom","cdlone","cdfinal"]; /* lbottom: found the last-ranked suspect; cdlone: daily picks that under 25% of players made; cdfinal: Free play finals decided */ /* l…: Suspect Lineup (most found in one lineup, largest perfect lineup, first find was the top suspect) */
 const cleanCnt=o=>{const r={ids:[]};for(const k of CNT_KEYS)r[k]=Math.max(0,num(o&&o[k]));
   if(o&&Array.isArray(o.ids))r.ids=[...new Set(o.ids.map(x=>x==="C"?"C":normCF(x)||"C"))].slice(0,32);
   for(const k of SECRET_KEYS)if(o&&o[k])r[k]=num(o[k]);return r};
@@ -47,10 +47,10 @@ const cleanSave=b=>({inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cl
     lv:LINEUP_V,lnd:num(b.lv)===LINEUP_V?cleanScore(b.lnd):blankScore(),lne:num(b.lv)===LINEUP_V?cleanScore(b.lne):blankScore(),lc:num(b.lv)===LINEUP_V?cleanLC(b.lc):{},cd:cleanCD(b.cd),cdseen:!!b.cdseen});
 const LINEUP_V=2;
 /* Command Decision: the taste profile and daily picks. See the Command Decision section below. */
-const blankCD=()=>({f:{},at:0,n:0,sk:0,r:{},recent:[],dd:{},ds:{played:0,streak:0,best:0,last:-9,crowd:0,against:0,judged:[]},recs:[]});
+const blankCD=()=>({f:{},at:0,n:0,sk:0,pi:[],r:{},recent:[],dd:{},ds:{played:0,streak:0,best:0,last:-9,crowd:0,against:0,judged:[]},recs:[]});
 const cleanCD=o=>{const r=blankCD();if(!o||typeof o!=="object")return r;
   if(o.f&&typeof o.f==="object")for(const [k,v] of Object.entries(o.f).slice(0,600))if(/^[cit]:.{1,40}$/.test(k)&&Number.isFinite(+v))r.f[k]=Math.max(-1e4,Math.min(1e4,+v));
-  r.at=num(o.at);r.n=num(o.n);r.sk=num(o.sk);
+  r.at=num(o.at);r.n=num(o.n);r.sk=num(o.sk);if(Array.isArray(o.pi))r.pi=[...new Set(o.pi.map(x=>normCF(String(x))||"C"))].slice(0,32);
   if(o.r&&typeof o.r==="object")r.r=Object.fromEntries(Object.entries(o.r).filter(([k,v])=>/^[a-z0-9-]{1,120}$/.test(k)&&Array.isArray(v)).sort((a,b)=>num(b[1][2])-num(a[1][2])).slice(0,400)
     .map(([k,v])=>[k,[num(v[0]),num(v[1]),num(v[2]),String(v[3]||"").slice(0,120)]]));
   if(Array.isArray(o.recent))r.recent=o.recent.filter(x=>typeof x==="string").slice(0,40);
@@ -59,7 +59,7 @@ const cleanCD=o=>{const r=blankCD();if(!o||typeof o!=="object")return r;
   const ds=o.ds||{};r.ds={played:num(ds.played),streak:num(ds.streak),best:num(ds.best),last:Number.isFinite(+ds.last)?+ds.last:-9,crowd:num(ds.crowd),against:num(ds.against),judged:Array.isArray(ds.judged)?ds.judged.map(num).slice(-60):[]};
   if(Array.isArray(o.recs))r.recs=o.recs.filter(x=>Array.isArray(x)).slice(0,5).map(x=>[String(x[0]).slice(0,120),String(x[1]).slice(0,120),String(x[2]||"").slice(0,80)]);
   return r};
-const SECRET_KEYS=["owl","photo","prism","blank","stubborn","sweep","lucky","undecided"];
+const SECRET_KEYS=["owl","photo","prism","blank","stubborn","sweep","lucky","undecided","agree","grain","loyal"];
 
 let S=cleanSave({});
 {
@@ -147,14 +147,22 @@ const plural=(n,w,ws)=>`${n.toLocaleString("en-US")} ${n===1?w:(ws||w+"s")}`;
 const coldSolves=()=>Object.entries(S.arch).filter(([d,a])=>a.done&&a.win&&!gold(+d,a)).length;
 const perfectBonus=()=>allCases().filter(([,a])=>{const v=Object.values(a.bonus||{});return v.length===3&&v.every(x=>x.ok)}).length;
 const ACH=[
-  {id:"daily",name:"Detective",group:"Daily",tiers:[1,10,50,200],metric:()=>S.day.won,goal:n=>`Solve ${plural(n,"daily case")} on the day.`},
-  {id:"streak",name:"On the case",group:"Daily",tiers:[3,7,30,100],metric:()=>S.day.best,goal:n=>`Reach a daily streak of ${n}.`},
-  {id:"cold",name:"Reopened cases",group:"Daily",tiers:[5,25,100,250],metric:coldSolves,goal:n=>`Solve ${plural(n,"past daily case")}.`},
-  {id:"bonus",name:"Extra credit",group:"Daily",tiers:[1,10,50,150],metric:perfectBonus,goal:n=>`Get a perfect bonus round ${n===1?"once":plural(n,"time")}.`},
-  {id:"infinite",name:"Regular",group:"Infinite",tiers:[10,50,250,1000],metric:()=>S.inf.won,goal:n=>`Solve ${plural(n,"Infinite case")}.`},
-  {id:"hard",name:"Hard-boiled",group:"Infinite",tiers:[5,25,100,500],metric:()=>S.cnt.hard,goal:n=>`Solve ${plural(n,"case")} on Hard.`},
-  {id:"survival",name:"Survivor",group:"Survival",tiers:[5,15,30,50],metric:()=>S.surv.best,goal:n=>`Solve ${n} in a row in one Survival run.`},
-  {id:"endure",name:"Endurance",group:"Survival",tiers:[25,100,500,1000],metric:()=>S.surv.solved,goal:n=>`Solve ${plural(n,"case")} in Survival.`},
+  {id:"daily",name:"Detective",group:"Deck Detective: Daily",tiers:[1,10,50,200],metric:()=>S.day.won,goal:n=>`Solve ${plural(n,"daily case")} on the day.`},
+  {id:"streak",name:"On the case",group:"Deck Detective: Daily",tiers:[3,7,30,100],metric:()=>S.day.best,goal:n=>`Reach a daily streak of ${n}.`},
+  {id:"cold",name:"Reopened cases",group:"Deck Detective: Daily",tiers:[5,25,100,250],metric:coldSolves,goal:n=>`Solve ${plural(n,"past daily case")}.`},
+  {id:"bonus",name:"Extra credit",group:"Deck Detective: Daily",tiers:[1,10,50,150],metric:perfectBonus,goal:n=>`Get a perfect bonus round ${n===1?"once":plural(n,"time")}.`},
+  {id:"infinite",name:"Regular",group:"Deck Detective: Infinite",tiers:[10,50,250,1000],metric:()=>S.inf.won,goal:n=>`Solve ${plural(n,"Infinite case")}.`},
+  {id:"hard",name:"Hard-boiled",group:"Deck Detective: Infinite",tiers:[5,25,100,500],metric:()=>S.cnt.hard,goal:n=>`Solve ${plural(n,"case")} on Hard.`},
+  {id:"marathon",name:"Marathon",group:"Deck Detective: Infinite",tiers:[25,100,500,2000],metric:()=>S.inf.played,goal:n=>`Play ${plural(n,"Infinite case")}.`},
+  {id:"survival",name:"Survivor",group:"Deck Detective: Survival",tiers:[5,15,30,50],metric:()=>S.surv.best,goal:n=>`Solve ${n} in a row in one Survival run.`},
+  {id:"endure",name:"Endurance",group:"Deck Detective: Survival",tiers:[25,100,500,1000],metric:()=>S.surv.solved,goal:n=>`Solve ${plural(n,"case")} in Survival.`},
+  {id:"seasoned",name:"Seasoned",group:"Deck Detective: Survival",tiers:[5,25,100,250],metric:()=>S.surv.runs,goal:n=>`Finish ${plural(n,"Survival run")}.`},
+  {id:"solved",name:"Case closed",group:"Deck Detective: any mode",tiers:[25,100,500,1000],metric:()=>S.cnt.solved,goal:n=>`Solve ${plural(n,"case")} in any mode.`},
+  {id:"sharp",name:"Sharp eye",group:"Deck Detective: any mode",tiers:[1,10,50,200],metric:()=>S.cnt.noClue,goal:n=>`Solve ${plural(n,"case")} with no clues open.`},
+  {id:"quick",name:"Quick study",group:"Deck Detective: any mode",tiers:[10,50,200,500],metric:()=>S.cnt.quick,goal:n=>`Solve ${plural(n,"case")} with one clue or fewer.`},
+  {id:"clutch",name:"Down to the wire",group:"Deck Detective: any mode",tiers:[1,10,25,100],metric:()=>S.cnt.clutch,goal:n=>`Solve ${plural(n,"case")} on the last clue.`},
+  {id:"deep",name:"Deep cuts",group:"Deck Detective: any mode",tiers:[1,10,50,200],metric:()=>S.cnt.deep,goal:n=>`Solve ${plural(n,"commander")} ranked below #1,000.`},
+  {id:"colors",name:"Color wheel",group:"Deck Detective: any mode",tiers:[5,10,20,32],metric:()=>S.cnt.ids.length,goal:n=>n>=32?"Solve a commander of every color identity (all 32).":`Solve commanders of ${n} different color identities in Deck Detective.`},
   {id:"eyewitness",name:"Eyewitness",group:"Suspect Lineup",tiers:[10,50,250,1000],metric:()=>S.lnd.found+S.lne.found,goal:n=>`Find ${plural(n,"suspect")} in Suspect Lineup.`},
   {id:"fullhouse",name:"Full house",group:"Suspect Lineup",tiers:[1,5,25,100],metric:()=>S.lnd.perfect+S.lne.perfect,goal:n=>`Find every suspect in ${n===1?"a lineup":plural(n,"lineup")}.`},
   {id:"lineupdaily",name:"Usual suspects",group:"Suspect Lineup",tiers:[7,30,100,365],metric:()=>S.lnd.played,goal:n=>`Play ${plural(n,"daily lineup")}.`},
@@ -162,17 +170,17 @@ const ACH=[
   {id:"memory",name:"Photographic memory",group:"Suspect Lineup",tiers:[3,5,8,12],metric:()=>S.cnt.lbest,goal:n=>`Find ${n} suspects in a single lineup.`},
   {id:"airtight",name:"Airtight case",group:"Suspect Lineup",tiers:[4,6,8,10],metric:()=>S.cnt.lbig,goal:n=>`Find every suspect in a lineup of ${n} or more.`},
   {id:"prime",name:"Prime suspect",group:"Suspect Lineup",tiers:[1,10,50,150],metric:()=>S.cnt.lprime,goal:n=>`Make the top suspect your first find ${n===1?"once":plural(n,"time")}.`},
+  {id:"bench",name:"Deep bench",group:"Suspect Lineup",tiers:[1,10,50,150],metric:()=>S.cnt.lbottom,goal:n=>`Find the lowest-ranked suspect in ${n===1?"a lineup":plural(n,"lineup")}.`},
   {id:"nightshift",name:"Night shift",group:"Suspect Lineup",tiers:[10,50,250,1000],metric:()=>S.lne.played,goal:n=>`Play ${plural(n,"Endless lineup")}.`},
   {id:"decisive",name:"Decisive",group:"Command Decision",tiers:[50,250,1000,5000],metric:()=>S.cd.n,goal:n=>`Make ${plural(n,"pick")} in Command Decision.`},
   {id:"docket",name:"On the docket",group:"Command Decision",tiers:[1,10,50,150],metric:()=>S.cd.ds.played,goal:n=>`Finish ${plural(n,"daily Command Decision")} on the day.`},
   {id:"crowd",name:"Voice of the people",group:"Command Decision",tiers:[10,50,200,500],metric:()=>S.cd.ds.crowd,goal:n=>`Side with the majority in ${plural(n,"daily matchup")}.`},
   {id:"contrarian",name:"Contrarian",group:"Command Decision",tiers:[10,50,200,500],metric:()=>S.cd.ds.against,goal:n=>`Go against the majority in ${plural(n,"daily matchup")}.`},
-  {id:"solved",name:"Case closed",group:"Any mode",tiers:[25,100,500,1000],metric:()=>S.cnt.solved,goal:n=>`Solve ${plural(n,"case")} in any mode.`},
-  {id:"sharp",name:"Sharp eye",group:"Any mode",tiers:[1,10,50,200],metric:()=>S.cnt.noClue,goal:n=>`Solve ${plural(n,"case")} with no clues open.`},
-  {id:"quick",name:"Quick study",group:"Any mode",tiers:[10,50,200,500],metric:()=>S.cnt.quick,goal:n=>`Solve ${plural(n,"case")} with one clue or fewer.`},
-  {id:"clutch",name:"Down to the wire",group:"Any mode",tiers:[1,10,25,100],metric:()=>S.cnt.clutch,goal:n=>`Solve ${plural(n,"case")} on the last clue.`},
-  {id:"deep",name:"Deep cuts",group:"Any mode",tiers:[1,10,50,200],metric:()=>S.cnt.deep,goal:n=>`Solve ${plural(n,"commander")} ranked below #1,000.`},
-  {id:"colors",name:"Color wheel",group:"Any mode",tiers:[5,10,20,32],metric:()=>S.cnt.ids.length,goal:n=>n>=32?"Solve a commander of every color identity (all 32).":`Solve commanders of ${n} different color identities in Deck Detective.`}
+  {id:"standing",name:"Standing order",group:"Command Decision",tiers:[3,7,30,100],metric:()=>S.cd.ds.best,goal:n=>`Finish the daily Command Decision ${n} days in a row.`},
+  {id:"lonewolf",name:"Lone wolf",group:"Command Decision",tiers:[1,10,25,100],metric:()=>S.cnt.cdlone,goal:n=>`Pick the commander fewer than 1 in 4 players chose, in ${plural(n,"daily matchup")}.`},
+  {id:"finalsay",name:"Final say",group:"Command Decision",tiers:[1,10,50,150],metric:()=>S.cnt.cdfinal,goal:n=>`Decide ${plural(n,"Free play final")}.`},
+  {id:"traveled",name:"Well traveled",group:"Command Decision",tiers:[25,100,200,400],metric:()=>Object.keys(S.cd.r).length,goal:n=>`See ${plural(n,"different commander")} in Command Decision.`},
+  {id:"palette",name:"Color theory",group:"Command Decision",tiers:[5,10,20,32],metric:()=>S.cd.pi.length,goal:n=>n>=32?"Pick a commander of every color identity (all 32) in Command Decision.":`Pick commanders of ${n} different color identities in Command Decision.`},
 ];
 const SECRETS=[
   {id:"owl",name:"Night owl",desc:"Solved the daily within an hour after it changed at midnight."},
@@ -182,7 +190,10 @@ const SECRETS=[
   {id:"stubborn",name:"Stubborn",desc:"Solved a case after four wrong guesses."},
   {id:"sweep",name:"Clean sweep",desc:"Found every suspect in a lineup without a single wrong name."},
   {id:"lucky",name:"Lucky streak",desc:"Named three suspects in a row, right from the start of a lineup."},
-  {id:"undecided",name:"Undecided",desc:"Skipped five Command Decision matchups in a row."}
+  {id:"undecided",name:"Undecided",desc:"Skipped five Command Decision matchups in a row."},
+  {id:"agree",name:"Hive mind",desc:"Sided with the majority on all ten daily Command Decision matchups."},
+  {id:"grain",name:"Against the grain",desc:"Went against the majority on all ten daily Command Decision matchups."},
+  {id:"loyal",name:"Loyalist",desc:"Picked the same commander ten times in Command Decision."}
 ];
 const achTier=a=>{const v=a.metric();let t=0;while(t<a.tiers.length&&v>=a.tiers[t])t++;return t}; /* tiers reached, 0–4 */
 const achTotal=()=>ACH.length*TIERS.length+SECRETS.length+CI_ALL.length;
@@ -205,10 +216,10 @@ function noteResult(r){
   if(r.wrong>=4&&!c.stubborn)c.stubborn=today+1;
   if(r.daily){const sec=86400-untilMidnight();if(sec<3600&&!c.owl)c.owl=today+1;if(untilMidnight()<300&&!c.photo)c.photo=today+1}
   return now}
-/* Record a finished Suspect Lineup round. r: {found, total, firstTop: first find was the top suspect, seq: "h"/"m" in guess order} */
+/* Record a finished Suspect Lineup round. r: {found, total, firstTop: first find was the top suspect, foundLast: found the lowest-ranked one, seq: "h"/"m" in guess order} */
 function noteLineup(r){
   const c=S.cnt;c.lbest=Math.max(c.lbest,r.found);if(r.found&&r.found===r.total)c.lbig=Math.max(c.lbig,r.total);
-  if(r.firstTop)c.lprime++;
+  if(r.firstTop)c.lprime++;if(r.foundLast)c.lbottom++;
   if(r.found===r.total&&r.seq&&!r.seq.includes("m")&&!c.sweep)c.sweep=today+1;
   if(r.seq&&r.seq.startsWith("hhh")&&!c.lucky)c.lucky=today+1}
 /* Award any tiers reached. Returns the new ones as [{name, tier label, goal}] for the page to announce. */
@@ -360,7 +371,9 @@ function cdSeen(c,dp,dn){const r=S.cd.r[c.s]||[0,0,0,c.n];r[0]+=dp;r[1]+=dn;r[2]
   S.cd.recent=[c.s,...S.cd.recent.filter(x=>x!==c.s)].slice(0,40)}
 function cdPick(w,l){cdDecay();const f=cdFeatures(w),g=cdFeatures(l);
   for(const k of new Set([...Object.keys(f),...Object.keys(g)])){const d=(f[k]||0)-(g[k]||0);if(d)S.cd.f[k]=(S.cd.f[k]||0)+d}
-  S.cd.n++;S.cd.sk=0;cdSeen(w,1,0);cdSeen(l,0,1)}
+  S.cd.n++;S.cd.sk=0;cdSeen(w,1,0);cdSeen(l,0,1);
+  const ci=normCF(w.ci||"")||"C";if(!S.cd.pi.includes(ci))S.cd.pi.push(ci);
+  if(S.cd.r[w.s][0]>=10&&!S.cnt.loyal)S.cnt.loyal=today+1}
 function cdSkip(a,b){S.cd.sk++;cdSeen(a,0,0);cdSeen(b,0,0);if(S.cd.sk>=5&&!S.cnt.undecided)S.cnt.undecided=today+1}
 const cdMatch=c=>{const f=cdFeatures(c);let s=0;for(const k in f)s+=(S.cd.f[k]||0)*f[k];return s};
 const cdPassed=s=>(S.cd.r[s]||[0,0])[1]>=3;
@@ -464,7 +477,7 @@ function mergeSaves(a,b){
   /* Command Decision: the profile with more picks wins; daily picks from both are kept */
   {const x=b.cd.n>a.cd.n?b.cd:a.cd,y=x===a.cd?b.cd:a.cd;r.cd=cleanCD(JSON.parse(JSON.stringify(x)));
     for(const [k,v] of Object.entries(y.dd)){const o=r.cd.dd[k];const cnt=e=>e.p.filter(q=>q!=null).length;if(!o||(!o.done&&v.done)||(o.done===v.done&&cnt(v)>cnt(o)))r.cd.dd[k]=v}
-    for(const k of ["played","best","crowd","against"])r.cd.ds[k]=Math.max(a.cd.ds[k],b.cd.ds[k]);r.cd.ds.judged=[...new Set([...a.cd.ds.judged,...b.cd.ds.judged])].slice(-60)}
+    for(const k of ["played","best","crowd","against"])r.cd.ds[k]=Math.max(a.cd.ds[k],b.cd.ds[k]);r.cd.pi=[...new Set([...a.cd.pi,...b.cd.pi])];r.cd.ds.judged=[...new Set([...a.cd.ds.judged,...b.cd.ds.judged])].slice(-60)}
   r.cdseen=a.cdseen||b.cdseen;
   r.seen=a.seen||b.seen;r.lseen=a.lseen||b.lseen;if(b.pid)r.pid=b.pid; /* one player ID per account, so "How everyone did" counts you once */
   if(r.day.lastWin<today-1)r.day.streak=0;

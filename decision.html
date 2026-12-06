@@ -99,7 +99,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=9"></script>
+<script src="js/core.js?v=10"></script>
 <script>
 {
 /* ---- Command Decision ----
@@ -135,7 +135,11 @@ async function judgePast(){
   const ds=S.cd.ds,days=Object.entries(S.cd.dd).filter(([d,v])=>v.on&&v.done&&+d<today&&!ds.judged.includes(+d)).slice(0,5);
   let changed=false;
   for(const [d,v] of days){const votes=await fetchVotes(+d);if(!votes)continue;
-    v.p.forEach((side,i)=>{if(side!==0&&side!==1)return;const x=votes[i];if(!x||x[0]===x[1])return;if(x[side]>x[1-side])ds.crowd++;else ds.against++});
+    let withC=0,against=0;
+    v.p.forEach((side,i)=>{if(side!==0&&side!==1)return;const x=votes[i];if(!x)return;const t=x[0]+x[1];
+      if(t>=4&&x[side]/t<.25)S.cnt.cdlone++;
+      if(x[0]===x[1])return;if(x[side]>x[1-side]){ds.crowd++;withC++}else{ds.against++;against++}});
+    if(withC===PAIRS&&!S.cnt.agree)S.cnt.agree=today+1;if(against===PAIRS&&!S.cnt.grain)S.cnt.grain=today+1;
     ds.judged.push(+d);ds.judged=ds.judged.slice(-60);changed=true}
   if(changed){save();announce(checkAchievements());drawStats()}}
 
@@ -195,7 +199,7 @@ async function startFree(){
 function pickFree(side){
   const [a,b]=F.cur.pair;
   if(side===-1){cdSkip(a,b);flash("Skipped.")}
-  else{const w=side===0?a:b,l=side===0?b:a;cdPick(w,l);F.picks++;F.wins[w.s]=(F.wins[w.s]||0)+1;flash(F.cur.kind==="final"?`${w.n} wins the final.`:`You picked ${w.n}.`,"good")}
+  else{const w=side===0?a:b,l=side===0?b:a;cdPick(w,l);if(F.cur.kind==="final")S.cnt.cdfinal++;F.picks++;F.wins[w.s]=(F.wins[w.s]||0)+1;flash(F.cur.kind==="final"?`${w.n} wins the final.`:`You picked ${w.n}.`,"good")}
   save();F.cur=nextPair();render();announce(checkAchievements())}
 
 /* ---- drawing ---- */

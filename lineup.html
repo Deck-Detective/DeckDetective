@@ -98,7 +98,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=9"></script>
+<script src="js/core.js?v=10"></script>
 <script>
 {
 /* ---- Suspect Lineup ----
@@ -211,7 +211,7 @@ function finish(){
     s.dist[n===0?0:n===t?5:Math.min(4,1+Math.floor(n/t*4))]++;
     if(G.mode==="lineup"){s.streak=n?(s.lastDay===G.day-1?s.streak+1:1):0;s.lastDay=G.day}else s.streak=n?s.streak+1:0;
     s.best=Math.max(s.best,s.streak)}
-  noteLineup({found:n,total:t,firstTop:G.found[0]===G.a[0][0],seq:G.seq});
+  noteLineup({found:n,total:t,firstTop:G.found[0]===G.a[0][0],foundLast:t>1&&G.found.includes(G.a.at(-1)[0]),seq:G.seq});
   persist();save();render();announce(checkAchievements());
   $("endBox").scrollIntoView({behavior:"smooth",block:"nearest"})}
 function shareText(){
