@@ -47,7 +47,7 @@ The site is a single static page with no build step and no backend.
 
 ### Weekly update
 
-The GitHub Action runs every Monday at 08:23 UTC (3:23 AM Eastern). You can also start it by hand from the **Actions** tab with **Run workflow**. It takes about 15–20 minutes because it waits between requests to be polite to EDHREC. When the list changes, it commits the new `commanders.json` and `daily.json`, and the site redeploys from that commit.
+The GitHub Action runs every Monday at 8:00 AM UTC (3:00 AM EST, or 4:00 AM while daylight saving time is in effect). You can also start it by hand from the **Actions** tab with **Run workflow**. It takes about 15–20 minutes because it waits between requests to be polite to EDHREC. When the list changes, it commits the new `commanders.json` and `daily.json`, and the site redeploys from that commit.
 
 ## Running it locally
 
