@@ -7,5 +7,6 @@ worker
 functions
 scripts
 schema.sql
+supabase.sql
 wrangler.jsonc
 .assetsignore

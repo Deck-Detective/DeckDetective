@@ -65,8 +65,32 @@ h1 span{color:var(--mute)}
 .rc small{display:block;font-size:10px;font-weight:500}
 .rc.w{background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
 .rc.l{background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.rc.gold{background:color-mix(in srgb,#d4a72c 22%,var(--bg));color:light-dark(#7a5a00,#f0c75a);border-color:color-mix(in srgb,#d4a72c 55%,transparent)}
 .rc.p{border-style:dashed;color:var(--ink)}
 .rc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bdg{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;color:var(--mute)}
+.bdg b{display:block;font-size:14px}.bdg small{display:block;font-size:12px;line-height:1.35;margin-top:2px}
+.bdg.on{border:1.5px solid color-mix(in srgb,#d4a72c 60%,transparent);background:color-mix(in srgb,#d4a72c 14%,var(--bg));color:var(--ink)}
+.bdg.on b::before{content:"★ ";color:#c99a1e}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:40;background:var(--band);color:var(--bandInk);border-radius:14px;padding:12px 18px;box-shadow:0 12px 34px rgba(0,0,0,.3);max-width:min(92vw,420px);transition:opacity .3s,transform .3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{display:block;font-size:15px}.toast b::before{content:"★ ";color:#e8bf4a}.toast span{font-size:13px;opacity:.85}
+.band .helpbtn[hidden]{display:none}
+.band .helpbtn.acct.on{background:rgba(255,255,255,.1)}
+.provs{display:grid;gap:10px;margin:4px 0 14px}
+.btn.prov{width:100%;height:52px;color:#fff;border:0}
+.btn.prov.discord{background:#5865F2}.btn.prov.google{background:#fff;color:#1f1f1f;border:1.5px solid #c7c7c7}
+.btn.prov:disabled{opacity:.7;cursor:progress}
+.nlab{display:block;font-weight:700;margin:16px 0 6px}
+.snote.bad{color:var(--bad,#b3261e)}.snote.good{color:var(--acc)}
+.lblink{background:none;border:0;padding:0;margin-top:14px;font-weight:700;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lbnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mbox .lb{list-style:none;margin:0 0 12px;padding:0;display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lb li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}.lb li.me{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.lb .rk{font-weight:700;color:var(--mute);text-align:right}.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .nm small{font-weight:500;color:var(--mute)}
+.lb .sc{font-size:14px;color:var(--mute);white-space:nowrap}
 .snote{font-size:13px;color:var(--mute);margin:10px 0 0}
 .stats .cap{font-size:13px;font-weight:700;color:var(--mute)}
 .stats .nums{display:flex;gap:22px;flex-wrap:wrap}
@@ -89,7 +113,7 @@ h1 span{color:var(--mute)}
 .keys{font-size:14px;color:var(--mute);margin:12px 0 0}
 kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--panel);color:var(--ink)}
 @media(pointer:coarse){.keys{display:none}}
-.mbox .modesx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mbox .modesx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mbox .modesx div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .mbox .modesx b{display:block;font-size:15px;margin-bottom:2px}
 .mbox .go{margin-top:22px;width:100%}
@@ -98,7 +122,21 @@ kbd{font:600 12px/1 Figtree,system-ui,sans-serif;border:1px solid var(--line);bo
 .modes button{height:40px;padding:0 18px;border:0;border-radius:9px;background:transparent;font-weight:700;color:var(--mute);cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
 .modes button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.cd{font-size:14px}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cd{font-size:14px}
+.bonus{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.bonus h4{margin:0 0 8px;font-size:14px}
+.bq{margin-bottom:12px}.bq p{margin:0 0 6px;font-size:15px}
+.bopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bopts button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font:600 14px Figtree,system-ui,sans-serif;color:var(--ink);cursor:pointer;padding:4px 6px;line-height:1.2}
+.bopts button:hover:not([disabled]){border-color:var(--acc);color:var(--acc)}
+.bopts button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bopts button[disabled]{cursor:default;opacity:.55}
+.bopts button.right{opacity:1;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg));color:var(--ok)}
+.bopts button.wrong{opacity:1;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg));color:var(--bad)}
+.bok,.bno{font-size:13px;font-weight:700}.bok{color:var(--ok)}.bno{color:var(--bad)}
+.bwait{color:var(--mute);font-style:italic;font-size:14px}
+@media(max-width:560px){.bopts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.run{font-size:15px;margin:-4px 0 12px}.run b{color:var(--ink);font-size:18px}.cd b{color:var(--ink);font-variant-numeric:tabular-nums}
 main{padding:clamp(18px,3vw,32px) max(4vw,16px);max-width:1320px;margin:0 auto;display:grid;gap:clamp(22px,3vw,36px)}
 .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,2.5vw,32px);align-items:start}
 h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
@@ -255,7 +293,7 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
     <h1>Deck <span>Detective</span></h1>
     <p class="sub">Ten cards that show up far more in one commander's decks than anywhere else. Whose deck is it?</p>
   </div>
-  <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="daily" aria-pressed="true">Daily</button><button type="button" data-m="infinite" aria-pressed="false">Infinite</button></nav><button type="button" class="helpbtn" id="helpBtn">How to play</button></div>
+  <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="daily" aria-pressed="true">Daily</button><button type="button" data-m="infinite" aria-pressed="false">Infinite</button><button type="button" data-m="survival" aria-pressed="false">Survival</button></nav><button type="button" class="helpbtn" id="lbBtn" hidden>Leaderboard</button><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
   <div class="stats" id="stats" role="button" tabindex="0" aria-label="Open your stats"></div>
 </div></header>
 
@@ -310,8 +348,9 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
   </section>
 </main>
 
-<p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/bonzanin/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>. Built with AI assistance (<a href="https://github.com/bonzanin/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem or a strange card list? <a href="https://github.com/bonzanin/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+<p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/bonzanin/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>. Built with AI assistance (<a href="https://github.com/bonzanin/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem or a strange card list? <a href="https://github.com/bonzanin/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
   <div class="ovbox">
     <img id="ovImg" alt="">
@@ -326,10 +365,20 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 <div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsTitle" hidden>
   <div class="mbox sbox">
     <h2 id="statsTitle">Your stats</h2>
-    <div class="stabs" role="group" aria-label="Which stats"><button type="button" data-t="daily">Daily</button><button type="button" data-t="infinite">Infinite</button></div>
+    <div class="stabs" role="group" aria-label="Which stats"><button type="button" data-t="daily">Daily</button><button type="button" data-t="infinite">Infinite</button><button type="button" data-t="survival">Survival</button></div>
     <div id="statsBody"></div>
     <button type="button" class="btn pri go" id="statsClose">Close</button>
   </div>
+</div>
+
+<div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
+  <div class="mbox"><h2 id="acctTitle">Account</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
+</div>
+
+<div class="modal" id="lbModal" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="mbox sbox"><h2 id="lbTitle">Leaderboard</h2>
+    <div class="stabs" role="group" aria-label="Which leaderboard"><button type="button" data-l="day">Case</button><button type="button" data-l="streak">Streaks</button></div>
+    <div id="lbBody"></div><button type="button" class="btn pri go" id="lbClose">Close</button></div>
 </div>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
@@ -343,11 +392,12 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
       <li><b>Make a guess.</b> Search any commander, check its card, then press Submit.</li>
       <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case is closed.</li>
     </ol>
-    <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>N</kbd> next hint, <kbd>←</kbd> <kbd>→</kbd> past cases, <kbd>I</kbd> Infinite, <kbd>D</kbd> Daily.</p>
-    <h3>Two ways to play</h3>
+    <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>N</kbd> next hint, <kbd>←</kbd> <kbd>→</kbd> past cases, <kbd>D</kbd> Daily, <kbd>I</kbd> Infinite, <kbd>S</kbd> Survival.</p>
+    <h3>Three ways to play</h3>
     <div class="modesx">
       <div><b>Daily</b>One commander for everyone, new every day at midnight Eastern. One try, and you can share your result.</div>
       <div><b>Infinite</b>Random commanders, as many as you like. Great for practice.</div>
+      <div><b>Survival</b>Solve as many commanders in a row as you can. One loss ends the run.</div>
     </div>
     <button type="button" class="btn pri go" id="introGo">Start investigating</button>
   </div>
@@ -443,26 +493,37 @@ const blank=()=>({played:0,won:0,streak:0,best:0,lastWin:-99,dist:[0,0,0,0,0,0,0
 const num=v=>{v=Math.floor(Number(v));return Number.isFinite(v)?v:0};
 const cleanSt=o=>{const r=blank();for(const k of ["played","won","streak","best"])r[k]=Math.max(0,num(o&&o[k]));if(o&&o.lastWin!=null)r.lastWin=num(o.lastWin);
   if(o&&Array.isArray(o.dist))r.dist=r.dist.map((_,i)=>Math.max(0,num(o.dist[i])));return r};
-const cleanD=o=>o&&typeof o==="object"?{day:num(o.day),stage:Math.min(6,Math.max(0,num(o.stage))),log:Array.isArray(o.log)?o.log.slice(0,6).map(x=>x==null?null:String(x).slice(0,80)):[],guessed:Array.isArray(o.guessed)?o.guessed.slice(0,6).map(String):[],done:!!o.done,win:!!o.win}:null;
+const cleanBonus=o=>{const r={};if(o&&typeof o==="object")for(const k of ["pop","price","rar"])if(o[k]&&typeof o[k]==="object")r[k]={pick:Math.max(0,Math.min(3,num(o[k].pick))),ok:!!o[k].ok,ans:Math.max(0,Math.min(3,num(o[k].ans)))};return r};
+const cleanD=o=>o&&typeof o==="object"?{day:num(o.day),stage:Math.min(6,Math.max(0,num(o.stage))),log:Array.isArray(o.log)?o.log.slice(0,6).map(x=>x==null?null:String(x).slice(0,80)):[],guessed:Array.isArray(o.guessed)?o.guessed.slice(0,6).map(String):[],done:!!o.done,win:!!o.win,bonus:cleanBonus(o.bonus),onDay:!!o.onDay}:null;
 const readCookie=k=>{try{const m=document.cookie.split("; ").find(c=>c.startsWith(k+"="));return m?JSON.parse(decodeURIComponent(m.slice(k.length+1))):null}catch(e){return null}};
 const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
 const cleanA=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o).slice(-500)){const d=num(k);if(d<0||String(d)!==k)continue;const v=cleanD(Object.assign({},o[k],{day:d}));if(v){delete v.day;r[d]=v}}return r};
 const normCF=x=>{x=String(x||"").toUpperCase();if(x==="C")return "C";return "WUBRG".split("").filter(c=>x.includes(c)).join("")};
 const newPid=()=>{try{return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){return ""}};
-let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid:"",sent:[]};
+const cleanBadges=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o))if(/^[a-z0-9_]{1,24}$/.test(k))r[k]=num(o[k]);return r};
+const blankSurv=()=>({runs:0,best:0,last:0,solved:0,run:0});
+const cleanSurv=o=>{const r=blankSurv();for(const k in r)r[k]=Math.max(0,num(o&&o[k]));return r};
+const cleanSave=b=>({inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal",cf:normCF(b.cf),
+    pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[],surv:cleanSurv(b.surv),badges:cleanBadges(b.badges),cols:normCF(b.cols).replace("C","")});
+let S={inf:blank(),day:blank(),d:null,arch:{},seen:false,diff:"normal",cf:"",pid:"",sent:[],surv:blankSurv(),badges:{},cols:""};
 {
   const c=[readLocal(KEY),readCookie(KEY)].filter(x=>x&&typeof x==="object"&&x.inf);
   const tot=x=>num(x.inf&&x.inf.played)+num(x.day&&x.day.played)+(x.d?num(x.d.stage)+1:0);
-  if(c.length){const b=c.sort((a,b)=>tot(b)-tot(a))[0];S={inf:cleanSt(b.inf),day:cleanSt(b.day),d:cleanD(b.d),arch:cleanA(b.arch),seen:!!b.seen,diff:["easy","normal","hard"].includes(b.diff)?b.diff:"normal",cf:normCF(b.cf),
-    pid:typeof b.pid==="string"&&/^[0-9a-f]{32}$/.test(b.pid)?b.pid:"",sent:Array.isArray(b.sent)?b.sent.map(num).filter(x=>x>=0).slice(-14):[]}}
+  if(c.length){S=cleanSave(c.sort((a,b)=>tot(b)-tot(a))[0])}
   else{const l=readLocal(LEGACY)||readCookie(LEGACY);if(l)S.inf=cleanSt(l)}
 }
+/* Accounts: see "Accounts (optional)" further down */
+const SB_URL="",SB_KEY="";
+const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+const PROVIDERS=[["discord","Discord"],["google","Google"]];
+let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",lbTab="day",lbDay=0,modalFrom=null;
 const save=()=>{const v=JSON.stringify(S);
   try{localStorage.setItem(KEY,v)}catch(e){}
   /* the cookie backup keeps only past-case results (no guess lists), to stay under the browser's cookie size limit */
   const ca={};for(const [d,a] of Object.entries(S.arch))ca[d]={stage:a.stage,done:a.done,win:a.win};
   const cv=JSON.stringify(Object.assign({},S,{arch:ca}));
-  try{document.cookie=`${KEY}=${encodeURIComponent(cv)}; max-age=${60*60*24*400}; path=/; SameSite=Lax${location.protocol==="https:"?"; Secure":""}`}catch(e){}};
+  try{document.cookie=`${KEY}=${encodeURIComponent(cv)}; max-age=${60*60*24*400}; path=/; SameSite=Lax${location.protocol==="https:"?"; Secure":""}`}catch(e){}
+  if(typeof syncSoon==="function")syncSoon()};
 
 /* Daily schedule: the same for every visitor, keyed to the calendar date in America/New_York */
 const etParts=()=>{const p={};new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p};
@@ -488,11 +549,14 @@ if(!S.pid)S.pid=newPid();
 save();
 
 const hashDay=()=>{const m=/^#case-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
-let mode=location.hash==="#infinite"?"infinite":"daily",viewDay=null,G=null,infCount=0,order=[],idx=-1;
-const games={days:{},infinite:null};
+const hashMode=()=>location.hash==="#infinite"?"infinite":location.hash==="#survival"?"survival":"daily";
+let mode=hashMode(),viewDay=null,G=null,infCount=0,order=[],idx=-1;
+const games={days:{},infinite:null,survival:null};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function drawStats(){const s=mode==="daily"?S.day:S.inf;
+function drawStats(){
+  if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="cap">Survival stats <span class="more">· details ›</span></div><div class="nums">`+[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
+  const s=mode==="daily"?S.day:S.inf;
   $("stats").innerHTML=`<div class="cap">${mode==="daily"?"Daily":"Infinite"} stats <span class="more">· details ›</span></div><div class="nums">`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function drawModes(){document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
@@ -500,16 +564,18 @@ function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,wi
 function startDaily(d){
   const g=newGame("daily",dailyPick(d));g.day=d;
   const saved=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
-  if(saved)Object.assign(g,{stage:saved.stage,log:(saved.log||[]).slice(),guessed:new Set(saved.guessed||[]),done:saved.done,win:saved.win});
+  if(saved)Object.assign(g,{stage:saved.stage,log:(saved.log||[]).slice(),guessed:new Set(saved.guessed||[]),done:saved.done,win:saved.win,bonus:Object.assign({},saved.bonus||{}),onDay:!!saved.onDay});
   games.days[d]=g;return g}
-const caseState=d=>{const a=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];return !a?"":a.done?(a.win?" ✓":" ✗"):a.stage?" …":""};
+const caseRec=d=>d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
+const gold=(d,a)=>!!(a&&a.done&&a.win&&(a.onDay||S.sent.includes(d))); /* solved on the case's own day */
+const caseState=d=>{const a=caseRec(d);return !a?"":a.done?(a.win?(gold(d,a)?" ★":" ✓"):" ✗"):a.stage?" …":""};
 const shortDate=d=>new Date(EPOCH+d*864e5).toLocaleDateString("en-US",{timeZone:"UTC",month:"short",day:"numeric"});
 function drawDayNav(){
-  $("diffnav").hidden=mode!=="infinite";$("colornav").hidden=mode!=="infinite";
+  $("diffnav").hidden=mode==="daily";$("colornav").hidden=mode==="daily";
   document.querySelectorAll("#colornav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c?S.cf.includes(b.dataset.c):!S.cf)));
   $("cfname").textContent=cfName(S.cf);
   document.querySelectorAll("#diffnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.d===diff())));
-  if(mode!=="infinite")$("diffmsg").hidden=true;
+  if(mode==="daily")$("diffmsg").hidden=true;
   const nav=$("daynav");nav.hidden=mode!=="daily";if(mode!=="daily")return;
   const sel=$("daySel");let h="";for(let d=today;d>=0;d--)h+=`<option value="${d}">Case #${d+1} · ${esc(shortDate(d))}${d===today?" (today)":""}${caseState(d)}</option>`;
   sel.innerHTML=h;sel.value=String(viewDay);
@@ -537,19 +603,19 @@ function colorMatch(x){const cf=S.cf;if(!cf)return true;if(x.ci!=null)return (cf
 const diffPool=()=>POOL.slice(0,Math.min(POOL.length,DIFFS[diff()].top));
 const playPool=()=>diffPool().filter(colorMatch);
 let orderDiff=null;
-function startInfinite(){
+function startInfinite(m="infinite"){
   const skip=dailyPick(today).n,pool=playPool();
   if(!pool.length||pool.length===1&&pool[0].n===skip)return null;
   if(orderDiff!==diff()+"|"+S.cf){order=[];idx=-1;orderDiff=diff()+"|"+S.cf}
   do{idx++;if(idx>=order.length){const lastP=order[order.length-1];order=shuffle(pool.slice());if(order[0]===lastP)order.push(order.shift());idx=0}}while(order[idx].n===skip&&pool.length>1);
-  infCount++;const g=newGame("infinite",order[idx]);games.infinite=g;return g}
+  if(m==="infinite")infCount++;const g=newGame(m,order[idx]);games[m]=g;return g}
 
 /* No commander matches the filters: keep a placeholder game and say so */
-function G0(){const g=newGame("infinite",games.infinite&&games.infinite.p||POOL[0]);g.empty=true;g.done=true;g.artPending=false;return g}
+function G0(m){const g=newGame(m,games[m]&&games[m].p||POOL[0]);g.empty=true;g.done=true;g.artPending=false;return g}
 function setMode(m){
   mode=m;drawModes();drawStats();
   if(m==="daily"&&(viewDay==null||viewDay>today||viewDay<0))viewDay=today;
-  const needPool=m==="infinite"?!games.infinite:!games.days[viewDay]&&!SCHED[viewDay];
+  const needPool=m!=="daily"?!games[m]:!games.days[viewDay]&&!SCHED[viewDay];
   if(needPool&&!POOL_READY){ /* full list not loaded yet: show placeholders while it downloads */
     drawDayNav();$("caseno").textContent="";$("round").textContent="Loading commanders…";
     $("endBox").innerHTML="";$("guessBox").hidden=false;$("log").innerHTML="";drawSkeleton();$("hints").innerHTML="";$("skip").disabled=true;
@@ -557,19 +623,20 @@ function setMode(m){
   }
   if(m==="daily"){G=games.days[viewDay]||startDaily(viewDay)}
   else{
-    if(!games.infinite&&!cfReady()){$("round").textContent="Finding commanders in those colors…";drawDayNav();drawSkeleton();ensureCF().then(()=>{if(mode==="infinite")setMode("infinite")});return}
-    G=games.infinite||startInfinite()||G0();
+    if(!games[m]&&!cfReady()){$("round").textContent="Finding commanders in those colors…";drawDayNav();drawSkeleton();ensureCF().then(()=>{if(mode===m)setMode(m)});return}
+    G=games[m]||startInfinite(m)||G0(m);
   }
-  try{history.replaceState(null,"",m==="infinite"?"#infinite":viewDay!==today?"#case-"+(viewDay+1):location.pathname+location.search)}catch(e){}
+  try{history.replaceState(null,"",m!=="daily"?"#"+m:viewDay!==today?"#case-"+(viewDay+1):location.pathname+location.search)}catch(e){}
   drawDayNav();render();if(!G.card&&!G.empty)load(G);
 }
 function render(){
   $("q").value="";closeDrop();clearPick();
   if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
   const past=G.mode==="daily"&&G.day!==today;
-  $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:"";
+  $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:G.mode==="survival"?`Survival · case ${S.surv.run+(G.done&&G.win?0:1)}`:"";
   $("round").textContent=G.mode==="daily"
     ?(past?`Past case #${G.day+1}, ${dateLabel(G.day)}. Results here don't count toward your daily stats or streak. Lift`:`Daily case #${G.day+1}, ${dateLabel(G.day)}. Everyone gets the same commander today. Lift`)+` is how many times more often each card appears in this commander's decks than you'd expect.`
+    :G.mode==="survival"?`Survival: keep solving until you lose one. ${S.surv.run?`${S.surv.run} solved in a row so far`:"A new run"}${S.surv.best?` (best run: ${S.surv.best})`:""}. ${DIFFS[diff()].label}${S.cf?`, ${cfName(S.cf)}`:""} commanders, ${playPool().length.toLocaleString("en-US")} to draw from. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
     :`Infinite mode, ${DIFFS[diff()].label.toLowerCase()}${S.cf?`, ${cfName(S.cf)}`:""}: random picks from ${S.cf?`the ${playPool().length.toLocaleString("en-US")} ${cfName(S.cf)} commanders among`:""} the ${diffPool().length.toLocaleString("en-US")} most-played commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
   drawList();drawHints();drawLog();
   if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
@@ -597,7 +664,7 @@ async function load(g){
   if(g.err){render();$("hints").insertAdjacentHTML("afterbegin",`<p class="err">Couldn't reach Scryfall (${esc(g.err)}). Check your connection, then <button class="btn" id="retry" type="button">Try again</button></p>`);$("retry").onclick=()=>load(g);return}
   render();
 }
-function persist(){if(G.mode!=="daily")return;const v={stage:G.stage,log:G.log,guessed:[...G.guessed],done:G.done,win:G.win};
+function persist(){if(G.mode!=="daily")return;const v={stage:G.stage,log:G.log,guessed:[...G.guessed],done:G.done,win:G.win,bonus:G.bonus||{},onDay:!!G.onDay};
   if(G.day===today)S.d=Object.assign({day:G.day},v);else S.arch[G.day]=v;save();drawDayNav()}
 
 /* Pin colors follow the card's own colors: mono = that color, two = split, three+ = gold, none = silver */
@@ -632,14 +699,15 @@ function hintBody(k){
     [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
     return `<div class="oracle">${t.split("\n").map(l=>`<p>${syms(l).replace(/\u0001/g,"<b>CARDNAME</b>")}</p>`).join("")}</div>`}
   const fp=G.first||c,cap=x=>x?x[0].toUpperCase()+x.slice(1):"";
+  const hidden=G.mode==="daily"?new Set(bonusQs(G).filter(q=>!(G.bonus&&G.bonus[q.k])).map(q=>q.k)):new Set(),wait=`<span class="bwait">Answer the bonus round</span>`;
   const rows=[
     ["Name",esc(c.name)],
-    ["Rarity",esc(cap(G.p.rarity||fp.rarity||c.rarity||""))],
-    ["EDHREC rank",(()=>{const i=G.p.pos?G.p.pos-1:POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===G.p.n):-1,tot=COUNT||(POOL!==FALLBACK?POOL.length:0);return i>=0&&tot?`#${(i+1).toLocaleString("en-US")} of ${tot.toLocaleString("en-US")} commanders`:""})()],
-    ["EDHREC decks",G.p.decks?Number(G.p.decks).toLocaleString("en-US"):""],
+    ["Rarity",hidden.has("rar")?wait:esc(cap(G.p.rarity||fp.rarity||c.rarity||""))],
+    ["EDHREC rank",hidden.has("pop")?wait:(()=>{const i=G.p.pos?G.p.pos-1:POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===G.p.n):-1,tot=COUNT||(POOL!==FALLBACK?POOL.length:0);return i>=0&&tot?`#${(i+1).toLocaleString("en-US")} of ${tot.toLocaleString("en-US")} commanders`:""})()],
+    ["EDHREC decks",G.p.decks?(hidden.has("pop")?wait:Number(G.p.decks).toLocaleString("en-US")):""],
     ["First printed in",esc(fp.set_name||"")],
     ["Artist",esc(fp.artist||c.artist||"")],
-    ["Price",c.prices&&c.prices.usd?"$"+esc(c.prices.usd):""]
+    ["Price",c.prices&&c.prices.usd?(hidden.has("price")?wait:"$"+esc(c.prices.usd)):""]
   ].filter(r=>r[1]);
   return `<dl class="det">${rows.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 }
@@ -686,16 +754,25 @@ function guess(c){
 }
 function finish(win){
   G.done=true;G.win=win;
-  if(G.mode==="daily"&&G.day!==today){persist();renderEnd();drawHints();drawLog();return} /* past cases don't touch stats */
+  if(G.mode==="daily"&&G.day===today)G.onDay=true;
+  if(win&&G.card)S.cols=normCF(S.cols+(G.card.color_identity||[]).join("")).replace("C","");
+  if(G.mode==="daily"&&G.day!==today){persist();save();renderEnd();drawHints();drawLog();checkBadges();return} /* past cases don't touch stats */
+  if(G.mode==="survival"){const v=S.surv;
+    if(win){v.run++;v.solved++;v.best=Math.max(v.best,v.run);G.runNow=v.run}
+    else{G.runEnded=v.run;v.runs++;v.last=v.run;v.best=Math.max(v.best,v.run);v.run=0}
+    save();drawStats();renderEnd();drawHints();drawLog();checkBadges();return}
   const s=G.mode==="daily"?S.day:S.inf;s.played++;
   s.dist[win?Math.min(5,G.stage):6]++; /* hints used to solve (0–5), or a loss */
   if(win){s.won++;s.streak=G.mode==="daily"&&s.lastWin!==G.day-1?1:s.streak+1;s.best=Math.max(s.best,s.streak);if(G.mode==="daily")s.lastWin=G.day}
   else s.streak=0;
-  persist();save();drawStats();renderEnd();drawHints();drawLog();
+  persist();save();drawStats();renderEnd();drawHints();drawLog();checkBadges();
+  if(G.mode==="daily")submitDaily(G.day,G.win,G.stage);
 }
 function shareText(){
+  if(G.mode==="survival")return `Deck Detective Survival\n${G.runEnded} commander${G.runEnded===1?"":"s"} in a row (${DIFFS[diff()].label}${S.cf?", "+cfName(S.cf):""})${/^https?:/.test(location.protocol)?"\n"+location.origin+location.pathname+"#survival":""}`;
   const sq=G.log.map(l=>l?"🟥":"⬜").join("")+(G.win?"🟩":"");
-  return `Deck Detective #${G.day+1}\n${G.win?`Solved with ${G.stage} hint${G.stage===1?"":"s"}`:"Case unsolved"} ${sq}${/^https?:/.test(location.protocol)?"\n"+location.origin+location.pathname+"#case-"+(G.day+1):""}`;
+  const [bs,bn]=bonusScore(G),stars=bonusDone(G)?`\nBonus ${"⭐".repeat(bs)}${"☆".repeat(bn-bs)}`:"";
+  return `Deck Detective #${G.day+1}\n${G.win?`Solved with ${G.stage} hint${G.stage===1?"":"s"}`:"Case unsolved"} ${sq}${stars}${/^https?:/.test(location.protocol)?"\n"+location.origin+location.pathname+"#case-"+(G.day+1):""}`;
 }
 function toggleStamp(){const box=document.querySelector(".evid"),b=$("stampBtn");if(!box||!b)return;
   const hide=!box.classList.contains("clean");box.classList.toggle("clean",hide);b.textContent=hide?"Show stamp":"Hide stamp";b.setAttribute("aria-pressed",String(hide))}
@@ -720,21 +797,47 @@ async function crowd(g){
     ${vchart(d.map((n,i)=>({n,label:n?Math.round(n/tot*100)+"%":"0",pct:n/max,me:i===mine&&S.sent.includes(day)})),"Clues used")}
     <p class="snote">${S.sent.includes(day)?"Only players finishing on the day are counted. The outlined bar is your result.":"Counted from players who finished this case on its day."}</p>`;
 }
+/* Bonus round after a daily: three facts the clues don't give away. Answers are saved with the case. */
+function bonusQs(g){
+  const qs=[],c=g.card,fp=g.first||c;
+  const pos=g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
+  if(pos>0)qs.push({k:"pop",q:"How popular is it on EDHREC?",opts:["Top 50","51–200","201–500","501 or lower"],ans:pos<=50?0:pos<=200?1:pos<=500?2:3,fact:`#${pos.toLocaleString("en-US")} most-played commander`});
+  const usd=parseFloat(c&&c.prices&&c.prices.usd);
+  if(usd>0)qs.push({k:"price",q:"What does the card cost right now?",opts:["Under $1","$1–$5","$5–$20","Over $20"],ans:usd<1?0:usd<5?1:usd<20?2:3,fact:`$${usd.toFixed(2)} on Scryfall`});
+  const rar=g.p.rarity||fp.rarity||"",ri=["common","uncommon","rare","mythic"].indexOf(rar);
+  if(ri>=0)qs.push({k:"rar",q:"What was its original rarity?",opts:["Common","Uncommon","Rare","Mythic"],ans:ri,fact:rar[0].toUpperCase()+rar.slice(1)+" in "+(fp.set_name||"its first set")});
+  return qs;
+}
+const bonusDone=g=>{const qs=bonusQs(g);return qs.length>0&&qs.every(q=>g.bonus&&g.bonus[q.k])};
+const bonusScore=g=>{const qs=bonusQs(g);return [qs.filter(q=>g.bonus&&g.bonus[q.k]&&g.bonus[q.k].ok).length,qs.length]};
+function bonusHTML(g){
+  const qs=bonusQs(g);if(!qs.length)return "";
+  const [sc,n]=bonusScore(g),done=bonusDone(g);
+  return `<div class="bonus" id="bonus"><h4>Bonus round${done?` · ${sc}/${n}`:""}</h4>${qs.map(q=>{const a=g.bonus&&g.bonus[q.k];
+    return `<div class="bq"><p>${esc(q.q)}${a?` <span class="${a.ok?"bok":"bno"}">${a.ok?"Correct":"Not quite"}: ${esc(q.fact)}</span>`:""}</p><div class="bopts">${q.opts.map((o,i)=>`<button type="button" data-q="${q.k}" data-i="${i}"${a?" disabled":""} class="${a?(i===a.ans?"right":i===a.pick?"wrong":""):""}">${esc(o)}</button>`).join("")}</div></div>`}).join("")}</div>`;
+}
+function answerBonus(k,i){
+  const q=bonusQs(G).find(x=>x.k===k);if(!q||(G.bonus&&G.bonus[k]))return;
+  G.bonus=G.bonus||{};G.bonus[k]={pick:i,ok:i===q.ans,ans:q.ans};persist();
+  const box=$("bonus");if(box)box.outerHTML=bonusHTML(G);
+  drawHints();if(bonusDone(G)&&typeof checkBadges==="function")checkBadges();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[data-q]");if(b&&G)answerBonus(b.dataset.q,Number(b.dataset.i))});
 function renderEnd(){
   $("guessBox").hidden=true;
-  const c=G.card,hints=G.stage,daily=G.mode==="daily",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily?`<div class="crowd" id="crowd" hidden></div>`:""}</div></div>`;
+  const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded&&G.runEnded>=S.surv.best?" · your best yet":` · best: ${S.surv.best}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${daily&&SB_ON?`<button type="button" class="lblink" id="lbCase">Leaderboard for case #${G.day+1} ›</button>`:""}</div></div>`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
+  if($("share"))$("share").onclick=async()=>{const b=$("share"),t=shareText(),label=b.textContent;
+    /* phones: the system share sheet; elsewhere: copy to the clipboard */
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent=label},1800)};
   if(daily){
     $("toInf").onclick=()=>setMode("infinite");
     if($("toToday"))$("toToday").onclick=()=>setDay(today);
-    $("share").onclick=async()=>{const b=$("share"),t=shareText();
-      /* phones: the system share sheet; elsewhere: copy to the clipboard */
-      if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
-      try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent="Share result"},1800)};
-  }else{$("next").onclick=()=>{$("diffmsg").hidden=true;games.infinite=null;setMode("infinite")}}
+  }else{const m=G.mode;$("next").onclick=()=>{$("diffmsg").hidden=true;games[m]=null;setMode(m)}}
 }
 setInterval(()=>{
   const d=dayNum();
@@ -804,14 +907,41 @@ $("ov").addEventListener("click",e=>{if(e.target===$("ov")||e.target===$("ovImg"
 $("ovImg").addEventListener("click",()=>{if(view&&faces(view.c)){view.side^=1;showFace(true)}});
 $("ovFlip").addEventListener("click",()=>{if(view){view.side^=1;showFace(true)}});
 $("ovClose").addEventListener("click",closeCard);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("statsModal").hidden)closeStats();else if(!$("intro").hidden)closeIntro()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("lbModal").hidden)closeModal("lbModal");else if(!$("statsModal").hidden)closeStats();else if(!$("intro").hidden)closeIntro()}});
 /* Vertical column chart for 0–5 clues and Lost. cols: [{n, label, pct (0–1), me}] */
 function vchart(cols,axis="Hints used"){
   return `<div class="vchart" role="img" aria-label="${esc(axis)}: ${cols.map((c,i)=>`${i===6?"lost":i} ${c.label}`).join(", ")}">${cols.map((c,i)=>`<div class="vcol"><b>${esc(c.label)}</b><div class="vtrack"><div class="vbar${i===6?" lost":""}${c.n?"":" zero"}${c.me?" me":""}" style="height:${c.n?Math.max(6,Math.round(c.pct*100)):3}%"></div></div><span>${i===6?"✗":i}</span></div>`).join("")}</div><p class="vaxis">${esc(axis)} <span>(✗ = lost)</span></p>`;
 }
+/* Badges: earned once, kept in the browser with the rest of the stats */
+const winPos=g=>g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
+const BADGES=[
+  {id:"first",name:"First case",desc:"Solve a daily case.",ok:()=>S.day.won>=1},
+  {id:"sharp",name:"Sharp eye",desc:"Solve a case with no clues open.",ok:()=>G&&G.done&&G.win&&G.stage===0},
+  {id:"streak3",name:"On a roll",desc:"Solve the daily 3 days in a row.",ok:()=>S.day.best>=3},
+  {id:"streak7",name:"Week on the case",desc:"Solve the daily 7 days in a row.",ok:()=>S.day.best>=7},
+  {id:"streak30",name:"Chief inspector",desc:"Solve the daily 30 days in a row.",ok:()=>S.day.best>=30},
+  {id:"archive5",name:"Cold cases",desc:"Solve 5 past cases.",ok:()=>Object.values(S.arch).filter(a=>a.done&&a.win&&!a.onDay).length>=5},
+  {id:"bonus",name:"Perfect bonus",desc:"Get every bonus question right.",ok:()=>{if(!G||G.mode!=="daily")return false;const [a,n]=bonusScore(G);return n>0&&a===n&&bonusDone(G)}},
+  {id:"inf25",name:"Regular",desc:"Solve 25 Infinite cases.",ok:()=>S.inf.won>=25},
+  {id:"surv5",name:"Survivor",desc:"Solve 5 in a row in Survival.",ok:()=>S.surv.best>=5},
+  {id:"surv15",name:"Unstoppable",desc:"Solve 15 in a row in Survival.",ok:()=>S.surv.best>=15},
+  {id:"deep",name:"Deep cut",desc:"Solve a commander ranked below #1,000.",ok:()=>G&&G.done&&G.win&&winPos(G)>1000},
+  {id:"rainbow",name:"Five colors",desc:"Solve commanders of all five colors.",ok:()=>S.cols==="WUBRG"}
+];
+function checkBadges(){
+  const fresh=[];for(const b of BADGES){try{if(!S.badges[b.id]&&b.ok()){S.badges[b.id]=today+1;fresh.push(b)}}catch(e){}}
+  if(fresh.length){save();fresh.forEach((b,i)=>setTimeout(()=>toast(`Badge earned: ${b.name}`,b.desc),i*3800))}
+}
+function toast(title,sub){const t=$("toast");t.innerHTML=`<b>${esc(title)}</b><span>${esc(sub)}</span>`;t.hidden=false;t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>{t.classList.remove("show");setTimeout(()=>{t.hidden=true},300)},3500)}
+function badgesHTML(){
+  const got=BADGES.filter(b=>S.badges[b.id]).length;
+  return `<h3>Badges · ${got}/${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bdg${S.badges[b.id]?" on":""}"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`).join("")}</div>`;
+}
 /* Stats panel: numbers, hints-used breakdown, and (for Daily) the last 30 cases */
 let statsTab="daily",statsFrom=null;
 function drawStatsPanel(){
+  if(statsTab==="survival"){const v=S.surv;document.querySelectorAll(".stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===statsTab)));
+    $("statsBody").innerHTML=`<div class="snums">${[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div><b>${esc(x)}</b><small>${l}</small></div>`).join("")}</div><p class="snote">${v.runs?`Your last finished run: ${v.last} in a row. Average run: ${(v.solved-v.run)/v.runs>=10?Math.round((v.solved-v.run)/v.runs):((v.solved-v.run)/v.runs).toFixed(1)}.`:"No finished runs yet. A run ends at your first lost case."}</p>`+badgesHTML();return}
   const s=statsTab==="daily"?S.day:S.inf,d=s.dist,max=Math.max(1,...d),counted=d.reduce((a,b)=>a+b,0);
   document.querySelectorAll(".stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===statsTab)));
   let h=`<div class="snums">${[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}</div>`;
@@ -819,11 +949,11 @@ function drawStatsPanel(){
   if(counted<s.played)h+=`<p class="snote">The breakdown counts games finished from December 6, 2026 on, when it was added.</p>`;
   if(statsTab==="daily"){
     let r="";for(let k=today;k>=Math.max(0,today-29);k--){const a=k===today?(S.d&&S.d.day===today?S.d:null):S.arch[k];
-      const cls=!a?"":a.done?(a.win?"w":"l"):a.stage||a.log&&a.log.length?"p":"";const txt=!a?"–":a.done?(a.win?"✓":"✗"):"…";
+      const cls=!a?"":a.done?(a.win?(gold(k,a)?"w gold":"w"):"l"):a.stage||a.log&&a.log.length?"p":"";const txt=!a?"–":a.done?(a.win?(gold(k,a)?"★":"✓"):"✗"):"…";
       r+=`<button type="button" class="rc ${cls}" data-day="${k}" aria-label="Case ${k+1}${a?(a.done?(a.win?", solved":", lost"):", in progress"):", not played"}">#${k+1}<small>${txt}</small></button>`}
-    h+=`<h3>Recent cases</h3><div class="recent">${r}</div><p class="snote">Tap a case to open it. Past cases you play later show here too, but only cases played on their own day count toward the numbers above.</p>`;
+    h+=`<h3>Recent cases</h3><div class="recent">${r}</div><p class="snote">★ = solved on the day. Tap a case to open it. Past cases you play later show here too, but only cases played on their own day count toward the numbers above.</p>`;
   }
-  $("statsBody").innerHTML=h;
+  $("statsBody").innerHTML=h+badgesHTML();
 }
 function openStats(){statsTab=mode;statsFrom=document.activeElement;drawStatsPanel();$("statsModal").hidden=false;document.body.style.overflow="hidden";$("statsModal").scrollTop=0;$("statsClose").focus({preventScroll:true})}
 function closeStats(){$("statsModal").hidden=true;document.body.style.overflow="";if(statsFrom&&statsFrom.focus)statsFrom.focus({preventScroll:true})}
@@ -843,6 +973,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="ArrowLeft"&&mode==="daily"&&viewDay>0){e.preventDefault();setDay(viewDay-1)}
   else if(k==="ArrowRight"&&mode==="daily"&&viewDay<today){e.preventDefault();setDay(viewDay+1)}
   else if((k==="i"||k==="I")&&mode!=="infinite")setMode("infinite");
+  else if((k==="s"||k==="S")&&mode!=="survival")setMode("survival");
   else if((k==="d"||k==="D")&&mode!=="daily")setMode("daily");
 });
 /* One-time welcome: shown on a first visit, reopened from "How to play" */
@@ -856,26 +987,152 @@ $("helpBtn").addEventListener("click",openIntro);
 if(!S.seen)openIntro();
 
 document.querySelectorAll(".modes button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.m!==mode)setMode(b.dataset.m)}));
-window.addEventListener("hashchange",()=>{if(location.hash==="#infinite"){if(mode!=="infinite")setMode("infinite");return}
+window.addEventListener("hashchange",()=>{const hm=hashMode();if(hm!=="daily"){if(mode!==hm)setMode(hm);return}
   const hd=hashDay();const d=hd!=null&&hd>=0&&hd<=today?hd:today;if(mode!=="daily"||d!==viewDay){viewDay=d;setMode("daily")}});
 document.querySelectorAll("#diffnav button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.d===diff())return;S.diff=b.dataset.d;save();
-  if(G&&G.mode==="infinite"&&(G.empty||!G.done&&!G.log.length)){games.infinite=null;$("diffmsg").hidden=true;setMode("infinite")} /* nothing played yet: switch now */
+  if(G&&G.mode!=="daily"&&(G.empty||!G.done&&!G.log.length)){games[G.mode]=null;$("diffmsg").hidden=true;setMode(G.mode)} /* nothing played yet: switch now */
   else{$("diffmsg").hidden=false;drawDayNav()}
 }));
 document.querySelectorAll("#colornav button").forEach(b=>b.addEventListener("click",()=>{
   const c=b.dataset.c;let cf=S.cf;
   if(!c)cf="";else if(c==="C")cf=cf==="C"?"":"C";else{cf=cf==="C"?"":cf;cf=cf.includes(c)?cf.replace(c,""):cf+c}
   cf=normCF(cf);if(cf===S.cf)return;S.cf=cf;save();
-  if(G&&G.mode==="infinite"&&(G.empty||!G.done&&!G.log.length)){games.infinite=null;$("diffmsg").hidden=true;setMode("infinite")}
+  if(G&&G.mode!=="daily"&&(G.empty||!G.done&&!G.log.length)){games[G.mode]=null;$("diffmsg").hidden=true;setMode(G.mode)}
   else{$("diffmsg").hidden=false;drawDayNav()}
 }));
 $("daySel").addEventListener("change",e=>setDay(Number(e.target.value)));
 $("dayPrev").addEventListener("click",()=>setDay(viewDay-1));
 $("dayNext").addEventListener("click",()=>setDay(viewDay+1));
 $("round").textContent="Loading commanders…";
+/* ---- Accounts (optional): sign in with Discord or Google through Supabase ----
+   Fill in SB_URL and SB_KEY (Supabase > Project Settings > API: the project URL and the publishable key) to turn
+   accounts on. Both are meant to be public. Never put the secret / service_role key here. With them empty, the
+   game has no sign-in and no leaderboard. The Supabase library is only downloaded for people who use accounts.
+   (SB_URL, SB_KEY and the account state are declared near the top, next to the save code.) */
+function sbClient(){
+  return sbClient.p||(sbClient.p=new Promise((ok,no)=>{
+    if(window.supabase)return ok();const sc=document.createElement("script");sc.src=SB_LIB;sc.onload=ok;sc.onerror=()=>{sbClient.p=null;no(new Error("lib"))};document.head.appendChild(sc)
+  }).then(()=>sb||(sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",storageKey:SB_STORE,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}))))}
+const hasAuthStore=()=>{try{return Object.keys(localStorage).some(k=>k.startsWith(SB_STORE))}catch(e){return false}};
+/* Coming back from Discord/Google: the address has ?code=… (or ?error=…). Tidy it up and restore the page the player was on. */
+function cleanUrl(){const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return null;
+  const err=q.get("error_description")||q.get("error");let back="";try{back=sessionStorage.getItem("dd-return")||"";sessionStorage.removeItem("dd-return")}catch(e){}
+  history.replaceState(null,"",location.pathname+(back||location.hash));return err}
+async function initAuth(){
+  $("acctBtn").hidden=$("lbBtn").hidden=false;
+  const back=/[?&](code|error)=/.test(location.search);
+  if(!back&&!hasAuthStore()){drawAcct();return}
+  try{const c=await sbClient();const {data}=await c.auth.getSession();const err=cleanUrl();
+    if(err&&!data.session)toast("Sign-in didn't finish",String(err).slice(0,120));
+    c.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){me=null;prof=null;drawAcct();if(!$("acctModal").hidden)drawAcctBody()}else if(ses&&ses.user)me=ses.user});
+    if(data.session){me=data.session.user;drawAcct();await pullAndMerge(true);if(back)toast("Signed in",prof&&prof.name?`Welcome back, ${prof.name}.`:"Your progress now syncs to your account.")}
+  }catch(e){cleanUrl()}
+  drawAcct()}
+async function signIn(provider){
+  try{sessionStorage.setItem("dd-return",location.hash)}catch(e){}
+  try{const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error}
+  catch(e){toast("Couldn't start sign-in","Check your connection and try again.")}}
+async function signOut(){try{await (await sbClient()).auth.signOut()}catch(e){}me=null;prof=null;drawAcct();closeModal("acctModal");toast("Signed out","Your progress stays on this device.")}
+
+/* Merging two saves (this device + the account): nothing gets lost.
+   Cases: the finished one wins, then the one played on its own day, then the one further along.
+   Stats: the copy with more games played. Badges, colors and sent results: everything from both. */
+function pickCase(a,b){if(!a)return b;if(!b)return a;if(a.done!==b.done)return a.done?a:b;if(a.done)return b.onDay&&!a.onDay?b:a;
+  const n=x=>x.stage+(x.log||[]).length;return n(b)>n(a)?b:a}
+function mergeSaves(a,b){
+  const cases={};
+  for(const x of [a,b]){for(const [k,v] of Object.entries(x.arch))cases[k]=pickCase(cases[k],v);if(x.d){const v=Object.assign({},x.d);delete v.day;cases[x.d.day]=pickCase(cases[x.d.day],v)}}
+  const r=cleanSave(JSON.parse(JSON.stringify(a)));r.arch={};r.d=null;
+  for(const [k,v] of Object.entries(cases)){if(+k===today)r.d=Object.assign({day:today},v);else r.arch[k]=v}
+  const more=(x,y)=>y.played>x.played||(y.played===x.played&&y.won>x.won)?y:x;
+  r.day=cleanSt(more(a.day,b.day));r.inf=cleanSt(more(a.inf,b.inf));
+  const sv=b.surv.runs>a.surv.runs||(b.surv.runs===a.surv.runs&&b.surv.solved>a.surv.solved)?b.surv:a.surv;r.surv=Object.assign(cleanSurv(sv),{best:Math.max(a.surv.best,b.surv.best)});
+  for(const [k,v] of Object.entries(b.badges))r.badges[k]=r.badges[k]?Math.min(r.badges[k],v):v;
+  r.cols=normCF(a.cols+b.cols).replace("C","");r.sent=[...new Set([...a.sent,...b.sent])].sort((x,y)=>x-y).slice(-14);
+  r.seen=a.seen||b.seen;if(b.pid)r.pid=b.pid; /* one player ID per account, so "How everyone did" counts you once */
+  if(r.day.lastWin<today-1)r.day.streak=0;
+  return r}
+/* Pull the account copy, merge it with this device, save both. Runs at sign-in, on page load, and after each finished case. */
+async function pullAndMerge(first){
+  if(!me||syncing)return;syncing=true;syncState="syncing";drawAcctState();
+  try{const c=await sbClient();
+    const {data,error}=await c.from("profiles").select("name,save").eq("id",me.id).maybeSingle();if(error)throw error;
+    prof={name:data&&data.name||""};
+    if(data&&data.save&&data.save.inf){const before=JSON.stringify(S);S=mergeSaves(S,cleanSave(data.save));
+      if(JSON.stringify(S)!==before){syncing=true;save();refreshAfterMerge()}}
+    const {error:e2}=await c.from("profiles").upsert({id:me.id,save:S,updated_at:new Date().toISOString()});if(e2)throw e2;
+    syncState="ok";
+    if(first){const cur=S.d&&S.d.day===today&&S.d.done?S.d:null;if(cur)submitDaily(today,cur.win,cur.stage);if(!prof.name)setTimeout(()=>openAcct(true),400)}
+  }catch(e){syncState="err"}
+  syncing=false;drawAcctState()}
+function syncSoon(){if(!me||syncing)return;clearTimeout(syncT);syncT=setTimeout(()=>pullAndMerge(false),1500)}
+function refreshAfterMerge(){if(!G)return;drawStats();if(G.mode==="daily"&&!G.done){const k=G.day;delete games.days[k];setMode("daily")}else if(G.mode==="daily")drawDayNav()}
+async function submitDaily(day,win,stage){if(!me||day!==today)return;
+  try{const c=await sbClient();await c.rpc("submit_daily",{p_day:day,p_clues:win?Math.min(5,stage):6,p_win:!!win})}catch(e){}}
+
+/* Account panel */
+const NAME_RE=/^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{1,18}[A-Za-z0-9_.-]$/;
+function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");b.textContent=me?(prof&&prof.name||"Account"):"Sign in";b.classList.toggle("on",!!me)}
+function drawAcctState(){const el=$("syncState");if(el)el.textContent=syncState==="syncing"?"Syncing…":syncState==="err"?"Couldn't sync. It'll try again after your next game.":"Progress synced.";drawAcct()}
+function drawAcctBody(welcome){
+  const body=$("acctBody");
+  if(!me){$("acctTitle").textContent="Sign in";
+    body.innerHTML=`<p class="lead">Sign in to keep your stats, badges and past cases in sync across devices, and to show up on the leaderboard.</p>
+      <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
+      <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`;return}
+  const pv=(me.app_metadata&&me.app_metadata.provider)||"",pl=(PROVIDERS.find(p=>p[0]===pv)||[0,pv])[1];
+  $("acctTitle").textContent=welcome?"Pick a detective name":"Your account";
+  body.innerHTML=`${welcome?`<p class="lead">You're signed in. Pick a name to show on the leaderboard, or skip it and stay off the board.</p>`:`<p>Signed in with ${esc(pl||"your account")}${me.email?` as <b>${esc(me.email)}</b>`:""}. Only you can see this.</p>`}
+    <label class="nlab" for="nameIn">Leaderboard name</label>
+    <div class="field"><input id="nameIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="3–20 letters, numbers, spaces, . _ -" value="${esc(prof&&prof.name||"")}"><button type="button" class="btn pri" id="nameSave">Save name</button></div>
+    <p class="snote" id="nameMsg">${prof&&prof.name?"Shown on the leaderboard. Clear it to hide yourself.":"Without a name you won't appear on the leaderboard."}</p>
+    <p class="snote" id="syncState">${syncState==="err"?"Couldn't sync. It'll try again after your next game.":syncState==="syncing"?"Syncing…":"Progress synced."}</p>
+    <div class="acts"><button type="button" class="btn" id="signOut">Sign out</button><button type="button" class="btn danger" id="delAcct">Delete account</button></div>`}
+async function saveName(){
+  const v=$("nameIn").value.trim().replace(/\s+/g," "),msg=$("nameMsg");
+  if(v&&!NAME_RE.test(v)){msg.textContent="Use 3–20 letters, numbers, spaces, dots, dashes or underscores.";msg.className="snote bad";return}
+  msg.textContent="Saving…";msg.className="snote";
+  try{const c=await sbClient();const {error}=await c.from("profiles").update({name:v||null}).eq("id",me.id);
+    if(error){msg.textContent=error.code==="23505"?"That name is taken. Try another.":"Couldn't save that name.";msg.className="snote bad";return}
+    prof.name=v;msg.textContent=v?"Saved. You're on the leaderboard as "+v+".":"Name cleared. You won't appear on the leaderboard.";msg.className="snote good";drawAcct()}
+  catch(e){msg.textContent="Couldn't reach the server. Try again.";msg.className="snote bad"}}
+async function deleteAccount(btn){
+  if(!btn.classList.contains("armed")){btn.classList.add("armed");btn.textContent="Tap again to delete";setTimeout(()=>{if(btn.isConnected){btn.classList.remove("armed");btn.textContent="Delete account"}},4000);return}
+  btn.disabled=true;btn.textContent="Deleting…";
+  try{const c=await sbClient();const {error}=await c.rpc("delete_account");if(error)throw error;await c.auth.signOut().catch(()=>{});me=null;prof=null;drawAcct();closeModal("acctModal");
+    toast("Account deleted","Your account, synced copy and leaderboard results are gone. Progress on this device stays.")}
+  catch(e){btn.disabled=false;btn.textContent="Delete account";toast("Couldn't delete the account","Try again in a moment.")}}
+function openModal(id,focusSel){modalFrom=document.activeElement;$(id).hidden=false;document.body.style.overflow="hidden";$(id).scrollTop=0;const f=$(id).querySelector(focusSel);if(f)f.focus({preventScroll:true})}
+function closeModal(id){if($(id).hidden)return;$(id).hidden=true;document.body.style.overflow="";if(modalFrom&&modalFrom.focus&&modalFrom.isConnected)modalFrom.focus({preventScroll:true})}
+function openAcct(welcome){drawAcctBody(welcome);openModal("acctModal",welcome?"#nameIn":me?"#acctClose":".prov")}
+$("acctBtn").addEventListener("click",()=>openAcct(false));
+$("acctClose").addEventListener("click",()=>closeModal("acctModal"));
+$("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))return closeModal("acctModal");const p=e.target.closest("[data-prov]");if(p){p.disabled=true;p.textContent="Opening "+p.textContent.replace("Continue with ","")+"…";signIn(p.dataset.prov);return}
+  if(e.target.id==="nameSave")saveName();else if(e.target.id==="signOut")signOut();else if(e.target.id==="delAcct")deleteAccount(e.target)});
+$("acctModal").addEventListener("keydown",e=>{if(e.target.id==="nameIn"&&e.key==="Enter"){e.preventDefault();saveName()}});
+
+/* Leaderboard: fastest solvers of a case (fewest clues, then earliest), and the longest current daily streaks */
+async function drawLb(){
+  document.querySelectorAll("#lbModal .stabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===lbTab)));
+  const body=$("lbBody");body.innerHTML=`<p class="snote">Loading…</p>`;const tab=lbTab,day=lbDay;
+  try{const c=await sbClient();
+    const {data,error}=tab==="day"?await c.rpc("leaderboard_day",{p_day:day}):await c.rpc("leaderboard_streaks");if(error)throw error;
+    if(lbTab!==tab||lbDay!==day)return;const rows=data||[];
+    const head=tab==="day"?`<div class="lbnav"><button type="button" class="dnb" id="lbPrev" aria-label="Earlier case" ${day<=0?"disabled":""}>‹</button><b>Case #${day+1} · ${esc(dateLabel(day))}${day===today?" (today)":""}</b><button type="button" class="dnb" id="lbNext" aria-label="Later case" ${day>=today?"disabled":""}>›</button></div>`:"";
+    const note=tab==="day"?"Solved on the day by signed-in players, ranked by fewest clues, then who solved it first.":"Daily cases solved in a row on their own day while signed in. Best = longest streak ever.";
+    body.innerHTML=head+(rows.length?`<ol class="lb">${rows.map(r=>`<li class="${r.is_me?"me":""}"><span class="rk">${esc(r.rank)}</span><span class="nm">${esc(r.name)}${r.is_me?" <small>(you)</small>":""}</span><span class="sc">${tab==="day"?(r.clues===0?"no clues":`${r.clues} clue${r.clues===1?"":"s"}`)+(` · ${new Date(r.solved_at).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})} ET`):`${r.streak} day${r.streak===1?"":"s"} · best ${r.best}`}</span></li>`).join("")}</ol>`:`<p class="snote">No one on this board yet.${me?"":" Sign in and solve the daily to be the first."}</p>`)+`<p class="snote">${note}${me&&!(prof&&prof.name)?" You need a leaderboard name to appear here.":""}</p>`;
+  }catch(e){if(lbTab===tab&&lbDay===day)body.innerHTML=`<p class="snote">Couldn't load the leaderboard. Check your connection and try again.</p>`}}
+function openLb(day,tab){lbDay=day==null?today:day;lbTab=tab||"day";drawLb();openModal("lbModal","#lbClose")}
+$("lbBtn").addEventListener("click",()=>openLb(mode==="daily"&&viewDay!=null?viewDay:today));
+$("lbClose").addEventListener("click",()=>closeModal("lbModal"));
+$("lbModal").addEventListener("click",e=>{if(e.target===$("lbModal"))return closeModal("lbModal");const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.l){lbTab=t.dataset.l;drawLb()}else if(t.id==="lbPrev"&&lbDay>0){lbDay--;drawLb()}else if(t.id==="lbNext"&&lbDay<today){lbDay++;drawLb()}});
+document.addEventListener("click",e=>{if(e.target.id==="lbCase"&&G)openLb(G.day,"day")});
+if(SB_ON)initAuth();
+
 loadData().then(()=>{if(UPDATED)$("upd").textContent=`, updated ${UPDATED}`;today=dayNum();rollDaily();
-  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode)});
+  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);setTimeout(checkBadges,800)});
 }
 </script>
 </body>

@@ -18,8 +18,11 @@
 // Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=500  DAILY_AHEAD=60
 //
 // It also keeps the daily schedule: one commander per day (midnight Eastern), DAILY_AHEAD days ahead,
-// drawn from the DAILY_TOP most-played commanders with no repeat within a year. Days already in the
-// schedule are never changed or removed, so every player sees the same daily even when the list is rebuilt.
+// drawn from the DAILY_TOP most-played commanders with no repeat within a year. Two variety rules apply:
+// the same color identity never comes back within 3 days, and no more than 2 days in a row have the same
+// number of colors (two mono-color days in a row is fine, three is not). Past days, today and tomorrow are
+// never changed, so every player sees the same daily even when the list is rebuilt. Days further ahead are
+// only swapped out if they break a variety rule (this fixes schedules made before the rules existed).
 // Takes roughly 15–20 minutes for 2000 commanders, because it waits between requests to be polite to EDHREC.
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -31,6 +34,8 @@ const DAILY_OUT = "daily.json";
 const DAILY_TOP = Number(process.env.DAILY_TOP || 500);
 const DAILY_AHEAD = Number(process.env.DAILY_AHEAD || 60);
 const NO_REPEAT_DAYS = 365;
+const CI_GAP = 3;         // the same color identity can't appear again within this many days
+const MAX_SAME_COUNT = 2; // most days in a row allowed with the same number of colors
 const EPOCH = Date.UTC(2026, 11, 1); // daily case #1 = 1 December 2026 (must match index.html)
 const HEADERS = { "User-Agent": "DeckDetective/1.0 (+https://deckdetective.com)", Accept: "application/json" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -146,11 +151,58 @@ const top = commanders.slice(0, DAILY_TOP);
 let bag = top.filter((c) => !used.has(c.n));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 shuffle(bag);
+
+// Color identity of a scheduled entry. Days scheduled before entries carried "ci" are looked up by name.
+// Unknown (null) never counts as a clash.
+const ciByName = new Map(commanders.map((c) => [c.n, c.ci]));
+const ciOf = (e) => (!e ? null : e.ci ?? ciByName.get(e.n) ?? null);
+for (const e of Object.values(daily)) if (e.ci == null && ciOf(e) != null) e.ci = ciOf(e); // record it (the cards are untouched)
+
+// How many variety rules putting identity `ci` on day d would break. With both=false only earlier days count
+// (used to find days that break the rules); with both=true later days count too (used to choose a commander).
+function clashes(d, ci, both) {
+  if (ci == null) return 0;
+  let n = 0;
+  for (let k = 1; k <= CI_GAP; k++) {
+    if (ciOf(daily[d - k]) === ci) n++;
+    if (both && ciOf(daily[d + k]) === ci) n++;
+  }
+  let run = 1;
+  for (let o = d - 1; ciOf(daily[o])?.length === ci.length; o--) run++;
+  if (both) for (let o = d + 1; ciOf(daily[o])?.length === ci.length; o++) run++;
+  return n + Math.max(0, run - MAX_SAME_COUNT);
+}
+// Take the first commander in the bag that breaks no rule on day d (or, if none does, the one that breaks fewest).
+function pick(d) {
+  if (!bag.length) bag = shuffle(top.filter((c) => c.n !== daily[d - 1]?.n && c.n !== daily[d + 1]?.n)); // pool exhausted: allow repeats, never back-to-back
+  let best = -1, bestN = Infinity;
+  for (let i = bag.length - 1; i >= 0 && bestN > 0; i--) {
+    const n = clashes(d, bag[i].ci, true);
+    if (n < bestN) { best = i; bestN = n; }
+  }
+  return bag.splice(best, 1)[0];
+}
+
+// Days after tomorrow that nobody has played yet: swap out any that break a rule.
+let swapped = 0;
+const lastDay = Math.max(today, ...Object.keys(daily).map(Number));
+for (let d = today + 2; d <= lastDay; d++) {
+  const old = daily[d];
+  if (!old || clashes(d, ciOf(old), false) === 0) continue;
+  const c = pick(d);
+  if (clashes(d, c.ci, true) >= clashes(d, ciOf(old), true)) { bag.push(c); continue; } // no better option
+  daily[d] = c;
+  const h = history.find(([hd]) => hd === d);
+  if (h) h[1] = c.n; else history.push([d, c.n]);
+  const back = top.find((t) => t.n === old.n);
+  if (back) bag.unshift(back); // free it up again
+  swapped++;
+}
+
 let added = 0;
 for (let d = today; d <= today + DAILY_AHEAD; d++) {
   if (daily[d]) continue;
-  if (!bag.length) bag = shuffle(top.filter((c) => c.n !== daily[d - 1]?.n)); // pool exhausted: allow repeats, never back-to-back
-  const c = bag.pop();
+  const c = pick(d);
   daily[d] = c; // a frozen copy: later rebuilds can't change a scheduled day's cards
   history.push([d, c.n]);
   added++;
@@ -161,4 +213,4 @@ const updated = new Date().toISOString();
 // commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
 await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders }));
 await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, covered through day ${today + DAILY_AHEAD}.`);
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}.`);
