@@ -1,0 +1,224 @@
+/* Deck Detective "table" design (preview). Loaded after site.css; every rule applies only inside <body class="t">.
+   IDEA: the game is played at a table. The ten cards are dealt onto a playmat, which is the one bold thing on the
+   page; everything around it is plain, quiet interface. Each mode has its own mat colour (daily blue, infinite green,
+   survival red), the way players own mats for different decks.
+   LAYOUT: desktop puts the mat on the left and the case panel (guess, clues, results) on the right, so the whole
+   puzzle fits on one screen. Phones stack the panel first, then the mat.
+   TYPE: Bitter for the title, headings and card names; Fira Sans for everything else. Sentence case throughout.
+   COLOUR: white page and blue-black ink; gold (the rare-set-symbol colour) for the main action; green and red only
+   for solved and missed. */
+
+body.t{
+  --bg:light-dark(#ffffff,#0f141b);
+  --panel:light-dark(#f2f4f7,#18202a);
+  --line:light-dark(#dde2e8,#2b3644);
+  --ink:light-dark(#17212d,#e7ecf2);
+  --mute:light-dark(#5b6675,#9ba7b6);
+  --soft:light-dark(#e9edf2,#222c38);
+  --acc:light-dark(#1d5fa8,#8cb9ea);       /* links and focus */
+  --accInk:#1c1503;
+  --accSoft:light-dark(#e3edf8,#1c2c40);
+  --gold:#e9ae1b;--goldHi:#f3c03c;
+  --ok:light-dark(#1d7a3d,#6cc48b);
+  --bad:light-dark(#bf3426,#ef8a7d);
+  --mat:light-dark(#22406a,#1a3152);
+  --matInk:#eef3f9;--matMute:rgba(238,243,249,.72);
+  --head:"Bitter",Georgia,serif;
+  background:var(--bg);color:var(--ink);font-family:"Fira Sans",system-ui,sans-serif}
+body.t[data-mode=infinite]{--mat:light-dark(#1e5440,#173f31)}
+body.t[data-mode=survival]{--mat:light-dark(#6a2430,#4d1b24)}
+
+body.t .preview-note{margin:0;padding:8px 16px;text-align:center;font-size:14px;background:var(--panel);color:var(--mute);border-bottom:1px solid var(--line)}
+body.t .preview-note a{color:var(--acc);font-weight:600}
+
+/* ---------- header: title and account on top, mode tabs and record below ---------- */
+body.t .band{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+body.t .top{max-width:1440px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hacts" "hdr stats";gap:12px 24px;padding:16px max(3vw,16px) 0;align-items:center}
+body.t .ttl{display:flex;align-items:center;gap:12px}
+body.t .sub{display:none}
+body.t h1{font:800 26px/1.1 var(--head);letter-spacing:-.01em;color:var(--ink)}
+body.t .band h1 span{color:inherit}
+body.t .top .hdr{justify-self:start;align-self:end}
+body.t .top .stats{justify-self:end;align-self:center;margin:0 0 6px;padding:4px 8px;border-radius:6px}
+body.t .stats:hover,body.t .stats:focus-visible{background:var(--panel)}
+body.t .stats .nums{gap:4px 18px}
+body.t .stat{display:flex;align-items:baseline;gap:5px}
+body.t .stat b{font-size:15px;font-weight:700}
+body.t .band .stat small{font-size:14px;color:var(--mute)}
+/* mode tabs: plain words, the open one underlined in the mat colour */
+body.t .modes,body.t .band .modes{background:none;border:0;padding:0;gap:22px;border-radius:0}
+body.t .modes button,body.t .band .modes button{height:44px;padding:0;border-radius:0;background:none;color:var(--mute);font-weight:600;font-size:16px;border-bottom:3px solid transparent}
+body.t .band .modes button:hover{color:var(--ink);background:none}
+body.t .modes button[aria-pressed=true],body.t .band .modes button[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--mat)}
+body.t .band .modes button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* account area */
+body.t .hacts{align-self:center;gap:4px}
+body.t .helpbtn,body.t .band .helpbtn{height:40px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:500;font-size:15px}
+body.t .band .helpbtn:hover{background:var(--panel);color:var(--ink)}
+body.t .band .helpbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.t .band .helpbtn.acct{background:var(--gold);color:var(--accInk);font-weight:600;padding:0 14px;margin-left:6px}
+body.t .band .helpbtn.acct:hover{background:var(--goldHi);filter:none;color:var(--accInk)}
+body.t .band .helpbtn.acct.on{background:none;color:var(--ink);padding-left:4px}
+body.t .band .helpbtn.acct.on:hover{background:var(--panel)}
+body.t .acct .av{background:var(--mat);color:var(--matInk)}
+@media(max-width:760px){
+  body.t .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ttl hacts" "stats stats" "hdr hdr";gap:8px 12px}
+  body.t .top .stats{justify-self:start;margin:0 0 0 -8px}
+  body.t #profBtn,body.t #helpBtn{display:none}
+  body.t .top .hdr{justify-self:stretch}
+  body.t .modes,body.t .band .modes{display:flex;gap:0}
+  body.t .modes button,body.t .band .modes button{flex:1;height:44px}
+}
+
+/* ---------- menu button and drawer ---------- */
+body.t .menubtn{position:relative;width:40px;height:40px;margin-left:-8px;border:0;border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
+body.t .menubtn:hover{background:var(--panel)}
+body.t .menubtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body.t .menubtn span,body.t .menubtn span::before,body.t .menubtn span::after{display:block;width:18px;height:2px;background:currentColor;border-radius:1px;position:relative}
+body.t .menubtn span::before,body.t .menubtn span::after{content:"";position:absolute;left:0}
+body.t .menubtn span::before{top:-6px}body.t .menubtn span::after{top:6px}
+body.t .menubtn i{position:absolute;top:6px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+body.t .shell{grid-template-columns:minmax(0,1fr);gap:0;max-width:none;padding:0}
+body.t .drawer{position:fixed;z-index:25;top:0;left:0;bottom:0;width:min(320px,86vw);overflow-y:auto;padding:20px 16px;background:var(--bg);box-shadow:0 0 40px rgba(10,20,35,.3);
+  transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;display:grid;align-content:start;gap:16px}
+body.t.menu .drawer{transform:none;visibility:visible;transition:transform .22s ease}
+body.t .side,body.t .side:empty{position:static;display:grid;gap:4px;padding:0;overflow:visible}
+body.t .side .sidecap{display:block;font:600 20px/1.2 var(--head);color:var(--ink);margin:0 8px 8px;text-transform:none;letter-spacing:0}
+body.t .side .sg{flex:none;padding:12px;border:0;border-radius:10px;background:none;box-shadow:none}
+body.t .side .sg:hover{background:var(--panel)}
+body.t .side .sg.on{background:var(--panel);box-shadow:inset 4px 0 0 var(--mat)}
+body.t .side .sg b{font-size:16px;font-weight:600;text-transform:none;letter-spacing:0;font-family:inherit}
+body.t .side .sg small{display:block;font-style:normal;font-size:14px}
+body.t .side .sg .st{margin-top:4px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;font-family:inherit}
+body.t .side .sg .st.todo{color:light-dark(#8a5d00,var(--gold))}
+body.t .drawlinks{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:12px}
+body.t .drawlinks a,body.t .drawlinks button{display:block;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 15px "Fira Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+body.t .drawlinks a:hover,body.t .drawlinks button:hover{background:var(--panel)}
+body.t .drawlinks :focus-visible,body.t .side .sg:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+body.t .scrim{position:fixed;inset:0;z-index:24;background:rgba(10,18,30,.42);animation:tfade .2s ease}
+@keyframes tfade{from{opacity:0}}
+
+/* ---------- the game: mat on the left, case panel on the right ---------- */
+body.t main.game{width:100%;max-width:1440px;margin:0;justify-self:center;padding:24px max(3vw,16px) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,400px);grid-template-areas:"mat panel";gap:32px;align-items:start}
+body.t .mat{grid-area:mat;container-type:inline-size;background:var(--mat);color:var(--matInk);border-radius:18px;padding:22px clamp(16px,2.4vw,28px) 26px}
+body.t #endBox:empty{display:none}
+body.t .panel{grid-area:panel;display:grid;gap:20px;align-content:start}
+@media(max-width:980px){body.t main.game{grid-template-columns:minmax(0,1fr);grid-template-areas:"panel" "mat";gap:24px;padding-top:16px}}
+@media(max-width:560px){body.t .mat{margin:0 calc(-1 * max(3vw,16px));border-radius:0;padding:20px 16px 24px}}
+
+body.t h2{font:800 21px/1.2 var(--head);margin:0 0 4px;text-transform:none;letter-spacing:0;border:0;padding:0}
+body.t .note{font-size:14px;color:var(--mute);margin:0 0 12px;font-style:normal}
+body.t .mat h2{color:var(--matInk);font-size:24px}
+body.t .mat .note{color:var(--matMute);max-width:70ch;margin-bottom:20px}
+
+/* the ten cards, flat on the mat */
+body.t .board,body.t .board:empty{background:none;border:0;padding:0;box-shadow:none;border-radius:0}
+body.t .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 14px}
+@container (max-width:640px){body.t .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (max-width:400px){body.t .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+body.t .tile,body.t .tile:nth-child(n){--rot:0deg;transform:none;background:none;padding:0;border-radius:0;box-shadow:none;transition:transform .15s ease}
+body.t .tile::before,body.t .tile::after{display:none}
+body.t .tile .face{box-shadow:0 1px 2px rgba(0,0,0,.25),0 6px 16px rgba(0,0,0,.28);background-color:rgba(255,255,255,.08)}
+body.t .tile:hover,body.t .tile:focus-visible{transform:translateY(-3px);box-shadow:none}
+body.t .tile:focus-visible{outline:none}
+body.t .tile:focus-visible .face{outline:3px solid var(--gold);outline-offset:3px}
+body.t .meta{padding:9px 1px 0;color:var(--matInk)}
+body.t .meta .nm{font:600 14px/1.3 var(--head)}
+body.t .meta b{font-size:17px;font-weight:700}
+body.t .meta small{color:var(--matMute)}
+body.t .bar{background:rgba(255,255,255,.18);height:4px}
+body.t .bar i{background:var(--gold)}
+body.t .skl{background:rgba(255,255,255,.14)}
+body.t .tile .face span{color:var(--matMute)}
+
+/* ---------- case panel ---------- */
+body.t .daynav select,body.t .dnb{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
+body.t .daynav select{font-weight:600;font-size:15px}
+body.t .dnb:hover:not([disabled]),body.t .daynav select:hover{border-color:var(--mute)}
+body.t .diffnav{border-radius:10px;background:var(--panel);border:0;padding:4px}
+body.t .diffnav button{border-radius:7px;font-family:inherit;text-transform:none;letter-spacing:0}
+body.t .diffnav button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+body.t .guess{background:none;border:0;padding:0;border-radius:0}
+body.t .guess label{font:800 21px/1.2 var(--head);margin-bottom:12px;text-transform:none;letter-spacing:0;border:0;padding:0}
+body.t .caseno{display:block;font:500 14px/1.3 "Fira Sans",system-ui,sans-serif;color:var(--mute);margin-bottom:2px;text-transform:none;letter-spacing:0}
+body.t .field{gap:8px;align-items:stretch}
+body.t .field input{height:48px;border-radius:10px;border:1.5px solid light-dark(#b9c2cd,#3c4959);background:var(--bg);padding:0 14px;font:400 17px "Fira Sans",system-ui,sans-serif}
+body.t .field input::placeholder{color:var(--mute);font-style:normal}
+body.t .field input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft);background:var(--bg)}
+body.t .drop{left:0;right:0;top:calc(100% + 4px);border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 30px rgba(10,20,35,.18)}
+body.t .drop li[aria-selected=true],body.t .drop li:hover{background:var(--accSoft)}
+body.t .pick{border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:none;transform:none;grid-template-columns:110px minmax(0,1fr)}
+body.t .pick h3{font:600 18px/1.25 var(--head)}
+
+body.t .btn{height:48px;border-radius:10px;border:1.5px solid light-dark(#b9c2cd,#3c4959);background:var(--bg);color:var(--ink);font:600 15px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+body.t .btn:hover{border-color:var(--ink);background:var(--bg)}
+body.t .btn.pri{background:var(--gold);border-color:var(--gold);color:var(--accInk)}
+body.t .btn.pri:hover{background:var(--goldHi);border-color:var(--goldHi);filter:none}
+body.t .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+body.t .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* wrong guesses */
+body.t .log{gap:6px}
+body.t .loglabel{font-size:14px;color:var(--mute);text-transform:none;letter-spacing:0;font-family:inherit}
+body.t .chip{font:500 14px "Fira Sans",system-ui,sans-serif;padding:4px 10px;border-radius:99px;border:0;background:light-dark(#fbe9e6,#3a2020);color:var(--bad)}
+body.t .chip.skip{background:var(--panel);color:var(--mute);font-style:normal}
+body.t .chip.win{background:light-dark(#e3f3e8,#173523);color:var(--ok)}
+body.t .chip+.chip::before{content:none}
+
+/* clues: a simple list, newest opening at the top of what's left */
+body.t .cluebox{padding-top:4px}
+body.t .hints{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+body.t .hint,body.t .hint.locked,body.t .hint.post{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 14px;align-items:baseline;padding:11px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;grid-column:auto}
+body.t .hint h3{display:block;font:500 14px/1.35 "Fira Sans",system-ui,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0}
+body.t .hint h3 span+span{display:block;font-size:13px;color:var(--bad);font-weight:500}
+body.t .hint h3 .nn{color:var(--ok)}
+body.t .hint .v{margin:0;font-size:16px}
+body.t .hint.locked .v,body.t .hint.locked .v::before{font:400 14px "Fira Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:light-dark(#9aa4b1,#5d6a7a);content:none}
+body.t .hint.locked h3::after{content:none}
+body.t .hint.locked .v{display:block}
+body.t .hint.new{animation:tnew 1.4s ease;border-color:var(--line)}
+@keyframes tnew{from{background:light-dark(#fff3cf,#3a3216)}}
+@media(max-width:400px){body.t .hint,body.t .hint.locked,body.t .hint.post{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- result of a round ---------- */
+body.t .end{border:0;border-radius:14px;background:light-dark(#fbefed,#2a1b1b);padding:20px;box-shadow:none;border-top:0}
+body.t .end.win{background:light-dark(#ebf6ee,#15281c)}
+body.t .end::before{content:none}
+body.t .end h3{font:800 24px/1.2 var(--head)}
+body.t .end p{color:light-dark(#46505c,#b7c0cb)}
+body.t .end a{color:var(--acc)}
+body.t .stamp{font:800 clamp(22px,4vw,30px)/1 var(--head);letter-spacing:.02em;text-transform:none;border:3px solid currentColor;border-radius:8px;background:light-dark(rgba(255,255,255,.85),rgba(15,20,27,.85));padding:8px 14px}
+body.t .stampbtn{font:500 14px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;text-decoration:underline}
+body.t .bonus,body.t .crowd,body.t .nextup{border-top:1px solid light-dark(rgba(0,0,0,.1),rgba(255,255,255,.1))}
+body.t .bonus h4,body.t .crowd h4,body.t .nextup h4{font:800 17px/1.3 var(--head);text-transform:none;letter-spacing:0}
+body.t .bopts button{border-radius:8px;font:600 14px "Fira Sans",system-ui,sans-serif;background:var(--bg);border:1.5px solid light-dark(#c9d0d8,#3c4959)}
+body.t .bopts button:hover:not([disabled]){border-color:var(--ink);color:var(--ink)}
+body.t .vbar{background:var(--mat)}
+body.t .vcol span,body.t .vcol b{font-family:inherit}
+/* up next: plain links */
+body.t .nus{gap:8px}
+body.t .end a.nu,body.t .nu{transform:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:none;padding:12px 14px;background-image:none}
+body.t .nu:nth-child(2){transform:none}
+body.t .nu:hover{transform:none;border-color:var(--mute)}
+body.t .nu small{font:500 13px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--mute);border:0;padding:0;margin:0}
+body.t .nu b{font:600 17px/1.3 var(--head)}
+body.t .nu i{font:600 14px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;font-style:normal;color:var(--acc)}
+
+/* ---------- dialogs, toasts, footer ---------- */
+body.t .modal{background:rgba(10,18,30,.55)}
+body.t .mbox{border-radius:16px;background:var(--bg)}
+body.t .mbox h2{font:800 28px/1.15 var(--head)}
+body.t .mbox h3{font:800 17px/1.3 var(--head);text-transform:none;letter-spacing:0;color:var(--ink)}
+body.t .mbox .modesx div,body.t .mbox .ex{background:var(--panel);border:0;border-radius:10px;box-shadow:none}
+body.t .mbox .modesx b{font:600 15px "Fira Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+body.t .toast{background:var(--ink);color:var(--bg);border-radius:12px;border:0}
+body.t .toast b{font:600 15px "Fira Sans",system-ui,sans-serif}
+body.t .toast b::before{content:"★ ";color:var(--gold)}
+body.t .toast span{opacity:.8;color:inherit}
+body.t .foot{max-width:1440px;padding:8px max(3vw,16px) 28px;font-style:normal}
+body.t .foot a{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){body.t .drawer,body.t.menu .drawer,body.t .tile{transition:none}}
+body.t .daynav{margin:0}
+body.t .end img{max-width:250px}
+@media(max-width:760px){body.t .modes,body.t .band .modes{width:100%}}

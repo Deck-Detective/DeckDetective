@@ -8,18 +8,18 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#123f3e">
+<meta name="theme-color" content="#22406a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=4">
-<link rel="stylesheet" href="css/casefile.css?v=1">
+<link rel="stylesheet" href="css/table.css?v=1">
 </head>
-<body class="cf">
-<p class="preview-note">Preview of the new case-file design · <a href="./">Back to the current design</a></p>
+<body class="t" data-mode="daily">
+<p class="preview-note">You're looking at the new design. <a href="./">Go back to the current one</a></p>
 <header class="band"><div class="top">
   <div class="ttl">
-    <button type="button" class="menubtn" id="menuBtn" aria-label="Games menu" aria-expanded="false" aria-controls="side"><span></span><i id="menuDot" hidden></i></button>
+    <button type="button" class="menubtn" id="menuBtn" aria-label="Games menu" aria-expanded="false" aria-controls="drawer"><span></span><i id="menuDot" hidden></i></button>
     <h1>Deck <span>Detective</span></h1>
     <p class="sub">Ten cards that show up far more in one commander's decks than anywhere else. Whose deck is it?</p>
   </div>
@@ -29,11 +29,15 @@
 </div></header>
 
 <div class="shell">
-<nav class="side" id="side" aria-label="Games"></nav>
+<div class="drawer" id="drawer"><nav class="side" id="side" aria-label="Games"></nav><nav class="drawlinks" aria-label="More"><a href="profile.html">Your profile</a><button type="button" id="helpBtn2">How to play</button></nav></div>
 <div class="scrim" id="scrim" hidden></div>
-<main>
-  <section class="desk">
-    <div>
+<main class="game">
+  <section class="mat" aria-labelledby="matTitle">
+    <h2 id="matTitle">Whose deck is it?</h2>
+    <p class="note" id="round">Loading…</p>
+    <div class="board"><ol class="grid" id="list"></ol></div>
+  </section>
+  <section class="panel">
       <div class="daynav" id="daynav" hidden>
         <button type="button" class="dnb" id="dayPrev" aria-label="Previous case">‹</button>
         <select id="daySel" aria-label="Choose a daily case"></select>
@@ -58,27 +62,20 @@
       <p class="diffmsg" id="diffmsg" hidden>Your new settings start with the next commander.</p>
       <div id="endBox"></div>
       <div class="guess" id="guessBox">
-        <label for="q"><span class="caseno" id="caseno"></span>Suspect</label>
+        <label for="q"><span class="caseno" id="caseno"></span>Name the commander</label>
         <div class="field">
           <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search commanders…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
-          <button class="btn" id="skip" type="button">Next hint</button>
+          <button class="btn" id="skip" type="button">Next clue</button>
         </div>
         <ul class="drop" id="drop" role="listbox" hidden></ul>
         <div class="pick" id="pick" hidden aria-live="polite"></div>
       </div>
       <div class="log" id="log" aria-live="polite"></div>
-    </div>
-    <div>
+    <div class="cluebox">
       <h2>Clues</h2>
-      <p class="note">Each wrong guess or skip opens the next clue. If the last one opens, you lose.</p>
+      <p class="note">A wrong guess or a skip opens the next clue. If all six open, the case goes cold.</p>
       <div class="hints" id="hints"></div>
     </div>
-  </section>
-
-  <section>
-    <h2>Evidence</h2>
-    <p class="note" id="round">Loading…</p>
-    <div class="board"><ol class="grid" id="list"></ol></div>
   </section>
 </main>
 </div>
@@ -110,7 +107,7 @@
       <li><b>Study the evidence.</b> Each card shows its <b>lift</b>: how many times more often it appears in this commander's decks than you'd expect. The higher the lift, the stronger the clue.
         <div class="ex" aria-hidden="true"><span>Example</span><b>44x</b><div class="bar"><i style="width:100%"></i></div><span>41% of decks</span></div></li>
       <li><b>Make a guess.</b> Search any commander, check its card, then press Submit.</li>
-      <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case goes cold and you lose.</li>
+      <li><b>Use the clues.</b> Each wrong guess, or pressing Next clue, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case goes cold and you lose.</li>
     </ol>
     <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>N</kbd> next hint, <kbd>←</kbd> <kbd>→</kbd> past cases, <kbd>D</kbd> Daily, <kbd>I</kbd> Infinite, <kbd>S</kbd> Survival.</p>
     <h3>Three ways to play</h3>
@@ -195,7 +192,7 @@ async function loadData(){
     if(!Object.keys(SCHED).length)throw new Error("empty schedule");
   }catch(e){await loadPool()} /* no daily.json yet: fall back to the full list */
 }
-const HINTS=["Color identity","Mana cost","Set · Year","Type line","Rules text","Card details"];
+const HINTS=["Color identity","Mana cost","Set and year","Type line","Rules text","Card details"];
 const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
 
 
@@ -215,10 +212,10 @@ let mode=hashMode(),viewDay=null,G=null,infCount=0,order=[],idx=-1;
 const games={days:{},infinite:null,survival:null};
 
 function drawStats(){
-  if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="cap">Survival stats <span class="more">· profile ›</span></div><div class="nums">`+[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
+  if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="nums">`+[["current run",v.run],["best run",v.best],["runs",v.runs],["solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
   const s=mode==="daily"?S.day:S.inf;
-  $("stats").innerHTML=`<div class="cap">${mode==="daily"?"Daily":"Infinite"} stats <span class="more">· profile ›</span></div><div class="nums">`+[["Played",s.played],["Win rate",s.played?Math.round(s.won/s.played*100)+"%":"–"],["Streak",s.streak],["Best",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
-function drawModes(){document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
+  $("stats").innerHTML=`<div class="nums">`+[["played",s.played],["won",s.played?Math.round(s.won/s.played*100)+"%":"–"],["streak",s.streak],["best streak",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
+function drawModes(){document.body.dataset.mode=mode;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
 function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null}}
 function startDaily(d){
@@ -367,7 +364,7 @@ function hintBody(k){
 function drawHints(fresh){
   $("hints").innerHTML=HINTS.map((h,k)=>{const open=G.card&&(k<G.stage||G.done),post=G.done&&k>=G.stage;
     return `<div class="hint ${k>=4?"wide":""} ${open?"":"locked"} ${post?"post":""} ${open&&k===fresh?"new":""}"><h3><span>${h}</span>${post?`<span class="nn">Not needed</span>`:k===5&&!G.done?"<span>Ends the case</span>":k===5&&!G.win?"<span>Opened last</span>":""}</h3><div class="v">${open?hintBody(k):k===0&&!G.card?"Loading card data…":"Locked"}</div></div>`}).join("");
-  const sk=$("skip");clearTimeout(giveUpTimer);sk.classList.remove("danger");sk.textContent=G.stage>=5?"Give up":"Next hint";sk.disabled=!G.card||G.done;
+  const sk=$("skip");clearTimeout(giveUpTimer);sk.classList.remove("danger");sk.textContent=G.stage>=5?"Give up":"Next clue";sk.disabled=!G.card||G.done;
 }
 function drawLog(){
   const chips=G.log.map(l=>l?`<span class="chip">${esc(l)}</span>`:`<span class="chip skip">skipped</span>`);
@@ -505,7 +502,7 @@ const srch=attachSearch($("q"),$("drop"),c=>choose(c));
 const closeDrop=()=>srch.close();
 /* Next hint; on the last clue it becomes Give up, which asks once before ending the round */
 let giveUpTimer=0;
-function resetGiveUp(){clearTimeout(giveUpTimer);const b=$("skip");b.classList.remove("danger");if(G)b.textContent=G.stage>=5?"Give up":"Next hint"}
+function resetGiveUp(){clearTimeout(giveUpTimer);const b=$("skip");b.classList.remove("danger");if(G)b.textContent=G.stage>=5?"Give up":"Next clue"}
 function nextHint(){
   if(!(G&&G.card&&!G.done))return;
   const b=$("skip");
@@ -580,19 +577,19 @@ loadData().then(()=>{if(UPDATED)$("upd").textContent=`, updated ${UPDATED}`;toda
 </script>
 <script>
 /* Games menu: a drawer that slides in from the left */
-(()=>{const btn=$("menuBtn"),side=$("side"),scrim=$("scrim"),body=document.body;
+(()=>{const btn=$("menuBtn"),side=$("drawer"),scrim=$("scrim"),body=document.body;
   const isOpen=()=>body.classList.contains("menu");
   function setMenu(on){if(on===isOpen())return;body.classList.toggle("menu",on);btn.setAttribute("aria-expanded",on);scrim.hidden=!on;
     if(on){const f=side.querySelector(".sg.on")||side.querySelector("a");f&&setTimeout(()=>f.focus(),60)}else btn.focus()}
   btn.onclick=()=>setMenu(!isOpen());scrim.onclick=()=>setMenu(false);
   document.addEventListener("keydown",e=>{if(!isOpen())return;
     if(e.key==="Escape"){e.stopImmediatePropagation();setMenu(false)}
-    else if(e.key==="Tab"){const a=[...side.querySelectorAll("a")];if(!a.length)return;const i=a.indexOf(document.activeElement);
+    else if(e.key==="Tab"){const a=[...side.querySelectorAll("a,button")];if(!a.length)return;const i=a.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&i===a.length-1){e.preventDefault();a[0].focus()}}},true);
-  side.addEventListener("click",e=>{const a=e.target.closest("a.sg.on");if(a){e.preventDefault();setMenu(false)}});
+  side.addEventListener("click",e=>{const a=e.target.closest("a.sg.on");if(a){e.preventDefault();setMenu(false)}if(e.target.id==="helpBtn2"){setMenu(false);$("helpBtn").click()}});
   /* a dot on the button when another game's daily is still waiting */
-  const dot=()=>{$("menuDot").hidden=!side.querySelector(".sg:not(.on) .st.todo")};
-  new MutationObserver(dot).observe(side,{childList:true});dot();
+  const dot=()=>{$("menuDot").hidden=!$("side").querySelector(".sg:not(.on) .st.todo")};
+  new MutationObserver(dot).observe($("side"),{childList:true});dot();
 })();
 </script>
 </body>
