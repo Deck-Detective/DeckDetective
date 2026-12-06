@@ -22,7 +22,7 @@
 //
 // Data written:  daily.json   lineup: { v: 2, daily: { day: entry }, history: [[day, card]] }
 //                commanders.json  lineup: [entry, ...]  (the Endless pool)
-//   entry: { card, a: [[commander, EDHREC slug, decks running the card, % of that commander's decks], ...] },
+//   entry: { card, slug (its EDHREC page), a: [[commander, EDHREC slug, decks running the card, % of that commander's decks], ...] },
 //   suspects in ranked order.
 //
 // Run by build-commanders.mjs every week. Can also be run on its own from the repo folder to refill the daily
@@ -79,7 +79,7 @@ export function candidates(tally, ban) {
 const pct = (x) => { const p = x * 100; return p >= 10 ? Math.round(p) : Math.round(p * 10) / 10; };
 
 // Step 2 and 3: a card's EDHREC page -> a puzzle entry, or null if it doesn't make a good one.
-export function puzzleFromCardPage(card, page) {
+export function puzzleFromCardPage(card, page, slug) {
   const list = page?.container?.json_dict?.cardlists?.find((l) => l.tag === "topcommanders");
   const rows = (list?.cardviews || [])
     .filter((c) => c?.name && c.potential_decks && c.num_decks >= LINEUP.MIN_WITH)
@@ -88,7 +88,7 @@ export function puzzleFromCardPage(card, page) {
     .sort((a, b) => b.adj - a.adj)
     .slice(0, LINEUP.MAX);
   if (rows.length < LINEUP.MIN || Math.max(...rows.map((r) => r.share)) < LINEUP.TOP_SHARE) return null;
-  return { card, a: rows.map((r) => [r.n, r.s, r.with, pct(r.share)]) };
+  return { card, ...(slug ? { slug } : {}), a: rows.map((r) => [r.n, r.s, r.with, pct(r.share)]) };
 }
 
 // Fetch card pages for the candidates and return the pool of good puzzles.
@@ -100,7 +100,7 @@ export async function buildPool(tally, { getJSON, sleep, log = console.log }) {
   for (const [i, c] of list.entries()) {
     try {
       const page = await getJSON(`https://json.edhrec.com/pages/cards/${c.slug}.json`);
-      const p = page && puzzleFromCardPage(c.card, page);
+      const p = page && puzzleFromCardPage(c.card, page, c.slug);
       if (p) pool.push(p);
     } catch (e) {
       log(`✗ ${c.card}: ${e.message}`);
@@ -133,7 +133,7 @@ export function buildLineup(pool, prev, today, first = 0) {
     let i = bag.length - 1;
     while (i > 0 && top(bag[i]) === top(daily[d - 1])) i--;
     const e = bag.splice(i, 1)[0];
-    daily[d] = { card: e.card, a: e.a };
+    daily[d] = { card: e.card, ...(e.slug ? { slug: e.slug } : {}), a: e.a };
     history.push([d, e.card]);
     added++;
   }

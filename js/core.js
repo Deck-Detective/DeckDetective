@@ -35,7 +35,7 @@ const cleanScore=o=>{const r=blankScore();for(const k of ["played","found","tota
   if(o&&Array.isArray(o.dist))r.dist=r.dist.map((_,i)=>Math.max(0,num(o.dist[i])));return r};
 const cleanLCase=o=>o&&typeof o==="object"?{f:Array.isArray(o.f)?o.f.slice(0,20).map(x=>String(x).slice(0,120)):[],m:Array.isArray(o.m)?o.m.slice(0,3).map(x=>String(x).slice(0,120)):[],done:!!o.done,onDay:!!o.onDay,q:typeof o.q==="string"?o.q.replace(/[^hm]/g,"").slice(0,20):""}:null;
 const cleanLC=o=>{const r={};if(o&&typeof o==="object")for(const k of Object.keys(o).slice(-400)){const d=num(k);if(d<0||String(d)!==k)continue;const v=cleanLCase(o[k]);if(v)r[d]=v}return r};
-const CNT_KEYS=["v","solved","noClue","quick","clutch","deep","hard","lbest","lbig","lprime","lbottom","cdlone","cdfinal"]; /* lbottom: found the last-ranked suspect; cdlone: daily picks that under 25% of players made; cdfinal: Free play finals decided */ /* l…: Suspect Lineup (most found in one lineup, largest perfect lineup, first find was the top suspect) */
+const CNT_KEYS=["v","solved","noClue","quick","clutch","deep","hard","lbest","lbig","lprime","lbottom","cdlone","cdfinal","v2","infPlayed","infWon","survRun","survBest","survSolved","survRuns"]; /* inf…/surv…: Infinite and Survival progress for achievements, which leave out color-filtered rounds */ /* lbottom: found the last-ranked suspect; cdlone: daily picks that under 25% of players made; cdfinal: Free play finals decided */ /* l…: Suspect Lineup (most found in one lineup, largest perfect lineup, first find was the top suspect) */
 const cleanCnt=o=>{const r={ids:[]};for(const k of CNT_KEYS)r[k]=Math.max(0,num(o&&o[k]));
   if(o&&Array.isArray(o.ids))r.ids=[...new Set(o.ids.map(x=>x==="C"?"C":normCF(x)||"C"))].slice(0,32);
   for(const k of SECRET_KEYS)if(o&&o[k])r[k]=num(o[k]);return r};
@@ -151,12 +151,12 @@ const ACH=[
   {id:"streak",name:"On the case",group:"Deck Detective: Daily",tiers:[3,7,30,100],metric:()=>S.day.best,goal:n=>`Reach a daily streak of ${n}.`},
   {id:"cold",name:"Reopened cases",group:"Deck Detective: Daily",tiers:[5,25,100,250],metric:coldSolves,goal:n=>`Solve ${plural(n,"past daily case")}.`},
   {id:"bonus",name:"Extra credit",group:"Deck Detective: Daily",tiers:[1,10,50,150],metric:perfectBonus,goal:n=>`Get a perfect bonus round ${n===1?"once":plural(n,"time")}.`},
-  {id:"infinite",name:"Regular",group:"Deck Detective: Infinite",tiers:[10,50,250,1000],metric:()=>S.inf.won,goal:n=>`Solve ${plural(n,"Infinite case")}.`},
+  {id:"infinite",name:"Regular",group:"Deck Detective: Infinite",tiers:[10,50,250,1000],metric:()=>S.cnt.infWon,goal:n=>`Solve ${plural(n,"Infinite case")}.`},
   {id:"hard",name:"Hard-boiled",group:"Deck Detective: Infinite",tiers:[5,25,100,500],metric:()=>S.cnt.hard,goal:n=>`Solve ${plural(n,"case")} on Hard.`},
-  {id:"marathon",name:"Marathon",group:"Deck Detective: Infinite",tiers:[25,100,500,2000],metric:()=>S.inf.played,goal:n=>`Play ${plural(n,"Infinite case")}.`},
-  {id:"survival",name:"Survivor",group:"Deck Detective: Survival",tiers:[5,15,30,50],metric:()=>S.surv.best,goal:n=>`Solve ${n} in a row in one Survival run.`},
-  {id:"endure",name:"Endurance",group:"Deck Detective: Survival",tiers:[25,100,500,1000],metric:()=>S.surv.solved,goal:n=>`Solve ${plural(n,"case")} in Survival.`},
-  {id:"seasoned",name:"Seasoned",group:"Deck Detective: Survival",tiers:[5,25,100,250],metric:()=>S.surv.runs,goal:n=>`Finish ${plural(n,"Survival run")}.`},
+  {id:"marathon",name:"Marathon",group:"Deck Detective: Infinite",tiers:[25,100,500,2000],metric:()=>S.cnt.infPlayed,goal:n=>`Play ${plural(n,"Infinite case")}.`},
+  {id:"survival",name:"Survivor",group:"Deck Detective: Survival",tiers:[5,15,30,50],metric:()=>S.cnt.survBest,goal:n=>`Solve ${n} in a row in one Survival run.`},
+  {id:"endure",name:"Endurance",group:"Deck Detective: Survival",tiers:[25,100,500,1000],metric:()=>S.cnt.survSolved,goal:n=>`Solve ${plural(n,"case")} in Survival.`},
+  {id:"seasoned",name:"Seasoned",group:"Deck Detective: Survival",tiers:[5,25,100,250],metric:()=>S.cnt.survRuns,goal:n=>`Finish ${plural(n,"Survival run")}.`},
   {id:"solved",name:"Case closed",group:"Deck Detective: any mode",tiers:[25,100,500,1000],metric:()=>S.cnt.solved,goal:n=>`Solve ${plural(n,"case")} in any mode.`},
   {id:"sharp",name:"Sharp eye",group:"Deck Detective: any mode",tiers:[1,10,50,200],metric:()=>S.cnt.noClue,goal:n=>`Solve ${plural(n,"case")} with no clues open.`},
   {id:"quick",name:"Quick study",group:"Deck Detective: any mode",tiers:[10,50,200,500],metric:()=>S.cnt.quick,goal:n=>`Solve ${plural(n,"case")} with one clue or fewer.`},
@@ -205,9 +205,22 @@ function seedCounters(){
   c.solved=Math.max(c.solved,S.day.won+S.inf.won+S.surv.solved+coldSolves());
   c.noClue=Math.max(c.noClue,d[0]+i[0],b.sharp?1:0);c.quick=Math.max(c.quick,d[0]+d[1]+i[0]+i[1]);c.clutch=Math.max(c.clutch,d[5]+i[5]);
   c.deep=Math.max(c.deep,b.deep?1:0);c.v=1}
-/* Record a finished case. r: {mode, win, stage (clues open), ci (color identity letters), pos (popularity rank), diff, daily: solved today's daily} */
+/* One-time (December 2026): Infinite and Survival achievements moved to their own counters, which leave out
+   color-filtered rounds. Progress made before that carries over from the stats. */
+function seedModeCounters(){
+  const c=S.cnt;if(c.v2)return;
+  c.infPlayed=Math.max(c.infPlayed,S.inf.played);c.infWon=Math.max(c.infWon,S.inf.won);
+  c.survRun=Math.max(c.survRun,S.surv.run);c.survBest=Math.max(c.survBest,S.surv.best);c.survSolved=Math.max(c.survSolved,S.surv.solved);c.survRuns=Math.max(c.survRuns,S.surv.runs);c.v2=1}
+/* Record a finished case. r: {mode, win, stage (clues open), ci (color identity letters), pos (popularity rank), diff, cf (color filter), daily: solved today's daily}
+   Achievement rules for Infinite and Survival: rounds with a color filter are practice and earn nothing (a filtered
+   round also ends the Survival run counted for achievements). Easy counts toward the mode's own achievements
+   (Infinite, Survival) but not the "any mode" ones, color identities or secrets. The Daily always counts. */
 function noteResult(r){
-  if(!r.win)return;const c=S.cnt;c.solved++;
+  seedModeCounters();const c=S.cnt,daily=r.mode==="daily";
+  if(!daily&&r.cf){if(r.mode==="survival")c.survRun=0;return}
+  if(r.mode==="infinite"){c.infPlayed++;if(r.win)c.infWon++}
+  if(r.mode==="survival"){if(r.win){c.survRun++;c.survSolved++;c.survBest=Math.max(c.survBest,c.survRun)}else{c.survRuns++;c.survRun=0}}
+  if(!r.win||!daily&&r.diff==="easy")return;c.solved++;
   if(r.stage===0)c.noClue++;if(r.stage<=1)c.quick++;if(r.stage>=5)c.clutch++;
   if(r.pos>1000)c.deep++;if(r.mode!=="daily"&&r.diff==="hard")c.hard++;
   const ci=normCF((r.ci||[]).join(""))||"C";if(!c.ids.includes(ci))c.ids.push(ci);
@@ -224,7 +237,7 @@ function noteLineup(r){
   if(r.seq&&r.seq.startsWith("hhh")&&!c.lucky)c.lucky=today+1}
 /* Award any tiers reached. Returns the new ones as [{name, tier label, goal}] for the page to announce. */
 function checkAchievements(){
-  seedCounters();const fresh=[];
+  seedCounters();seedModeCounters();const fresh=[];
   for(const a of ACH){const got=S.ach[a.id]||[null,null,null,null],t=achTier(a);
     for(let k=0;k<t;k++)if(got[k]==null){got[k]=today+1;fresh.push({name:a.name,tier:TIERS[k],goal:a.goal(a.tiers[k])})}
     if(t)S.ach[a.id]=got}
@@ -239,6 +252,8 @@ function announce(fresh){
 
 /* ---------- Scryfall: card data, images and mana symbols ---------- */
 const API="https://api.scryfall.com";
+/* EDHREC page slug for a card name, the way EDHREC writes them: front face only, lower case, accents and punctuation dropped */
+const edhrecSlug=n=>String(n||"").split(" // ")[0].replace(/Æ/g,"Ae").replace(/æ/g,"ae").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['’`".,:!?()]/g,"").replace(/&/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 const symUrl=t=>"https://svgs.scryfall.io/card-symbols/"+encodeURIComponent(t.replace(/\//g,""))+".svg";
 const syms=s=>esc(s).replace(/\{([^}]+)\}/g,(m,t)=>`<img class="ms" src="${symUrl(t)}" alt="{${esc(t)}}">`);
 const face=c=>c&&c.card_faces&&!c.image_uris?c.card_faces[0]:c;

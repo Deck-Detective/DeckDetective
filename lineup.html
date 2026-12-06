@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=3">
+<link rel="stylesheet" href="css/table.css?v=6">
 </head>
 <body class="t" data-mode="lineup">
 <header class="band"><div class="top">
@@ -56,6 +56,7 @@
       <figure class="lcard">
         <button type="button" class="lzoom" id="cardBtn" aria-label="Enlarge the evidence card"><img id="cardImg" alt=""></button>
         <figcaption>Evidence: <b id="cardName">…</b></figcaption>
+        <a class="btn ledh" id="cardEdh" href="https://edhrec.com" target="_blank" rel="noopener" hidden>View on EDHREC</a>
       </figure>
   </section>
 </main>
@@ -98,7 +99,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=10"></script>
+<script src="js/core.js?v=12"></script>
 <script>
 {
 /* ---- Suspect Lineup ----
@@ -121,7 +122,7 @@ async function loadPool(){
 
 /* ---- rounds ---- */
 function newRound(m,e,day){
-  const g={mode:m,day,card:e.card,a:e.a,found:[],miss:[],seq:"",done:false};
+  const g={mode:m,day,card:e.card,slug:e.slug||"",a:e.a,found:[],miss:[],seq:"",done:false};
   if(m==="lineup"){const c=S.lc[day];if(c){g.found=c.f.filter(n=>e.a.some(x=>x[0]===n));g.miss=c.m.slice(0,STRIKES);g.seq=c.q||"";g.done=c.done}}
   return g}
 function persist(){if(G.mode!=="lineup")return;const o=S.lc[G.day]||{};S.lc[G.day]={f:G.found.slice(),m:G.miss.slice(),q:G.seq,done:G.done,onDay:!!o.onDay||G.done&&G.day===today};save()}
@@ -181,6 +182,8 @@ function drawProgress(){
   const m=$("misses");m.hidden=!G.miss.length;m.innerHTML=G.miss.length?`<span class="loglabel">Not in the lineup:</span>${G.miss.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}`:""}
 function render(){
   drawStats();drawDayNav();drawNav("lineup");
+  /* the card's EDHREC page lists its top commanders, so the link only appears once the round is over */
+  const edh=$("cardEdh");edh.hidden=!(G&&G.done);if(G)edh.href="https://edhrec.com/cards/"+(G.slug||edhrecSlug(G.card));
   if(!G){$("guessBox").hidden=true;$("endBox").innerHTML="";$("slots").innerHTML="";return}
   $("caseno").textContent=G.mode==="lineup"?`Daily lineup #${G.day+1}${G.day===today?"":" · "+shortDate(G.day)}`:`Endless · card ${rec("endless").played+(G.done?0:1)}`;
   $("guessBox").hidden=G.done;resetDone();

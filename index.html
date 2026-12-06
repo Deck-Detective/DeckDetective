@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=3">
+<link rel="stylesheet" href="css/table.css?v=6">
 </head>
 <body class="t" data-mode="daily">
 <header class="band"><div class="top">
@@ -55,6 +55,7 @@
         <button type="button" class="any" data-c="">Any</button>
         <span class="cfname" id="cfname"></span>
       </div>
+      <p class="achnote" id="achnote" hidden></p>
       <p class="diffmsg" id="diffmsg" hidden>Your new settings start with the next commander.</p>
       <div id="endBox"></div>
       <div class="guess" id="guessBox">
@@ -116,7 +117,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=10"></script>
+<script src="js/core.js?v=12"></script>
 <script>
 {
 const FALLBACK=[
@@ -213,7 +214,8 @@ function drawStats(){
   $("stats").innerHTML=`<div class="nums">`+[["played",s.played],["won",s.played?Math.round(s.won/s.played*100)+"%":"–"],["streak",s.streak],["best streak",s.best]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
 function drawModes(){document.body.dataset.mode=mode;document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===mode)))}
 
-function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null}}
+/* diffAt / cfAt: the settings the round was dealt with (changing them mid-round only applies to the next commander) */
+function newGame(m,p){return {mode:m,p,day:today,stage:0,card:null,done:false,win:false,guessed:new Set(),log:[],art:{},artPending:true,err:null,diffAt:diff(),cfAt:S.cf}}
 function startDaily(d){
   const g=newGame("daily",dailyPick(d));g.day=d;
   const saved=d===today?(S.d&&S.d.day===today?S.d:null):S.arch[d];
@@ -225,6 +227,9 @@ function drawDayNav(){
   $("cfname").textContent=cfName(S.cf);
   document.querySelectorAll("#diffnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.d===diff())));
   if(mode==="daily")$("diffmsg").hidden=true;
+  /* which achievements these settings can earn (rules in noteResult, js/core.js) */
+  const an=$("achnote");an.hidden=mode==="daily"||!S.cf&&diff()!=="easy";
+  an.textContent=S.cf?"Color filter on: practice only. These rounds count in your stats but don't earn achievements.":"Easy counts toward Infinite and Survival achievements, but not the \"any mode\" ones, color identities or secrets. Play Normal or Hard for those.";
   const nav=$("daynav");nav.hidden=mode!=="daily";if(mode!=="daily")return;
   const sel=$("daySel");let h="";for(let d=today;d>=0;d--)h+=`<option value="${d}">Case #${d+1} · ${esc(shortDate(d))}${d===today?" (today)":""}${caseState(d)}</option>`;
   sel.innerHTML=h;sel.value=String(viewDay);
@@ -265,7 +270,7 @@ function setMode(m){
   const needPool=m!=="daily"?!games[m]:!games.days[viewDay]&&!SCHED[viewDay];
   if(needPool&&!POOL_READY){ /* full list not loaded yet: show placeholders while it downloads */
     drawDayNav();$("caseno").textContent="";$("round").textContent="Loading commanders…";
-    $("endBox").innerHTML="";$("guessBox").hidden=false;$("log").innerHTML="";drawSkeleton();$("hints").innerHTML="";$("skip").disabled=true;
+    $("endBox").innerHTML="";setDone(false);$("guessBox").hidden=false;$("log").innerHTML="";drawSkeleton();$("hints").innerHTML="";$("skip").disabled=true;
     loadPool().then(()=>{if(mode===m)setMode(m)});return;
   }
   if(m==="daily"){G=games.days[viewDay]||startDaily(viewDay)}
@@ -278,7 +283,7 @@ function setMode(m){
 }
 function render(){
   $("q").value="";closeDrop();clearPick();
-  if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
+  if(G.empty){$("caseno").textContent="";$("round").textContent=`No ${DIFFS[diff()].label} commanders are ${cfName(S.cf)}. Try another color or a harder difficulty.`;$("endBox").innerHTML="";setDone(false);$("guessBox").hidden=true;$("log").innerHTML="";$("list").innerHTML="";$("hints").innerHTML="";return}
   const past=G.mode==="daily"&&G.day!==today;
   $("caseno").textContent=G.mode==="daily"?`${past?"Past":"Daily"} case #${G.day+1}`:G.mode==="survival"?`Survival · case ${S.surv.run+(G.done&&G.win?0:1)}`:`Infinite · case ${infCount}`;
   $("round").textContent=G.mode==="daily"
@@ -286,7 +291,7 @@ function render(){
     :G.mode==="survival"?`Survival: keep solving until you lose one. ${S.surv.run?`${S.surv.run} solved in a row so far`:"A new run"}${S.surv.best?` (best run: ${S.surv.best})`:""}. ${DIFFS[diff()].label}${S.cf?`, ${cfName(S.cf)}`:""} commanders, ${playPool().length.toLocaleString("en-US")} to draw from. Lift is how many times more often each card appears in this commander's decks than you'd expect.`
     :`Infinite mode, ${DIFFS[diff()].label.toLowerCase()}${S.cf?`, ${cfName(S.cf)}`:""}: random picks from ${S.cf?`the ${playPool().length.toLocaleString("en-US")} ${cfName(S.cf)} commanders among`:""} the ${diffPool().length.toLocaleString("en-US")} most-played commanders, as many as you like (today's daily never comes up here). Lift is how many times more often each card appears in this commander's decks than you'd expect.`;
   drawList();drawHints();drawLog();
-  if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";$("guessBox").hidden=false}
+  if(G.done&&G.card)renderEnd();else{$("endBox").innerHTML="";setDone(false);$("guessBox").hidden=false}
 }
 /* Earliest paper printing (Scryfall's not:reprint), skipping promos when a regular printing exists */
 async function firstPrint(name){
@@ -401,7 +406,7 @@ function guess(c){
 function finish(win){
   G.done=true;G.win=win;
   if(G.mode==="daily"&&G.day===today)G.onDay=true;
-  noteResult({mode:G.mode,win,stage:G.stage,ci:G.card&&G.card.color_identity,pos:winPos(G),diff:diff(),daily:G.mode==="daily"&&G.day===today,wrong:G.log.filter(x=>x!=null).length});
+  noteResult({mode:G.mode,win,stage:G.stage,ci:G.card&&G.card.color_identity,pos:winPos(G),diff:G.diffAt||diff(),cf:G.mode==="daily"?"":(G.cfAt??S.cf),daily:G.mode==="daily"&&G.day===today,wrong:G.log.filter(x=>x!=null).length});
   if(G.mode==="daily"&&G.day!==today){persist();save();renderEnd();drawHints();drawLog();announce(checkAchievements());return} /* past cases don't touch stats */
   if(G.mode==="survival"){const v=S.surv;
     if(win){v.run++;v.solved++;v.best=Math.max(v.best,v.run);G.runNow=v.run}
@@ -473,10 +478,12 @@ function answerBonus(k,i){
   drawHints();if(bonusDone(G))announce(checkAchievements());
 }
 document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[data-q]");if(b&&G)answerBonus(b.dataset.q,Number(b.dataset.i))});
+/* A finished case widens the case panel across the page (the evidence moves below it), so the answer, the clues and the results all fit near the top */
+const setDone=on=>document.querySelector("main.game").classList.toggle("done",!!on);
 function renderEnd(){
-  $("guessBox").hidden=true;
+  $("guessBox").hidden=true;setDone(true);
   const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Cold case"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out and the trail has gone cold."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${nextUpHTML(G.mode)}</div></div>`;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div class="endmain"><h3>${G.win?"Solved":"Cold case"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out and the trail has gone cold."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}</div><div class="endside">${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${nextUpHTML(G.mode)}</div></div>`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;

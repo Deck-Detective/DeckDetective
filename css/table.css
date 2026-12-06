@@ -323,3 +323,37 @@ body.t .matflash{display:none;text-align:center;margin-top:12px;color:var(--matI
 body.t .matflash.good{color:var(--matInk)}
 body.t .taste[hidden]{display:none}
 @media(max-width:980px){body.t .matflash{display:block}body.t .dprog .dflash{display:none}}
+body.t .ledh{margin-top:4px;height:40px;background:transparent;color:var(--matInk);border-color:rgba(255,255,255,.4)}
+body.t .ledh:hover{background:rgba(255,255,255,.08);border-color:var(--matInk)}
+body.t .ledh[hidden]{display:none}
+body.t .mside a{color:inherit;text-decoration:none;min-width:0;overflow:hidden}
+body.t .mside a:hover b{text-decoration:underline}
+body.t .mside a:focus-visible{outline:2px solid var(--gold);border-radius:3px}
+body.t .champ a{color:inherit}
+body.t .achnote{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
+body.t .achnote[hidden]{display:none}
+
+/* ---------- Deck Detective, a finished case: the case panel takes the full width, the evidence moves below ---------- */
+@media(min-width:981px){
+  body.t main.game.done{grid-template-columns:minmax(0,1fr);grid-template-areas:"panel" "mat"}
+  body.t main.game.done .daynav{max-width:560px}
+  body.t .done .end{grid-template-columns:minmax(200px,260px) minmax(0,1fr);column-gap:32px;align-items:start;grid-template-rows:auto 1fr;row-gap:8px;padding:24px}
+  body.t .done .hint:last-child{grid-column:1/-1}
+  body.t .done .hint:last-child .det{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 24px}
+  body.t .done .hint:last-child .det>div{margin:0}
+  body.t .done .end .evid{grid-column:1;grid-row:1;width:100%}
+  body.t .done .end .stampbtn{grid-column:1;grid-row:2;justify-self:center}
+  body.t .done .end .endmain{grid-column:2;grid-row:1/span 2}
+  body.t .done .end .endside{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  body.t .done .end .endside .crowd,body.t .done .end .endside .nextup{grid-column:auto;margin-top:0}
+  body.t .done .end .endside .crowd[hidden]{display:none}
+  body.t .done .end .endside .crowd[hidden]+.nextup{grid-column:1/-1}
+  body.t .done .hints{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));column-gap:32px}
+}
+@media(min-width:1180px){
+  body.t .done .end{grid-template-columns:minmax(200px,260px) minmax(0,1.2fr) minmax(0,1fr)}
+  body.t .done .end .endside{grid-column:3;grid-row:1/span 2;grid-template-columns:minmax(0,1fr)}
+  body.t .done .end .endside .crowd[hidden]+.nextup{grid-column:auto}
+  body.t .done .end .endside .nextup{border-top:0;padding-top:0}
+  body.t .done .end .endside .crowd:not([hidden])+.nextup{border-top:1px solid light-dark(rgba(0,0,0,.1),rgba(255,255,255,.1));padding-top:16px;margin-top:16px}
+}

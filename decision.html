@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=3">
+<link rel="stylesheet" href="css/table.css?v=6">
 </head>
 <body class="t" data-mode="decide">
 <header class="band"><div class="top">
@@ -99,7 +99,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=10"></script>
+<script src="js/core.js?v=12"></script>
 <script>
 {
 /* ---- Command Decision ----
@@ -270,9 +270,9 @@ function renderEnd(){
   const v=VOTES[G.day],past=G.day!==today;
   const rows=G.pairs.map((pr,i)=>{const x=G.p[i],y=v&&v[i],t=y?y[0]+y[1]:0;
     return `<li class="mrow${x===-1?" sk":""}">${pr.map((c,k)=>{const pct=t?Math.round(y[k]/t*100):null;
-      return `<span class="mside${x===k?" me":""}"><b>${esc(c.n)}</b>${pct!=null?`<span class="mbar"><i style="width:${pct}%"></i></span><small>${pct}%</small>`:""}</span>`}).join(`<span class="mvs">vs</span>`)}</li>`}).join("");
+      return `<span class="mside${x===k?" me":""}"><a href="https://edhrec.com/commanders/${esc(c.s)}" target="_blank" rel="noopener"><b>${esc(c.n)}</b></a>${pct!=null?`<span class="mbar"><i style="width:${pct}%"></i></span><small>${pct}%</small>`:""}</span>`}).join(`<span class="mvs">vs</span>`)}</li>`}).join("");
   $("endBox").innerHTML=`<div class="end win"><div><h3>${past?`Daily #${G.day+1}, decided`:"Today's ten, decided"}</h3>
-    <p>${v?"Your picks are marked on the mat, with how everyone voted.":"Your picks are marked on the mat. Votes will show there when they can be loaded."}</p>
+    <p>${v?"Your picks are marked on the mat, with how everyone voted.":"Your picks are marked on the mat. Votes will show there when they can be loaded."} Tap any commander there to open its EDHREC page.</p>
     ${past?`<p class="cd">Past dailies don't count as votes or toward your stats.</p>`:`<p class="cd">New matchups in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`}
     <div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's matchups</button>`:""}<button class="btn${past?"":" pri"}" id="toFree" type="button">Keep picking in Free play</button><button class="btn" id="share" type="button">Share result</button></div>
     ${nextUpHTML("decide")}</div></div>`;
@@ -287,7 +287,7 @@ function renderResults(){
   S.cd.recs=recs.map(c=>[c.n,c.s,why(c)]);save();
   loadCards(recs).then(()=>{if(F&&F.showResults)document.querySelectorAll(".rec img[data-n]").forEach(im=>{const s=img(cardFor(im.dataset.n),"art_crop");if(s)im.src=s})});
   $("endBox").innerHTML=`<div class="end win"><div><h3>Your results</h3><p>${esc(sum.sentence)}</p>
-    ${ch?`<p class="champ">Your champion: <b>${esc(ch.n)}</b>, picked ${plural(ch.picked,"time")}.</p>`:""}
+    ${ch?`<p class="champ">Your champion: <a href="https://edhrec.com/commanders/${esc(ch.s)}" target="_blank" rel="noopener"><b>${esc(ch.n)}</b></a>, picked ${plural(ch.picked,"time")}.</p>`:""}
     <h4>Commanders to build</h4><ol class="recs">${recs.map(c=>{const a=img(cardFor(c.n),"art_crop");
       return `<li class="rec"><a href="https://edhrec.com/commanders/${esc(c.s)}" target="_blank" rel="noopener"><span class="rth"><img ${a?`src="${esc(a)}"`:""} data-n="${esc(c.n)}" alt="" loading="lazy"></span><span><b>${esc(c.n)}</b><small>${esc(why(c))}${S.cd.r[c.s]?"":" · new to you"}</small></span></a></li>`}).join("")}</ol>
     <div class="acts"><button class="btn pri" id="keepGoing" type="button">Keep picking</button><button class="btn" id="share" type="button">Share result</button></div>
