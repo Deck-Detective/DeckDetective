@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="stylesheet" href="css/site.css?v=4">
 <style>
 /* Profile page: built on the game's styles (css/site.css); only what's new here */
 .top.ptop{grid-template-areas:"ttl hacts"}
@@ -55,8 +55,20 @@
 .ach .bar i{background:var(--nc,var(--acc))}
 .ach.secret .medal{background:#5b4a8a}.ach.secret{border-color:color-mix(in srgb,#5b4a8a 50%,transparent)}
 .ach.secret.none .medal{background:transparent}
+/* color identity collection */
+.cisub{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 8px}
+.cisub:first-of-type{margin-top:0}
+.cis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.ci{display:grid;gap:4px;align-content:start;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
+.ci .pp{display:flex;gap:2px;min-height:18px}.ci .pp .ms{width:18px;height:18px;margin:0}
+.ci b{font-size:14px;line-height:1.3}.ci small{font-size:12px;color:var(--mute)}
+.ci:not(.on) .pp{filter:grayscale(1);opacity:.4}.ci:not(.on) b{color:var(--mute)}
+.ci.on{border-style:solid;border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.cinote{font-size:14px;color:var(--mute);margin:0 0 4px}
 /* modes */
 .modesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.gamegrp+.gamegrp{margin-top:24px}
+.gamegrp>h3{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
 .mode h3{font:400 24px/1.15 "DM Serif Display",Georgia,serif;margin:0}
 .mode .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
 .mode .mhead a{font-weight:700;color:var(--acc);font-size:15px;white-space:nowrap}
@@ -78,6 +90,8 @@ a.rc{text-decoration:none}
   <div class="hacts"><a class="helpbtn" href="./">Back to the game</a><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
 </div></header>
 
+<div class="shell">
+<nav class="side" id="side" aria-label="Games"></nav>
 <main id="main">
   <section class="card" aria-labelledby="whoName">
     <div class="who" id="who"></div>
@@ -91,8 +105,8 @@ a.rc{text-decoration:none}
   </section>
 
   <section class="sect" id="modes" aria-labelledby="modesTitle">
-    <header><h2 id="modesTitle">Game modes</h2><p>Stats for each way to play. Only cases played on their own day count toward Daily.</p></header>
-    <div class="modesgrid" id="modeList"></div>
+    <header><h2 id="modesTitle">Games</h2><p>Stats for each way to play. Only dailies played on their own day count toward Daily stats.</p></header>
+    <div id="modeList"></div>
   </section>
 
   <section class="sect" id="account" aria-labelledby="acctTitle" hidden>
@@ -100,6 +114,7 @@ a.rc{text-decoration:none}
     <div class="card acctgrid" id="acctBody"></div>
   </section>
 </main>
+</div>
 
 <p class="foot">Your progress is saved in this browser, and copied to your account if you sign in. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 
@@ -108,7 +123,7 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=1"></script>
+<script src="js/core.js?v=5"></script>
 <script>
 {
 /* ---- Identity and overview ---- */
@@ -146,6 +161,8 @@ function drawAch(){
   $("achSum").innerHTML=`<div class="bar" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${got}"><i style="width:${Math.round(got/all*100)}%"></i></div>`;
   const groups=[...new Set(ACH.map(a=>a.group))];
   $("achList").innerHTML=groups.map(g=>`<div class="achgrp"><h3>${esc(g)}</h3><div class="achs">${ACH.filter(a=>a.group===g).map(achCard).join("")}</div></div>`).join("")
+    +`<div class="achgrp"><h3>Color identities · ${ciEarned()} of ${CI_ALL.length} collected</h3><p class="cinote">Solve a commander of each color identity in Deck Detective.</p>${CI_GROUPS.map(g=>`<p class="cisub">${esc(g.name)}</p><div class="cis">${g.ids.map(([k,n])=>{const got=S.ach[ciKey(k)];
+      return `<div class="ci${got?" on":""}" aria-label="${esc(n)}: ${got?"collected":"not yet"}"><span class="pp" aria-hidden="true">${ciPips(k)}</span><b>${esc(n)}</b><small>${got?"Solved · "+shortDate(got[0]-1):"Not yet"}</small></div>`}).join("")}</div>`).join("")}</div>`
     +(()=>{const found=SECRETS.filter(x=>S.cnt[x.id]),left=SECRETS.length-found.length;
       return `<div class="achgrp"><h3>Secret · ${found.length} of ${SECRETS.length} found</h3><div class="achs">${found.map(secretCard).join("")}${left?hiddenCard(left):""}</div></div>`})();
   requestAnimationFrame(()=>document.querySelectorAll("#achSum .bar i").forEach(i=>i.style.width=i.style.width))}
@@ -163,14 +180,24 @@ function classicStats(m){
       r+=`<a class="rc ${cls}" href="./#case-${k+1}" aria-label="Case ${k+1}${a?(a.done?(a.win?", solved":", lost"):", in progress"):", not played"}">#${k+1}<small>${txt}</small></a>`}
     h+=`<h4>Recent cases</h4><div class="recent">${r}</div><p class="snote">★ solved on the day · ✓ solved later · ✗ lost. Tap a case to open it.</p>`}
   return h}
+function scoreStats(m){
+  const s=m.stats(),max=Math.max(1,...s.dist);
+  let h=`<div class="snums">${[["Played",s.played],["Found",s.total?Math.round(s.found/s.total*100)+"%":"–"],["Perfect",s.perfect],["Best streak",s.best]].map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}</div>`;
+  h+=`<h4>Share of suspects found</h4>${vchart(s.dist.map((n,i)=>({n,label:String(n),pct:n/max})),"Suspects found",["0","<25%","<50%","<75%","<100%","All"])}`;
+  if(m.lineupCases){
+    let r="",shown=0;for(let k=today;k>=0&&shown<30;k--){const c=S.lc[k];if(!c&&k<today-29)continue;shown++;
+      const cls=!c?"":c.done?(c.f.length?"w":"l"):"p";const txt=!c?"–":c.done?String(c.f.length):"…";
+      r+=`<a class="rc ${cls}" href="lineup.html#lineup-${k+1}" aria-label="Lineup ${k+1}${c?(c.done?`, ${c.f.length} found`:", in progress"):", not played"}">#${k+1}<small>${txt}</small></a>`}
+    h+=`<h4>Recent lineups</h4><div class="recent">${r}</div><p class="snote">The number is how many suspects you found. Tap one to open it.</p>`}
+  return h}
 function runStats(m){
   const v=m.stats(),avg=v.runs?(v.solved-v.run)/v.runs:0;
   return `<div class="snums">${[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div><b>${esc(x)}</b><small>${l}</small></div>`).join("")}</div>
     <p class="snote">${v.runs?`Last finished run: ${v.last} in a row. Average run: ${avg>=10?Math.round(avg):avg.toFixed(1)}.`:"No finished runs yet. A run ends at your first lost case."}</p>`}
 function drawModes(){
-  $("modeList").innerHTML=MODES.map(m=>`<section class="card mode" id="${esc(m.id)}" aria-labelledby="m-${esc(m.id)}">
+  $("modeList").innerHTML=GAMES.map(g=>`<div class="gamegrp"><h3>${esc(g.name)}</h3><div class="modesgrid">${MODES.filter(m=>m.game===g.id).map(m=>`<section class="card mode" id="${esc(m.id)}" aria-labelledby="m-${esc(m.id)}">
     <div class="mhead"><h3 id="m-${esc(m.id)}">${esc(m.name)}</h3><a href="${esc(m.href)}">Play ›</a></div><p class="blurb">${esc(m.blurb)}</p>
-    ${m.kind==="run"?runStats(m):classicStats(m)}</section>`).join("")}
+    ${m.kind==="run"?runStats(m):m.kind==="score"?scoreStats(m):classicStats(m)}</section>`).join("")}</div></div>`).join("")}
 
 /* ---- Account ---- */
 let delArmed=0;
@@ -210,7 +237,7 @@ $("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))closeSi
 $("signClose").addEventListener("click",closeSignIn);
 $("acctBtn").addEventListener("click",()=>{if(me){$("account").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const i=$("nameIn");if(i)i.focus({preventScroll:true})},400)}else openSignIn()});
 
-function drawAll(){drawWho();drawAch();drawModes();drawAccount();drawHeaderAcct()}
+function drawAll(){drawWho();drawAch();drawModes();drawAccount();drawHeaderAcct();drawNav("")}
 let shownFor=null; /* redraw the account form only when someone signs in or out, so a typed name or message isn't wiped */
 DD.auth=()=>{drawWho();drawHeaderAcct();const k=me?me.id:"";if(k!==shownFor){shownFor=k;drawAccount()}};
 DD.sync=drawSync;

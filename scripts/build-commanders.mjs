@@ -26,6 +26,7 @@
 // Takes roughly 15–20 minutes for 2000 commanders, because it waits between requests to be polite to EDHREC.
 
 import { readFile, writeFile } from "node:fs/promises";
+import { buildLineup, LINEUP } from "./lineup.mjs";
 
 const TARGET = Number(process.env.COUNT || 2000);
 const MIN_DECKS = Number(process.env.MIN_DECKS || 100); // skip commanders with too few decks for a meaningful list
@@ -209,8 +210,13 @@ for (let d = today; d <= today + DAILY_AHEAD; d++) {
 }
 history.sort((a, b) => a[0] - b[0]);
 
+// Suspect Lineup's schedule lives in daily.json too (see scripts/lineup.mjs).
+let prevLineup = null;
+try { prevLineup = JSON.parse(await readFile(DAILY_OUT, "utf8")).lineup || null; } catch {}
+const L = buildLineup(commanders, prevLineup, today);
+
 const updated = new Date().toISOString();
 // commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
 await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders }));
-await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}.`);
+await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: { daily: L.daily, history: L.history } }));
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${L.added} new days from ${L.pool} suitable cards, through day ${today + LINEUP.AHEAD}.`);

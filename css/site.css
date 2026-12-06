@@ -1,4 +1,6 @@
 /* Deck Detective styles, shared by the game (index.html) and the profile page (profile.html). */
+/* Anything marked hidden stays hidden, whatever its display style (buttons, panels, links styled as buttons) */
+[hidden]{display:none!important}
 /*
 VOICE: a quiet game table with a detective's flourish; calm base, one confident accent, theatrical payoffs.
 IDEA: an evidence board; the case file (guess and clues) on top, the ten cards pinned below like EDHREC's grid.
@@ -44,6 +46,7 @@ h1 span{color:var(--mute)}
 .vcol{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;gap:4px;min-width:0}
 .vcol b{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vcol>span{font-size:13px;color:var(--mute);font-weight:600}
+.vchart.custom{grid-template-columns:repeat(6,minmax(0,1fr))}.vchart.custom .vcol>span{font-size:12px;white-space:nowrap}
 .vtrack{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid var(--line)}
 .vbar{width:100%;max-width:46px;border-radius:6px 6px 0 0;background:var(--acc);transition:height .5s cubic-bezier(.2,.8,.2,1)}
 .vbar.zero{background:var(--soft)}.vbar.lost{background:var(--bad)}.vbar.lost.zero{background:var(--soft)}
@@ -64,7 +67,7 @@ h1 span{color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:40;background:var(--band);color:var(--bandInk);border-radius:12px;padding:12px 16px;box-shadow:0 12px 34px rgba(0,0,0,.3);max-width:min(92vw,420px);transition:opacity .3s,transform .3s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast b{display:block;font-size:15px}.toast b::before{content:"★ ";color:#e8bf4a}.toast span{font-size:13px;opacity:.85}
-.helpbtn[hidden]{display:none}
+.helpbtn[hidden]{display:none!important}
 .band .helpbtn.acct{display:inline-flex;align-items:center;gap:8px;background:var(--bandAcc);border-color:var(--bandAcc);color:#0c1d1c}
 .band .helpbtn.acct:hover{filter:brightness(1.08);color:#0c1d1c}
 .band .helpbtn.acct svg{width:17px;height:17px;flex:none}
@@ -271,3 +274,65 @@ h2{font:400 21px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.pick{grid-template-columns:110px minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hint:not(.locked){grid-column:1/-1}.hint.locked{padding:8px 12px;grid-column:auto}.hint.locked .v{display:none}.hint.locked h3::after{content:"Locked";font-weight:500}.hint.locked h3 span+span{display:none}.evid{width:min(280px,100%)}.field{flex-wrap:wrap}.field input{flex-basis:100%}.field .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Page layout with the left-hand games menu (all pages) ---------- */
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:0 max(4vw,16px)}
+.shell>main{padding-left:0;padding-right:0;max-width:none;margin:0;min-width:0}
+.side{position:sticky;top:0;align-self:start;padding:clamp(24px,3vw,32px) 0;display:grid;gap:8px}
+.side:empty{display:none}
+.sidecap{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
+.sg{display:grid;gap:2px;padding:12px;border-radius:12px;border:1px solid transparent;color:var(--ink);text-decoration:none}
+.sg:hover{background:var(--panel);border-color:var(--line)}
+.sg.on{background:var(--panel);border-color:var(--line);box-shadow:inset 3px 0 0 var(--acc)}
+.sg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sg b{font-size:15px}.sg small{font-size:13px;color:var(--mute);line-height:1.35}
+.sg .st{font-size:12px;font-weight:700;margin-top:4px}.sg .st.done{color:var(--ok)}.sg .st.todo{color:var(--acc)}
+@media(max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .side{position:static;display:flex;gap:8px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
+  .sidecap{display:none}
+  .sg{flex:1 0 auto;padding:8px 12px;background:var(--panel);border-color:var(--line)}
+  .sg small{display:none}.sg .st{margin-top:0}
+}
+
+/* ---------- "Up next" suggestions at the end of a round ---------- */
+.nextup{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.nextup h4{margin:0 0 8px;font-size:14px}
+.nus{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.end a.nu,.nu{display:grid;gap:2px;align-content:start;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:400;text-decoration:none}
+.nu:hover{border-color:var(--acc)}.nu:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nu small{font-size:12px;font-weight:700;color:var(--acc)}
+.nu b{font-size:15px}.nu span{font-size:14px;color:var(--mute);line-height:1.4}
+.nu i{font-style:normal;font-weight:700;color:var(--acc);font-size:14px;margin-top:4px}
+
+/* ---------- Suspect Lineup ---------- */
+.lcol{display:grid;gap:12px;align-content:start}
+.lcard{margin:0;display:grid;gap:12px;justify-items:center}
+.lzoom{display:block;width:min(320px,100%);padding:0;border:0;background:none;cursor:zoom-in;border-radius:4.75%/3.5%}
+.lzoom:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+@media(max-width:900px){.lzoom{width:min(220px,62%)}}
+.lzoom img{width:100%;aspect-ratio:488/680;border-radius:4.75%/3.5%;display:block;background:var(--soft);box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 34px rgba(0,0,0,.18)}
+.lcard figcaption{font-size:14px;color:var(--mute);text-align:center}.lcard figcaption b{color:var(--ink)}
+.lstat{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:15px}
+.lstat b{font-size:17px}
+.strikes{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mute)}
+.strikes i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.strikes i.x{background:var(--bad);border-color:var(--bad)}
+.lnote{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.lflash{margin:8px 0 0;font-size:14px;font-weight:700}.lflash:empty{display:none}.lflash.good{color:var(--ok)}.lflash.bad{color:var(--bad)}
+.lh{font-size:clamp(22px,2.6vw,26px);margin:24px 0 12px}
+.slots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.slot{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.slot .sth{width:56px;height:42px;border-radius:8px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--mute)}
+.slot .sth img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .sth svg{width:22px;height:22px}
+.slot b{display:block;font-size:15px;line-height:1.3}
+.slot small{display:block;font-size:13px;color:var(--mute)}
+.slot.hidden{border-style:dashed;background:transparent}.slot.hidden b{color:var(--mute);font-weight:600}
+.slot.found{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.slot.found b::before{content:"✓ ";color:var(--ok)}
+.slot.missed{opacity:.75}
+.slot a{color:inherit;text-decoration:none}.slot a:hover b{color:var(--acc)}
+.slot.pop{animation:pop .45s ease}
+.lmiss{margin-top:12px}
+.lmiss .chip{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body>
 <header class="band"><div class="top">
@@ -24,6 +24,8 @@
   <div class="hacts"><a class="helpbtn" id="profBtn" href="profile.html">Profile</a><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
 </div></header>
 
+<div class="shell">
+<nav class="side" id="side" aria-label="Games"></nav>
 <main>
   <section class="desk">
     <div>
@@ -53,7 +55,7 @@
       <div class="guess" id="guessBox">
         <label for="q"><span class="caseno" id="caseno"></span>Name the commander</label>
         <div class="field">
-          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing any commander…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
+          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search commanders…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
           <button class="btn" id="skip" type="button">Next hint</button>
         </div>
         <ul class="drop" id="drop" role="listbox" hidden></ul>
@@ -74,6 +76,7 @@
     <div class="board"><ol class="grid" id="list"></ol></div>
   </section>
 </main>
+</div>
 
 <p class="foot">High Lift lists from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>. Card search, images and details from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. Tap any card to see it larger. Want to see how it works? The <a href="https://github.com/bonzanin/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>. Built with AI assistance (<a href="https://github.com/bonzanin/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem or a strange card list? <a href="https://github.com/bonzanin/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
 
@@ -90,7 +93,7 @@
 </div>
 
 <div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
-  <div class="mbox"><h2 id="acctTitle">Account</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
+  <div class="mbox"><h2 id="acctTitle">Sign in</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
 </div>
 
 <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
@@ -102,7 +105,7 @@
       <li><b>Study the evidence.</b> Each card shows its <b>lift</b>: how many times more often it appears in this commander's decks than you'd expect. The higher the lift, the stronger the clue.
         <div class="ex" aria-hidden="true"><span>Example</span><b>44x</b><div class="bar"><i style="width:100%"></i></div><span>41% of decks</span></div></li>
       <li><b>Make a guess.</b> Search any commander, check its card, then press Submit.</li>
-      <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case is closed.</li>
+      <li><b>Use the clues.</b> Each wrong guess, or pressing Next hint, opens a clue: color identity, mana cost, set and year, type line, then rules text. On the last clue the button becomes Give up and asks you to tap again before ending the round. If the last clue (card details) opens, the case goes cold and you lose.</li>
     </ol>
     <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>N</kbd> next hint, <kbd>←</kbd> <kbd>→</kbd> past cases, <kbd>D</kbd> Daily, <kbd>I</kbd> Infinite, <kbd>S</kbd> Survival.</p>
     <h3>Three ways to play</h3>
@@ -115,7 +118,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=1"></script>
+<script src="js/core.js?v=5"></script>
 <script>
 {
 const FALLBACK=[
@@ -187,17 +190,8 @@ async function loadData(){
     if(!Object.keys(SCHED).length)throw new Error("empty schedule");
   }catch(e){await loadPool()} /* no daily.json yet: fall back to the full list */
 }
-const API="https://api.scryfall.com";
 const HINTS=["Color identity","Mana cost","Set · Year","Type line","Rules text","Card details"];
 const COLORS={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green"};
-const symUrl=t=>"https://svgs.scryfall.io/card-symbols/"+encodeURIComponent(t.replace(/\//g,""))+".svg";
-const syms=s=>esc(s).replace(/\{([^}]+)\}/g,(m,t)=>`<img class="ms" src="${symUrl(t)}" alt="{${esc(t)}}">`);
-const face=c=>c&&c.card_faces&&!c.image_uris?c.card_faces[0]:c;
-const img=(c,size)=>{const f=c.image_uris?c:(c.card_faces&&c.card_faces[0]);return f&&f.image_uris?f.image_uris[size]:""};
-const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let last=0;
-async function sf(path,opt){const w=110-(Date.now()-last);if(w>0)await sleep(w);last=Date.now();const r=await fetch(API+path,opt);if(r.status===404)return null;if(!r.ok)throw new Error("Scryfall "+r.status);return r.json()}
 
 
 const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -208,14 +202,12 @@ function dailyIndex(d,n){const cyc=Math.floor(d/n),a=perm(cyc,n);
   return a[((d%n)+n)%n]}
 /* The schedule in commanders.json decides; the formula is only a backstop for days it doesn't cover */
 const dailyPick=d=>SCHED[d]||(HIST[d]&&POOL.find(x=>x.n===HIST[d]))||POOL[dailyIndex(d,Math.min(DAILY_TOP,POOL.length))];
-const hms=s=>`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,"0")}m ${String(s%60).padStart(2,"0")}s`;
 
 
 const hashDay=()=>{const m=/^#case-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
 const hashMode=()=>location.hash==="#infinite"?"infinite":location.hash==="#survival"?"survival":"daily";
 let mode=hashMode(),viewDay=null,G=null,infCount=0,order=[],idx=-1;
 const games={days:{},infinite:null,survival:null};
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function drawStats(){
   if(mode==="survival"){const v=S.surv;$("stats").innerHTML=`<div class="cap">Survival stats <span class="more">· profile ›</span></div><div class="nums">`+[["Current run",v.run],["Best run",v.best],["Runs",v.runs],["Solved",v.solved]].map(([l,x])=>`<div class="stat"><b>${esc(x)}</b><small>${l}</small></div>`).join("")+"</div>";return}
@@ -243,8 +235,6 @@ function drawDayNav(){
 function setDay(d){d=Math.max(0,Math.min(today,d));if(mode==="daily"&&d===viewDay)return;viewDay=d;setMode("daily")}
 const DIFFS={easy:{label:"Easy",top:250},normal:{label:"Normal",top:1000},hard:{label:"Hard",top:Infinity}};
 const diff=()=>DIFFS[S.diff]?S.diff:"normal";
-const COLORNAMES={W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colorless",WU:"Azorius",UB:"Dimir",BR:"Rakdos",RG:"Gruul",WG:"Selesnya",WB:"Orzhov",UR:"Izzet",BG:"Golgari",WR:"Boros",UG:"Simic",
-  WUB:"Esper",UBR:"Grixis",BRG:"Jund",WRG:"Naya",WUG:"Bant",WBG:"Abzan",WUR:"Jeskai",UBG:"Sultai",WBR:"Mardu",URG:"Temur",WUBRG:"Five-color"};
 const cfName=cf=>cf?COLORNAMES[cf]||"Four-color ("+cf.split("").map(c=>COLORNAMES[c]).join(", ")+")":"Any colors";
 /* Which commanders match the color filter (exact color identity). Uses the list's own colors when it has them; otherwise asks Scryfall once per filter. */
 const cfCache={};
@@ -423,7 +413,7 @@ function finish(win){
   s.dist[win?Math.min(5,G.stage):6]++; /* hints used to solve (0–5), or a loss */
   if(win){s.won++;s.streak=G.mode==="daily"&&s.lastWin!==G.day-1?1:s.streak+1;s.best=Math.max(s.best,s.streak);if(G.mode==="daily")s.lastWin=G.day}
   else s.streak=0;
-  persist();save();drawStats();renderEnd();drawHints();drawLog();announce(checkAchievements());
+  persist();save();drawStats();renderEnd();drawHints();drawLog();announce(checkAchievements());drawNav("detective");
 }
 /* Popularity rank of the case's commander (1 = most played), for the "Deep cuts" achievement */
 const winPos=g=>g.p.pos||(POOL_READY&&POOL!==FALLBACK?POOL.findIndex(x=>x.n===g.p.n)+1:0);
@@ -485,7 +475,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#bonus button[da
 function renderEnd(){
   $("guessBox").hidden=true;
   const c=G.card,hints=G.stage,daily=G.mode==="daily",surv=G.mode==="survival",past=daily&&G.day!==today,wrong=G.log.filter(Boolean);
-  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Case closed"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Case closed"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out. This one got away."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}</div></div>`;
+  $("endBox").innerHTML=`<div class="end ${G.win?"win":""}"><div class="evid"><img src="${esc(img(c,"normal"))}" alt="${esc(c.name)}: tap to enlarge" class="zoom" id="endImg" tabindex="0" role="button"><span class="stamp" id="stamp" aria-hidden="true">${G.win?"Solved":"Cold case"}</span></div><button type="button" class="stampbtn" id="stampBtn" aria-pressed="false">Hide stamp</button><div><h3>${G.win?"Solved":"Cold case"}: ${esc(c.name)}</h3><p>${G.win?(hints===0?"No hints needed. Sharp eye.":`Got it with ${hints} hint${hints>1?"s":""} showing.`):"All six clues are out and the trail has gone cold."}${wrong.length?` Wrong guesses: ${wrong.map(esc).join(", ")}.`:""}</p>${daily&&!past?`<p class="cd">Next daily case in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${surv?`<p class="run">${G.win?`Run: <b>${G.runNow}</b> in a row${G.runNow>=S.surv.best&&G.runNow>1?" · new best!":""}`:`${G.runEnded?`Run over: <b>${G.runEnded}</b> solved in a row${G.runEnded>=S.surv.best?" · your best yet":` · best run: ${S.surv.best}`}`:`Run over before the first solve${S.surv.best?` · best run: ${S.surv.best}`:""}`}`}</p>`:""}<div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's case</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toInf" type="button">Play Infinite</button><button class="btn" id="share" type="button">Share result</button>`:surv?`<button class="btn pri" id="next" type="button">${G.win?"Next case":"Start a new run"}</button>${G.win?"":`<button class="btn" id="share" type="button">Share run</button>`}`:`<button class="btn pri" id="next" type="button">Next commander</button>`}<a href="https://edhrec.com/commanders/${esc(G.p.s)}" target="_blank" rel="noopener">See it on EDHREC</a></div>${daily&&c?bonusHTML(G):""}${daily?`<div class="crowd" id="crowd" hidden></div>`:""}${nextUpHTML(G.mode)}</div></div>`;
   if(daily)crowd(G);
   $("stampBtn").onclick=toggleStamp;
   $("endImg").onclick=()=>openCard(G.card);$("endImg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCard(G.card)}};$("stamp").onclick=toggleStamp;
@@ -500,40 +490,14 @@ function renderEnd(){
 }
 setInterval(()=>{
   const d=dayNum();
-  if(d!==today){const was=today;today=d;rollDaily();if(S.day.lastWin<today-1)S.day.streak=0;save();
+  if(d!==today){const was=today;today=d;rollDaily();if(S.day.lastWin<today-1)S.day.streak=0;save();drawNav("detective");
     if(mode==="daily"){if(viewDay===was)viewDay=today;setMode("daily")}else drawStats();return}
   const el=$("cd");if(el)el.textContent=hms(untilMidnight());
 },1000);
 
-let res=[],sel=-1,timer=0,ctrl=null;
-function closeDrop(){$("drop").hidden=true;$("q").setAttribute("aria-expanded","false");res=[];sel=-1}
-function drawDrop(msg){
-  const d=$("drop");d.hidden=false;$("q").setAttribute("aria-expanded","true");
-  if(msg){d.innerHTML=`<li class="msg">${esc(msg)}</li>`;return}
-  d.innerHTML=res.map((c,i)=>{const f=face(c),th=img(c,"art_crop");return `<li role="option" id="o${i}" data-i="${i}" aria-selected="${i===sel}"><span class="th">${th?`<img src="${esc(th)}" alt="" loading="lazy">`:""}</span><div class="dn"><b>${esc(c.name)}</b><small>${esc(c.type_line)}</small></div><span class="cost">${syms(f.mana_cost||c.mana_cost||"")}</span></li>`}).join("");
-  if(sel>=0){$("q").setAttribute("aria-activedescendant","o"+sel);const el=$("o"+sel);el&&el.scrollIntoView({block:"nearest"})}
-}
-async function search(text){
-  const t=text.replace(/["():<>=!]/g," ").trim();
-  if(t.length<2){closeDrop();return}
-  if(ctrl)ctrl.abort();ctrl=new AbortController();
-  drawDrop("Searching…");
-  try{
-    const r=await fetch(API+"/cards/search?order=edhrec&unique=cards&q="+encodeURIComponent("is:commander game:paper "+t),{signal:ctrl.signal});
-    if(r.status===404){res=[];drawDrop("No commanders match that");return}
-    if(!r.ok)throw new Error(r.status);
-    const j=await r.json();res=j.data.slice(0,8);sel=res.length?0:-1;drawDrop();
-  }catch(e){if(e.name!=="AbortError")drawDrop("Search failed. Check your connection.")}
-}
-$("q").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>search(e.target.value),260)});
-$("q").addEventListener("keydown",e=>{
-  if(e.key==="ArrowDown"&&res.length){e.preventDefault();sel=(sel+1)%res.length;drawDrop()}
-  else if(e.key==="ArrowUp"&&res.length){e.preventDefault();sel=(sel-1+res.length)%res.length;drawDrop()}
-  else if(e.key==="Enter"){e.preventDefault();if(sel>=0&&res[sel])choose(res[sel])}
-  else if(e.key==="Escape")closeDrop();
-});
-$("drop").addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();choose(res[+li.dataset.i])}});
-$("q").addEventListener("blur",()=>setTimeout(closeDrop,150));
+/* Commander search (shared, js/core.js): choosing a result shows it in the pick box */
+const srch=attachSearch($("q"),$("drop"),c=>choose(c));
+const closeDrop=()=>srch.close();
 /* Next hint; on the last clue it becomes Give up, which asks once before ending the round */
 let giveUpTimer=0;
 function resetGiveUp(){clearTimeout(giveUpTimer);const b=$("skip");b.classList.remove("danger");if(G)b.textContent=G.stage>=5?"Give up":"Next hint"}
@@ -546,27 +510,11 @@ function nextHint(){
 $("skip").addEventListener("click",nextHint);
 
 /* Card viewer: any Scryfall card object (or just a name), with a Scryfall link and a flip for double-faced cards */
-const faces=c=>c&&!c.image_uris&&Array.isArray(c.card_faces)&&c.card_faces.length>1&&c.card_faces.every(f=>f.image_uris)?c.card_faces:null;
-const sfLink=(c,name)=>c&&typeof c.scryfall_uri==="string"&&c.scryfall_uri.startsWith("https://scryfall.com/")?c.scryfall_uri:"https://scryfall.com/search?q="+encodeURIComponent(`!"${name||(c&&c.name)||""}"`);
-let view=null,viewFrom=null;
-function showFace(anim){const fs=faces(view.c),f=fs?fs[view.side]:view.c,im=$("ovImg");
-  im.src=fs?f.image_uris.normal:img(view.c,"normal");im.alt=f.name||view.c.name||"";
-  if(anim){im.classList.remove("flipin");void im.offsetWidth;im.classList.add("flipin")}
-  const fb=$("ovFlip");fb.hidden=!fs;if(fs)fb.textContent=view.side?"Show front":"Show back"}
-function openCard(c,name){
-  if(!c&&!name)return;viewFrom=document.activeElement;
-  if(!c||!img(c,"normal")){window.open(sfLink(null,name),"_blank","noopener");return}
-  view={c,side:0};showFace(false);$("ovLink").href=sfLink(c,name);
-  $("ov").classList.add("on");$("ovClose").focus({preventScroll:true})}
-function closeCard(){$("ov").classList.remove("on");view=null;if(viewFrom&&viewFrom.focus)viewFrom.focus({preventScroll:true})}
 function preview(i){if(!G)return;const name=G.p.c[i][0];openCard(G.art[norm(name)],name)}
 $("list").addEventListener("click",e=>{const r=e.target.closest(".tile");if(r)preview(+r.dataset.i)});
 $("list").addEventListener("keydown",e=>{const r=e.target.closest(".tile");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();preview(+r.dataset.i)}});
-$("ov").addEventListener("click",e=>{if(e.target===$("ov")||e.target===$("ovImg")&&!faces(view&&view.c))closeCard()});
-$("ovImg").addEventListener("click",()=>{if(view&&faces(view.c)){view.side^=1;showFace(true)}});
-$("ovFlip").addEventListener("click",()=>{if(view){view.side^=1;showFace(true)}});
-$("ovClose").addEventListener("click",closeCard);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("ov").classList.contains("on"))closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro()}});
+initCardViewer();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(cardOpen())closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro()}});
 /* Keyboard shortcuts (desktop): / search, N next hint, ← → past cases, I Infinite, D Daily */
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
@@ -613,31 +561,16 @@ $("round").textContent="Loading commanders…";
 /* ---- Account (optional; the shared sign-in and sync code is in js/core.js) ----
    Signed out, the header button opens the sign-in panel. Signed in, it shows the player's name and opens their profile. */
 function refreshAfterMerge(){if(!G)return;drawStats();if(G.mode==="daily"&&!G.done){const k=G.day;delete games.days[k];setMode("daily")}else if(G.mode==="daily")drawDayNav()}
-function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");b.hidden=false;$("profBtn").hidden=!!me;
-  if(me){const n=prof&&prof.name||"Profile";b.innerHTML=`<span class="av" aria-hidden="true">${esc(initial())}</span><span class="an">${esc(n)}</span>`;b.setAttribute("aria-label","Your profile: "+n)}
-  else{b.innerHTML=PERSON+"Sign in";b.removeAttribute("aria-label")}
-  b.classList.toggle("on",!!me)}
-function drawSignIn(){
-  $("acctBody").innerHTML=`<p class="lead">Sign in to keep your stats, achievements and past cases in sync across devices.</p>
-    <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
-    <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`}
-let modalFrom=null;
-function openModal(id,focusSel){modalFrom=document.activeElement;$(id).hidden=false;document.body.style.overflow="hidden";$(id).scrollTop=0;const f=$(id).querySelector(focusSel);if(f)f.focus({preventScroll:true})}
-function closeModal(id){if($(id).hidden)return;$(id).hidden=true;document.body.style.overflow="";if(modalFrom&&modalFrom.focus&&modalFrom.isConnected)modalFrom.focus({preventScroll:true})}
-$("acctBtn").addEventListener("click",()=>{if(me){location.href="profile.html";return}drawSignIn();openModal("acctModal",".prov")});
-$("acctClose").addEventListener("click",()=>closeModal("acctModal"));
-$("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))return closeModal("acctModal");const p=e.target.closest("[data-prov]");
-  if(p){p.disabled=true;p.textContent="Opening "+p.textContent.replace("Continue with ","")+"…";signIn(p.dataset.prov)}});
+initGameAccount();
 /* Your stats in the header open the profile, at this mode's section */
 const toProfile=()=>{location.href="profile.html#"+mode};
 $("stats").addEventListener("click",toProfile);
 $("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toProfile()}});
-DD.auth=drawAcct;
-DD.merged=()=>{refreshAfterMerge();announce(checkAchievements())};
+DD.merged=()=>{refreshAfterMerge();drawNav("detective");announce(checkAchievements())};
 initAuth();
 
 loadData().then(()=>{if(UPDATED)$("upd").textContent=`, updated ${UPDATED}`;today=dayNum();rollDaily();
-  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);setTimeout(()=>announce(checkAchievements()),800)});
+  const hd=hashDay();viewDay=hd!=null&&hd>=0&&hd<=today?hd:today;setMode(mode);drawNav("detective");setTimeout(()=>announce(checkAchievements()),800)});
 }
 </script>
 </body>

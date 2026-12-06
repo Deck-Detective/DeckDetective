@@ -2,7 +2,12 @@
 
 ![AI-DECLARATION: auto](https://img.shields.io/badge/䷼%20AI--DECLARATION-auto-ede9fe?labelColor=ede9fe)
 
-A daily guessing game for Magic: The Gathering Commander players. You're shown the ten cards that turn up far more often in one commander's decks than anywhere else, and you have to name the commander.
+Daily guessing games for Magic: The Gathering Commander players, built on EDHREC's "High Lift" cards: the cards that turn up far more often in one commander's decks than anywhere else.
+
+- **Deck Detective** (the home page): you're shown a commander's ten highest-lift cards and have to name the commander.
+- **Suspect Lineup** (`lineup.html`): you're shown one card and have to name as many commanders as you can that have it among their highest-lift cards.
+
+A menu on the left switches between the games (on phones it's a row of buttons under the header). Each entry shows whether you've finished that game's daily today. When you finish a round, **Up next** suggests something else to play: first any daily you haven't done today, then modes you haven't tried, then the other game.
 
 ## How to play
 
@@ -14,7 +19,7 @@ A daily guessing game for Magic: The Gathering Commander players. You're shown t
    3. Set · Year of its first printing (e.g. `LCC · 2023`)
    4. Type line
    5. Rules text (with the name blanked out)
-   6. Card details. If this one opens, the case is closed and you lose. On the last clue the button becomes **Give up** and asks for a second tap, so a stray tap can't end the round.
+   6. Card details. If this one opens, the case goes cold and you lose. On the last clue the button becomes **Give up** and asks for a second tap, so a stray tap can't end the round.
 
 On a keyboard: `/` search, `N` next hint, `←` `→` past cases, `I` Infinite, `S` Survival, `D` Daily.
 
@@ -31,13 +36,23 @@ After a daily there's a short **Bonus round**: three multiple-choice questions a
 
 A daily solved on its own day gets a gold ★ in the case picker and on the profile. Past cases solved later get a plain ✓.
 
+### Suspect Lineup
+
+You get one card, plus a lineup of hidden suspects: every commander with that card among their ten highest-lift cards. Each hidden suspect shows its lift, so you know how strong the link is. Name commanders one at a time. A right name reveals that suspect with its lift and % of decks. A wrong name is a miss. The lineup closes after **three misses**, when you've found everyone, or when you press **I'm done** (it asks for a second tap). Then every suspect is revealed, each linking to its EDHREC page.
+
+- **Daily**: one card for everyone, changing at midnight US Eastern. Your progress is saved, past lineups stay playable from the picker (`#lineup-6` links to lineup #6), and only lineups played on their own day count toward stats. The shared result shows how many you found, without naming them.
+- **Endless**: random cards, as many as you like (`lineup.html#endless`). Today's daily card never comes up here.
+
+A card makes a good puzzle when it has 4 to 12 suspects, at least 2 of them among the 500 most-played commanders, so there's always someone findable. On the keyboard: `/` search, `←` `→` past lineups, `D` Daily, `E` Endless.
+
 ### Profile and achievements
 
 The **profile page** (`profile.html`, opened from **Profile** in the header, your name once signed in, or by tapping your stats) has everything about your play in one place:
 
 - Your name and account status, and totals across all modes (cases solved, daily streak, best Survival run, achievements).
-- **Achievements**: 14 tiered sets with Bronze, Silver, Gold and Platinum targets (for example *Sharp eye*: solve 1 / 10 / 50 / 200 cases with no clues open), plus 5 secret ones that stay hidden until earned. Each shows its progress toward the next tier. A message pops up in the game when you reach a new tier.
-- A stats section for each game mode: played, win rate, streaks and a clues-used chart (or runs for Survival), and for Daily the last 30 cases, each linking to that case.
+- **Achievements**: 22 tiered sets with Bronze, Silver, Gold and Platinum targets (for example *Sharp eye*: solve 1 / 10 / 50 / 200 cases with no clues open, or *Photographic memory*: find 3 / 5 / 8 / 12 suspects in one lineup), eight of them for Suspect Lineup, plus 7 secret ones that stay hidden until earned.
+- **Color identities**: a collection of all 32 color identities (the five colors and colorless, the 10 guilds, the 10 three-color groups such as Esper and Temur, the five four-color groups and five-color). Each one is collected by solving a commander of that identity in Deck Detective. Each shows its progress toward the next tier. A message pops up in the game when you reach a new tier.
+- A stats section for each mode of each game: played, win rate, streaks and a clues-used chart (runs for Survival; share of suspects found for Suspect Lineup), and for the dailies the last 30 days, each linking to that day.
 - Account settings when signed in: profile name, sync status, sign out and delete account.
 
 The profile is private. There are no public profiles or leaderboards.
@@ -54,14 +69,16 @@ The site is plain static files with no build step: the game page, the profile pa
 
 | File | What it is |
 |---|---|
-| `index.html` | The game: its markup and the game logic. |
+| `index.html` | Deck Detective, the home page: its markup and game logic. |
+| `lineup.html` | Suspect Lineup: its markup and game logic. |
 | `profile.html` | The profile page: overview, achievements, per-mode stats and account settings. |
-| `js/core.js` | Shared by both pages: saved progress, dates, the list of game modes, achievements, and sign-in and sync. |
-| `css/site.css` | Shared styles for both pages. |
+| `js/core.js` | Shared by every page: saved progress, dates, the lists of games and modes, achievements, the left-hand menu, "Up next", Scryfall helpers, the commander search box, the card viewer, and sign-in and sync. |
+| `css/site.css` | Shared styles for every page. |
 | `privacy.html` | The privacy page: what's stored in the browser, what's sent to the server, and the outside services used. |
-| `daily.json` | The daily schedule (small, so the daily loads fast). Generated by the build script. |
-| `commanders.json` | The full commander list, only downloaded for Infinite. Generated by the build script. |
+| `daily.json` | The daily schedules for both games (small, so the dailies load fast). Generated by the build script. |
+| `commanders.json` | The full commander list, only downloaded for Infinite, Survival and Endless. Generated by the build script. |
 | `scripts/build-commanders.mjs` | Builds `commanders.json` and `daily.json` from Scryfall and EDHREC. |
+| `scripts/lineup.mjs` | Builds Suspect Lineup's daily schedule from the commander list. Run by the build script, or on its own with `node scripts/lineup.mjs` to refill the schedule from the current `commanders.json` without fetching anything. |
 | `worker/index.js` | The Worker: answers `/api/result` and `/api/stats` (anonymous daily results) and hands every other request to the site's files. |
 | `wrangler.jsonc` | Cloudflare config: the Worker, the site files, and the D1 database binding. |
 | `.assetsignore` | Repo files that aren't published as part of the site. |
@@ -75,6 +92,7 @@ The site is plain static files with no build step: the game page, the profile pa
 
 - **Commander list.** The build script walks Scryfall's commanders in EDHREC popularity order and fetches each one's EDHREC page data. It keeps the top 10 "High Lift Cards" plus the first printing's set, year and rarity. Commanders with fewer than 10 High Lift cards or too few decks are skipped. The default list is the 2,000 most-played commanders.
 - **Daily schedule.** The script also keeps a schedule 60 days ahead, with one commander per day picked from the 500 most-played and no repeats within a year. Two rules keep the colors varied: the same color identity never comes back within 3 days, and no more than 2 days in a row have the same number of colors (so never three mono-color dailies in a row, or three two-color ones, and so on). Each scheduled day stores a frozen copy of that commander's data. Past days, today and tomorrow are never changed, so every player gets the same daily even when the list updates. Days further ahead are only swapped if they break one of the color rules.
+- **Suspect Lineup schedule.** From the same list, every card gets the list of commanders it's high-lift evidence for. The script schedules one suitable card per day, 60 days ahead, with no repeats within a year, and stores it in `daily.json` under `lineup`, with its suspects frozen like the main daily.
 - **In the browser.** The game loads the small `daily.json` and looks up today's date in US Eastern time to find the daily. Card images, search, hints and card details come live from the [Scryfall API](https://scryfall.com/docs/api). The full `commanders.json` is only downloaded when you open Infinite. If the data can't be loaded (for example when you open `index.html` straight from disk), the game falls back to a small built-in list of 25 commanders.
 
 ### Weekly update
@@ -161,7 +179,8 @@ Client secrets only go into the Supabase dashboard. They never go in this repo.
 
 Both pages read the same lists in `js/core.js`:
 
-- **Modes.** Each entry in `MODES` has an id, a name, a short blurb, a link, a `kind` and a `stats()` function that returns its saved record. The profile page builds a section for every entry: `"classic"` modes (solve or lose each case) get played, win rate, streaks and a clues-used chart; `"run"` modes (keep going until you lose, like Survival) get current run, best run, runs and solved. A new mode needs its save record added to `cleanSave` (and to `mergeSaves` for syncing), an entry in `MODES`, and its game logic and a button in `index.html`.
+- **Games.** Each entry in `GAMES` (id, name, blurb, page and its daily mode) appears in the left-hand menu on every page. A new game is a new page that loads `css/site.css` and `js/core.js`, includes `<nav class="side" id="side">` next to its `<main>`, and calls `drawNav("its id")`. `dailyDone()` tells the menu and "Up next" whether its daily is finished.
+- **Modes.** Each entry in `MODES` has an id, the game it belongs to, a name, a short blurb, a link, a `kind` and a `stats()` function that returns its saved record. The profile page builds a section for every entry, grouped by game: `"classic"` modes (solve or lose each case) get played, win rate, streaks and a clues-used chart; `"run"` modes (keep going until you lose, like Survival) get current run, best run, runs and solved; `"score"` modes (find as many answers as you can, like Suspect Lineup) get played, share found, perfect rounds and a chart of how much was found. A new mode needs its save record added to `cleanSave` (and to `mergeSaves` for syncing), an entry in `MODES`, and its game logic and tab on its game's page. "Up next" picks it up automatically.
 - **Achievements.** Each tiered set in `ACH` has a name, a group (the heading it's shown under), four targets, a `metric()` that returns a number that only goes up, and a `goal(n)` sentence. Secrets in `SECRETS` are one-off flags set in `noteResult()`. Earned tiers are stored in `S.ach`, so new sets are awarded automatically (and retroactively, where the numbers already exist) the next time someone plays or opens their profile.
 
 ## Deployment

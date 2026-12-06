@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suspect Lineup · Deck Detective</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#123f3e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=4">
+</head>
+<body>
+<header class="band"><div class="top">
+  <div class="ttl">
+    <h1>Suspect <span>Lineup</span></h1>
+    <p class="sub">One card, and the commanders it shows up for far more than anywhere else. Name as many suspects as you can.</p>
+  </div>
+  <div class="hdr"><nav class="modes" aria-label="Game mode"><button type="button" data-m="lineup" aria-pressed="true">Daily</button><button type="button" data-m="endless" aria-pressed="false">Endless</button></nav></div>
+  <div class="stats" id="stats" role="button" tabindex="0" aria-label="Open your stats on your profile"></div>
+  <div class="hacts"><a class="helpbtn" id="profBtn" href="profile.html">Profile</a><button type="button" class="helpbtn" id="helpBtn">How to play</button><button type="button" class="helpbtn acct" id="acctBtn" hidden>Sign in</button></div>
+</div></header>
+
+<div class="shell">
+<nav class="side" id="side" aria-label="Games"></nav>
+<main>
+  <section class="desk">
+    <div class="lcol">
+      <div class="daynav" id="daynav" hidden>
+        <button type="button" class="dnb" id="dayPrev" aria-label="Previous lineup">‹</button>
+        <select id="daySel" aria-label="Choose a daily lineup"></select>
+        <button type="button" class="dnb" id="dayNext" aria-label="Next lineup">›</button>
+      </div>
+      <figure class="lcard">
+        <button type="button" class="lzoom" id="cardBtn" aria-label="Enlarge the evidence card"><img id="cardImg" alt=""></button>
+        <figcaption>Evidence: <b id="cardName">…</b></figcaption>
+      </figure>
+    </div>
+    <div>
+      <div class="guess" id="guessBox">
+        <span class="caseno" id="caseno"></span>
+        <label for="q">Name a suspect</label>
+        <div class="field">
+          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search commanders…" role="combobox" aria-expanded="false" aria-controls="drop" aria-autocomplete="list">
+          <button type="button" class="btn" id="doneBtn">I'm done</button>
+        </div>
+        <ul class="drop" id="drop" role="listbox" hidden></ul>
+        <div class="lstat"><span id="lfound"></span><span class="strikes" id="strikes"></span></div>
+        <p class="lflash" id="lflash" aria-live="polite"></p>
+      </div>
+      <div id="endBox"></div>
+      <h2 class="lh">The lineup</h2>
+      <ol class="slots" id="slots" aria-label="Suspects"></ol>
+      <div class="log lmiss" id="misses" hidden></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<p class="foot">Data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> and <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
+  <div class="ovbox">
+    <img id="ovImg" alt="">
+    <div class="ovbar">
+      <button type="button" class="btn pri" id="ovFlip" hidden>Show back</button>
+      <a class="btn" id="ovLink" href="https://scryfall.com" target="_blank" rel="noopener">View on Scryfall</a>
+      <button type="button" class="btn" id="ovClose">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
+  <div class="mbox"><h2 id="acctTitle">Sign in</h2><div id="acctBody"></div><button type="button" class="btn go" id="acctClose">Close</button></div>
+</div>
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
+  <div class="mbox">
+    <h2 id="introTitle">Suspect Lineup</h2>
+    <p class="lead">Every card on the board is evidence: it turns up far more often in some commanders' decks than anywhere else. Here's one card. Who are its suspects?</p>
+    <ol>
+      <li><b>Study the card.</b> Tap it to see it large.</li>
+      <li><b>Name a suspect.</b> Search any commander. If the card is one of that commander's ten highest-lift cards, they're in the lineup.</li>
+      <li><b>Keep going.</b> Each hidden suspect shows its lift, so you know how strong the link is. Name as many as you can.</li>
+      <li><b>Three wrong names</b> close the lineup, or press <b>I'm done</b> to stop. Then everyone is revealed.</li>
+    </ol>
+    <p class="keys">On a keyboard: <kbd>/</kbd> search, <kbd>←</kbd> <kbd>→</kbd> past lineups, <kbd>D</kbd> Daily, <kbd>E</kbd> Endless.</p>
+    <h3>Two ways to play</h3>
+    <div class="modesx">
+      <div><b>Daily</b>One card for everyone, new every day at midnight Eastern. Past lineups stay playable.</div>
+      <div><b>Endless</b>Random cards, as many as you like.</div>
+      <div><b>Scoring</b>Suspects found out of the total. Find them all for a perfect lineup.</div>
+    </div>
+    <button type="button" class="btn pri go" id="introGo">Start the lineup</button>
+  </div>
+</div>
+
+<script src="js/core.js?v=5"></script>
+<script>
+{
+/* ---- Suspect Lineup ----
+   Daily: the card for each day comes from daily.json (lineup.daily), built weekly by scripts/lineup.mjs.
+   Endless: random cards picked from commanders.json with the same rules (LINEUP_RULES in js/core.js).
+   A round: G = { mode, day, card, a: suspects [[commander, slug, lift, % of decks]], found: names, miss: names, done } */
+const STRIKES=3;
+let LD={},LSTART=today,POOLS=null,mode=location.hash==="#endless"?"endless":"lineup",viewDay=null,G=null,endlessG=null,recent=[];
+const cardCache={},artCache={};
+const hashDay=()=>{const m=/^#lineup-(\d{1,5})$/.exec(location.hash);return m?Number(m[1])-1:null};
+const rec=m=>m==="endless"?S.lne:S.lnd;
+const SIL=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c1.2-4.6 4.6-7 8.5-7s7.3 2.4 8.5 7z"/></svg>`;
+
+async function loadSchedule(){
+  try{const r=await fetch("daily.json",{cache:"no-cache"});const j=await r.json();LD=(j.lineup&&j.lineup.daily)||{}}catch(e){LD={}}
+  const days=Object.keys(LD).map(Number);LSTART=days.length?Math.min(...days):today}
+async function loadPool(){
+  if(POOLS)return POOLS;
+  const r=await fetch("commanders.json");const j=await r.json();POOLS=lineupPuzzles(j.commanders||[]);return POOLS}
+
+/* ---- rounds ---- */
+function newRound(m,e,day){
+  const g={mode:m,day,card:e.card,a:e.a,found:[],miss:[],seq:"",done:false};
+  if(m==="lineup"){const c=S.lc[day];if(c){g.found=c.f.filter(n=>e.a.some(x=>x[0]===n));g.miss=c.m.slice(0,STRIKES);g.seq=c.q||"";g.done=c.done}}
+  return g}
+function persist(){if(G.mode!=="lineup")return;const o=S.lc[G.day]||{};S.lc[G.day]={f:G.found.slice(),m:G.miss.slice(),q:G.seq,done:G.done,onDay:!!o.onDay||G.done&&G.day===today};save()}
+async function startDaily(d){
+  viewDay=Math.max(LSTART,Math.min(today,d));const e=LD[viewDay];
+  if(!e){G=null;$("cardName").textContent="No lineup for this day";return render()}
+  G=newRound("lineup",e,viewDay);render()}
+async function startEndless(){
+  $("cardName").textContent="…";$("slots").innerHTML="";$("lfound").textContent="Loading cards…";
+  let pool;try{pool=await loadPool()}catch(e){$("lfound").textContent="Couldn't load the cards. Check your connection and reload.";return}
+  const skip=new Set([LD[today]&&LD[today].card,...recent]);
+  const choices=pool.filter(p=>!skip.has(p.card));const e=(choices.length?choices:pool)[Math.floor(Math.random()*(choices.length||pool.length))];
+  recent=[e.card,...recent].slice(0,30);
+  endlessG=newRound("endless",e,today);G=endlessG;render()}
+function setMode(m){
+  mode=m;closeDrop();$("q").value="";flash("");
+  const h=m==="endless"?"#endless":viewDay!=null&&viewDay!==today?"#lineup-"+(viewDay+1):"";
+  if(location.hash!==h)history.replaceState(null,"",location.pathname+h);
+  document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  drawStats();
+  if(m==="endless"){if(endlessG){G=endlessG;render()}else startEndless()}
+  else startDaily(viewDay==null?today:viewDay)}
+function setDay(d){viewDay=Math.max(LSTART,Math.min(today,d));setMode("lineup")}
+
+/* ---- drawing ---- */
+function drawStats(){
+  const s=rec(mode),avg=s.total?Math.round(s.found/s.total*100)+"%":"–";
+  $("stats").innerHTML=`<div class="cap">${mode==="endless"?"Endless":"Daily lineup"} stats <span class="more">· profile ›</span></div><div class="nums">`+[["Played",s.played],["Found",avg],["Perfect",s.perfect],["Streak",s.streak]].map(([l,v])=>`<div class="stat"><b>${esc(v)}</b><small>${l}</small></div>`).join("")+"</div>"}
+function lcState(d){const c=S.lc[d];return !c?"":c.done?(c.f.length&&LD[d]&&c.f.length===LD[d].a.length?" ★":` ${c.f.length}/${LD[d]?LD[d].a.length:"?"}`):(c.f.length||c.m.length?" …":"")}
+function drawDayNav(){
+  const nav=$("daynav");nav.hidden=mode!=="lineup"||LSTART>=today&&!LD[today-1];
+  if(nav.hidden)return;
+  let h="";for(let d=today;d>=LSTART;d--)if(LD[d])h+=`<option value="${d}">Lineup #${d+1} · ${esc(shortDate(d))}${d===today?" (today)":""}${lcState(d)}</option>`;
+  $("daySel").innerHTML=h;$("daySel").value=String(viewDay);
+  $("dayPrev").disabled=viewDay<=LSTART;$("dayNext").disabled=viewDay>=today}
+async function drawCard(){
+  const name=G.card,im=$("cardImg");$("cardName").textContent=name;im.alt=name;
+  let c=cardCache[name];
+  if(c===undefined){im.removeAttribute("src");try{c=await sf("/cards/named?exact="+encodeURIComponent(name))}catch(e){c=null}cardCache[name]=c}
+  if(G&&G.card===name){const src=img(c,"normal");if(src)im.src=src;else im.removeAttribute("src");zoomable($("cardBtn"),()=>cardCache[name]||null);if(!c)$("cardBtn").onclick=()=>openCard(null,name)}}
+async function loadArt(){
+  const need=G.a.map(x=>x[0]).filter(n=>artCache[norm(n)]===undefined);
+  if(need.length){try{Object.assign(artCache,await sfCollection(need))}catch(e){}need.forEach(n=>{if(artCache[norm(n)]===undefined)artCache[norm(n)]=null})}
+  if(G)drawSlots()}
+const artFor=n=>artCache[norm(n)]||artCache[norm(n.split(" // ")[0])]||null;
+function drawSlots(pop){
+  $("slots").innerHTML=G.a.map(([n,slug,lift,pct],i)=>{
+    const got=G.found.includes(n),show=got||G.done,a=show?img(artFor(n),"art_crop"):"";
+    const cls=got?"found":G.done?"missed":"hidden";
+    const body=show?`<b>${esc(n)}</b><small>${lift}x lift · ${pct}% of decks</small>`:`<b>Suspect ${i+1}</b><small>${lift}x lift</small>`;
+    return `<li class="slot ${cls}${pop===n?" pop":""}"><span class="sth">${a?`<img src="${esc(a)}" alt="" loading="lazy">`:SIL}</span><div>${show?`<a href="https://edhrec.com/commanders/${esc(slug)}" target="_blank" rel="noopener">${body}</a>`:body}</div></li>`}).join("")}
+function drawProgress(){
+  const n=G.found.length,t=G.a.length;
+  $("lfound").innerHTML=`<b>${n}</b> of ${t} suspects found`;
+  $("strikes").innerHTML=`Misses ${Array.from({length:STRIKES},(_,i)=>`<i class="${i<G.miss.length?"x":""}"></i>`).join("")}`;
+  $("strikes").setAttribute("aria-label",`Misses: ${G.miss.length} of ${STRIKES}`);
+  const m=$("misses");m.hidden=!G.miss.length;m.innerHTML=G.miss.length?`<span class="loglabel">Not in the lineup:</span>${G.miss.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}`:""}
+function render(){
+  drawStats();drawDayNav();drawNav("lineup");
+  if(!G){$("guessBox").hidden=true;$("endBox").innerHTML="";$("slots").innerHTML="";return}
+  $("caseno").textContent=G.mode==="lineup"?`Daily lineup #${G.day+1}${G.day===today?"":" · "+shortDate(G.day)}`:`Endless · card ${rec("endless").played+(G.done?0:1)}`;
+  $("guessBox").hidden=G.done;resetDone();
+  drawCard();drawSlots();drawProgress();loadArt();
+  if(G.done)renderEnd();else $("endBox").innerHTML=""}
+function flash(t,cls){const f=$("lflash");f.textContent=t;f.className="lflash"+(cls?" "+cls:"")}
+
+/* ---- guessing ---- */
+function guess(c){
+  if(!G||G.done||!c)return;closeDrop();$("q").value="";
+  const name=c.name;
+  if(G.found.some(n=>sameCard(n,name))||G.miss.some(n=>sameCard(n,name))){flash(`You already named ${name}.`);return}
+  const hit=G.a.find(x=>sameCard(x[0],name));
+  G.seq+=hit?"h":"m";
+  if(hit){G.found.push(hit[0]);artCache[norm(hit[0])]=artCache[norm(hit[0])]||c;flash(`✓ ${hit[0]}: ${hit[2]}x lift`,"good");drawSlots(hit[0])}
+  else{G.miss.push(name);flash(`✗ ${name} isn't in this lineup.`,"bad");drawSlots()}
+  drawProgress();persist();
+  if(G.found.length===G.a.length||G.miss.length>=STRIKES)finish();else $("q").focus({preventScroll:true})}
+let doneTimer=0;
+function resetDone(){clearTimeout(doneTimer);const b=$("doneBtn");b.classList.remove("danger");b.textContent="I'm done"}
+$("doneBtn").addEventListener("click",()=>{const b=$("doneBtn");
+  if(!b.classList.contains("danger")){b.classList.add("danger");b.textContent="Tap again to end";doneTimer=setTimeout(resetDone,3500);return}
+  resetDone();finish()});
+function finish(){
+  if(G.done)return;G.done=true;
+  const n=G.found.length,t=G.a.length,counts=G.mode==="endless"||G.day===today;
+  if(counts){const s=rec(G.mode);s.played++;s.found+=n;s.total+=t;if(n===t)s.perfect++;
+    s.dist[n===0?0:n===t?5:Math.min(4,1+Math.floor(n/t*4))]++;
+    if(G.mode==="lineup"){s.streak=n?(s.lastDay===G.day-1?s.streak+1:1):0;s.lastDay=G.day}else s.streak=n?s.streak+1:0;
+    s.best=Math.max(s.best,s.streak)}
+  noteLineup({found:n,total:t,firstTop:G.found[0]===G.a[0][0],seq:G.seq});
+  persist();save();render();announce(checkAchievements());
+  $("endBox").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function shareText(){
+  const n=G.found.length,t=G.a.length;
+  const grid=G.a.map(x=>G.found.includes(x[0])?"🟩":"⬛").join("");
+  const head=G.mode==="lineup"?`Suspect Lineup #${G.day+1}`:"Suspect Lineup (Endless)";
+  return `${head}\n${G.card}: ${n}/${t} suspects${n===t?" 🔎":""}\n${grid}${G.miss.length?" "+"❌".repeat(G.miss.length):""}\n${location.origin+location.pathname}${G.mode==="lineup"?"#lineup-"+(G.day+1):"#endless"}`}
+function renderEnd(){
+  const n=G.found.length,t=G.a.length,daily=G.mode==="lineup",past=daily&&G.day!==today,perfect=n===t;
+  const msg=perfect?(G.miss.length?"Every suspect found.":"Every suspect, and not one wrong name. Clean sweep."):n?`You found ${n} of the ${t}. The rest are revealed below.`:"No suspects this time. They're all revealed below.";
+  $("endBox").innerHTML=`<div class="end ${n?"win":""}"><div><h3>${perfect?"Perfect lineup":`${n} of ${t} suspects found`}</h3><p>${msg}</p>
+    ${daily&&!past?`<p class="cd">Next daily lineup in <b id="cd">${hms(untilMidnight())}</b> (midnight Eastern).</p>`:""}${past?`<p class="cd">Past lineups don't count toward your stats.</p>`:""}
+    <div class="acts">${past?`<button class="btn pri" id="toToday" type="button">Today's lineup</button>`:""}${daily?`<button class="btn${past?"":" pri"}" id="toEndless" type="button">Play Endless</button>`:`<button class="btn pri" id="next" type="button">Next card</button>`}<button class="btn" id="share" type="button">Share result</button></div>
+    ${nextUpHTML(G.mode)}</div></div>`;
+  $("share").onclick=async()=>{const b=$("share"),t=shareText(),label=b.textContent;
+    if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Couldn't copy"}setTimeout(()=>{if($("share"))$("share").textContent=label},1800)};
+  if($("toToday"))$("toToday").onclick=()=>setDay(today);
+  if($("toEndless"))$("toEndless").onclick=()=>setMode("endless");
+  if($("next"))$("next").onclick=()=>{endlessG=null;setMode("endless")}}
+
+/* ---- controls ---- */
+const srch=attachSearch($("q"),$("drop"),guess);
+const closeDrop=()=>srch.close();
+document.querySelectorAll(".modes button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.m==="lineup")viewDay=viewDay??today;setMode(b.dataset.m)}));
+$("daySel").addEventListener("change",e=>setDay(+e.target.value));
+$("dayPrev").addEventListener("click",()=>{let d=viewDay-1;while(d>=LSTART&&!LD[d])d--;if(d>=LSTART)setDay(d)});
+$("dayNext").addEventListener("click",()=>{let d=viewDay+1;while(d<=today&&!LD[d])d++;if(d<=today)setDay(d)});
+const toProfile=()=>{location.href="profile.html#"+mode};
+$("stats").addEventListener("click",toProfile);
+$("stats").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toProfile()}});
+function openIntro(){openModal("intro","#introGo")}
+function closeIntro(){closeModal("intro");if(!S.lseen){S.lseen=true;save()}}
+$("helpBtn").addEventListener("click",openIntro);$("introGo").addEventListener("click",closeIntro);
+$("intro").addEventListener("click",e=>{if(e.target===$("intro"))closeIntro()});
+addEventListener("hashchange",()=>{const d=hashDay();if(location.hash==="#endless")setMode("endless");else{viewDay=d!=null?d:today;setMode("lineup")}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(cardOpen())closeCard();else if(!$("acctModal").hidden)closeModal("acctModal");else if(!$("intro").hidden)closeIntro();return}
+  const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName);
+  if(typing||!$("intro").hidden||!$("acctModal").hidden||cardOpen()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="/"){e.preventDefault();if(!$("guessBox").hidden)$("q").focus()}
+  else if(e.key==="d"||e.key==="D"){viewDay=today;setMode("lineup")}
+  else if(e.key==="e"||e.key==="E")setMode("endless")
+  else if(mode==="lineup"&&e.key==="ArrowLeft")$("dayPrev").click();
+  else if(mode==="lineup"&&e.key==="ArrowRight")$("dayNext").click()});
+setInterval(()=>{const d=dayNum();
+  if(d!==today){const was=today;today=d;rollDaily();save();if(mode==="lineup"&&viewDay===was){viewDay=today;setMode("lineup")}else{drawNav("lineup");drawDayNav()}return}
+  const el=$("cd");if(el)el.textContent=hms(untilMidnight())},1000);
+
+initCardViewer();
+initGameAccount();
+DD.merged=()=>{if(G&&G.mode==="lineup"&&!G.done)startDaily(viewDay);else{drawStats();drawNav("lineup");drawDayNav()}announce(checkAchievements())};
+initAuth();
+loadSchedule().then(()=>{
+  const d=hashDay();viewDay=d!=null?Math.max(LSTART,Math.min(today,d)):today;
+  setMode(mode);
+  if(!S.lseen)openIntro();
+  setTimeout(()=>announce(checkAchievements()),800)});
+}
+</script>
+</body>
+</html>
