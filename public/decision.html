@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=7">
+<link rel="stylesheet" href="css/table.css?v=8">
 </head>
 <body class="t" data-mode="decide">
 <header class="band"><div class="top">
@@ -52,9 +52,9 @@
     <h2 id="matTitle">Which would you rather build?</h2>
     <p class="note" id="matNote">Pick one. There are no wrong answers.</p>
     <div class="duel" id="duel">
-      <figure class="dside"><button type="button" class="dcard" id="side0" aria-describedby="tags0"><img id="img0" alt=""><span class="dn" id="name0">…</span></button><figcaption><span class="pp" id="pips0"></span><span class="dtags" id="tags0"></span><button type="button" class="dview" id="view0">View card</button></figcaption></figure>
+      <figure class="dside"><div class="dstack"><button type="button" class="dcard" id="side0" aria-describedby="tags0"><img id="img0" alt=""><span class="dn" id="name0">…</span></button><span class="dflipzone"><button type="button" class="dflip" id="flip0" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></button></span></div><figcaption><span class="pp" id="pips0"></span><span class="dtags" id="tags0"></span><button type="button" class="dview" id="view0">View card</button></figcaption></figure>
       <span class="dvs" aria-hidden="true">or</span>
-      <figure class="dside"><button type="button" class="dcard" id="side1" aria-describedby="tags1"><img id="img1" alt=""><span class="dn" id="name1">…</span></button><figcaption><span class="pp" id="pips1"></span><span class="dtags" id="tags1"></span><button type="button" class="dview" id="view1">View card</button></figcaption></figure>
+      <figure class="dside"><div class="dstack"><button type="button" class="dcard" id="side1" aria-describedby="tags1"><img id="img1" alt=""><span class="dn" id="name1">…</span></button><span class="dflipzone"><button type="button" class="dflip" id="flip1" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></button></span></div><figcaption><span class="pp" id="pips1"></span><span class="dtags" id="tags1"></span><button type="button" class="dview" id="view1">View card</button></figcaption></figure>
     </div>
     <div class="dskip"><button type="button" class="btn" id="skipBtn">Skip</button></div>
     <p class="dflash matflash" id="matFlash" aria-hidden="true"></p>
@@ -218,19 +218,38 @@ function drawTaste(){
   const sum=cdSummary();$("tasteText").textContent=sum.sentence;
   $("tasteChips").innerHTML=sum.short.map(x=>`<span class="tchip">${esc(x)}</span>`).join("");
   const rb=$("resultsBtn");rb.hidden=mode!=="free"||!S.cd.n;rb.textContent="See my results";$("taste").hidden=mode==="free"&&!!(F&&F.showResults)}
+/* Cards are looked up by name on Scryfall. A name with " // " is either a double-faced card or a partner pair
+   (two separate cards), and Scryfall doesn't know the combined name, so each half is looked up on its own. */
 async function loadCards(cs){
   const need=cs.map(c=>c.n).filter(n=>cardCache[norm(n)]===undefined);
-  if(need.length){try{Object.assign(cardCache,await sfCollection(need))}catch(e){}need.forEach(n=>{if(cardCache[norm(n)]===undefined)cardCache[norm(n)]=null})}}
+  if(need.length){const ask=[...new Set(need.flatMap(n=>n.split(" // ")))];
+    try{Object.assign(cardCache,await sfCollection(ask))}catch(e){}
+    need.forEach(n=>{cardCache[norm(n)]=cardFor(n)})}}
 const cardFor=n=>cardCache[norm(n)]||cardCache[norm(n.split(" // ")[0])]||null;
+/* The sides a card can show: both faces of a double-faced card, or both cards of a partner pair. null = one side only. */
+function sidesFor(n){const c=cardFor(n);if(!c)return null;const fs=faces(c);
+  if(fs)return {kind:"dfc",list:fs.map(f=>({src:f.image_uris.normal,name:f.name,card:c}))};
+  const h=n.split(" // ");if(h.length<2)return null;
+  const list=h.map(x=>cardCache[norm(x)]).filter(Boolean);
+  return list.length>1?{kind:"pair",list:list.map(x=>({src:img(x,"normal"),name:x.name,card:x}))}:null}
+const FLIP={}; /* which side each commander is showing, by name: reset whenever a new matchup is drawn */
+/* One side of the matchup: front face (or first partner) by default, with a button on the card to turn it over */
+function drawSide(k,n,anim){
+  const im=$("img"+k),fb=$("flip"+k),sd=sidesFor(n),i=sd?(FLIP[n]||0)%sd.list.length:0;
+  const src=sd?sd.list[i].src:img(cardFor(n),"normal");im.alt="";
+  if(src){im.src=src;im.hidden=false}else{im.removeAttribute("src");im.hidden=cardCache[norm(n)]===null}
+  if(anim){im.classList.remove("flipin");void im.offsetWidth;im.classList.add("flipin")}
+  fb.hidden=!sd;if(sd){const l=sd.kind==="dfc"?(i?"Show the front face":"Turn over to the back face"):`Show ${sd.list[(i+1)%sd.list.length].name}`;
+    fb.setAttribute("aria-label",l);fb.title=l;fb.onclick=e=>{e.stopPropagation();FLIP[n]=(i+1)%sd.list.length;drawSide(k,n,true)}}}
 function drawDuel(pair,label){
   const duel=$("duel");duel.hidden=!pair;$("skipBtn").parentElement.hidden=!pair;
   if(!pair)return;
+  const key=pair.map(c=>c.n).join("|");if(drawDuel.key!==key){drawDuel.key=key;for(const k in FLIP)delete FLIP[k]}
   pair.forEach((c,k)=>{
     $("name"+k).textContent=c.n;$("tags"+k).textContent=tagLine(c)||"No tags yet";
     $("pips"+k).innerHTML=ciPips(c.ci||"C");$("side"+k).setAttribute("aria-label",`Pick ${c.n}`);
-    const im=$("img"+k),cc=cardFor(c.n),src=img(cc,"normal");im.alt="";
-    if(src){im.src=src;im.hidden=false}else{im.removeAttribute("src");im.hidden=cardCache[norm(c.n)]===null}
-    $("view"+k).onclick=()=>openCard(cardFor(c.n),c.n)});
+    drawSide(k,c.n);
+    $("view"+k).onclick=()=>{const sd=sidesFor(c.n);openCard(sd&&sd.kind==="pair"?sd.list[FLIP[c.n]||0].card:cardFor(c.n),c.n)}});
   $("matNote").textContent=label;
   const missing=pair.filter(c=>cardCache[norm(c.n)]===undefined);
   if(missing.length)loadCards(pair).then(()=>{const cur=G&&(G.mode==="free"?F&&F.cur&&F.cur.pair:G.pairs&&G.pairs[G.i]);if(cur&&cur[0].n===pair[0].n&&cur[1].n===pair[1].n)drawDuel(pair,label)});

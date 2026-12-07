@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=5">
-<link rel="stylesheet" href="css/table.css?v=7">
+<link rel="stylesheet" href="css/table.css?v=8">
 </head>
 <body class="t" data-mode="lineup">
 <header class="band"><div class="top">
@@ -164,8 +164,12 @@ async function drawCard(){
   if(c===undefined){im.removeAttribute("src");try{c=await sf("/cards/named?exact="+encodeURIComponent(name))}catch(e){c=null}cardCache[name]=c}
   if(G&&G.card===name){const src=img(c,"normal");if(src)im.src=src;else im.removeAttribute("src");zoomable($("cardBtn"),()=>cardCache[name]||null);if(!c)$("cardBtn").onclick=()=>openCard(null,name)}}
 async function loadArt(){
-  const need=G.a.map(x=>x[0]).filter(n=>artCache[norm(n)]===undefined);
-  if(need.length){try{Object.assign(artCache,await sfCollection(need))}catch(e){}need.forEach(n=>{if(artCache[norm(n)]===undefined)artCache[norm(n)]=null})}
+  /* Partner pairs ("A // B") aren't one card on Scryfall: look up the first partner and use its art for the pair.
+     (Real double-faced cards are found by their front name too.) */
+  const need=G.a.map(x=>x[0]).filter(n=>artFor(n)===null&&artCache[norm(n)]===undefined);
+  if(need.length){const ask=[...new Set(need.map(n=>n.split(" // ")[0]))];
+    try{Object.assign(artCache,await sfCollection(ask))}catch(e){}
+    need.forEach(n=>{if(artCache[norm(n)]===undefined)artCache[norm(n)]=artFor(n)})}
   if(G)drawSlots()}
 const artFor=n=>artCache[norm(n)]||artCache[norm(n.split(" // ")[0])]||null;
 function drawSlots(pop){
@@ -192,11 +196,13 @@ function render(){
 function flash(t,cls){const f=$("lflash");f.textContent=t;f.className="lflash"+(cls?" "+cls:"")}
 
 /* ---- guessing ---- */
+/* A suspect matches by name; for a partner pair ("A // B") naming either partner counts */
+const isSuspect=(ans,name)=>sameCard(ans,name)||(ans.includes(" // ")&&ans.split(" // ").slice(1).some(h=>norm(h)===norm(name)));
 function guess(c){
   if(!G||G.done||!c)return;closeDrop();$("q").value="";
   const name=c.name;
-  if(G.found.some(n=>sameCard(n,name))||G.miss.some(n=>sameCard(n,name))){flash(`You already named ${name}.`);return}
-  const hit=G.a.find(x=>sameCard(x[0],name));
+  if(G.found.some(n=>isSuspect(n,name))||G.miss.some(n=>sameCard(n,name))){flash(`You already named ${name}.`);return}
+  const hit=G.a.find(x=>isSuspect(x[0],name));
   G.seq+=hit?"h":"m";
   if(hit){G.found.push(hit[0]);artCache[norm(hit[0])]=artCache[norm(hit[0])]||c;flash(`✓ ${hit[0]}: in ${hit[3]}% of their decks`,"good");drawSlots(hit[0])}
   else{G.miss.push(name);flash(`✗ ${name} isn't in this lineup.`,"bad");drawSlots()}

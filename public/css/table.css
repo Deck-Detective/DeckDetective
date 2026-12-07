@@ -276,6 +276,15 @@ body.t .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
 body.t .duel[hidden]{display:none}
 body.t .dvs{align-self:center;font:800 18px/1 var(--head);color:var(--matMute);padding-top:40%}
 body.t .dside{margin:0;display:grid;gap:10px;justify-items:center;text-align:center;min-width:0}
+body.t .dstack{position:relative;width:100%;max-width:300px}
+body.t .dflipzone{position:absolute;left:0;right:0;top:0;aspect-ratio:488/680;pointer-events:none}
+body.t .dflip{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:auto;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(16,18,24,.78);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:background .15s ease}
+body.t .dflip[hidden]{display:none}
+body.t .dflip svg{width:22px;height:22px}
+body.t .dflip:hover{background:rgba(16,18,24,.95)}
+body.t .dflip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body.t .dcard img.flipin{animation:cardflip .45s ease}
+@media(max-width:560px){body.t .dflip{width:36px;height:36px;right:6px}body.t .dflip svg{width:19px;height:19px}}
 body.t .dcard{display:grid;gap:10px;justify-items:center;width:100%;max-width:300px;padding:0;border:0;background:none;color:var(--matInk);cursor:pointer;border-radius:14px}
 body.t .dcard img{display:block;width:100%;aspect-ratio:488/680;object-fit:cover;border-radius:4.75%/3.5%;background:rgba(255,255,255,.1);box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.3);transition:transform .15s ease}
 body.t .dcard img[hidden]{display:block;visibility:hidden}
