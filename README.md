@@ -115,6 +115,7 @@ wrangler.jsonc    Cloudflare config
 | `db/supabase.sql` | Database setup for accounts (Supabase). |
 | `.github/workflows/build-commanders.yml` | Runs the build every Monday and commits the result. |
 | `design/app-icon.png`, `design/app-icon.svg` | The full 1024×1024 app icon (used for the Discord sign-in app), and its source. |
+| `design/social-preview.png`, `design/social-preview.svg` | The 1280×640 social preview (the image shown when the repo is linked), and its source. |
 
 ### Data
 
