@@ -1,3 +1,6 @@
+# Weekly rebuild of the game data in public/data/ (commanders, daily schedules, Suspect Lineup and Command Decision).
+# The work is done by scripts/build-commanders.mjs; this only runs it and commits the result if anything changed.
+
 name: Build commander list
 
 on:
