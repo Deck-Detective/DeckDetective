@@ -38,3 +38,27 @@ $$;
 
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
+
+-- Safeguard for "Ways to sign in" (manual identity linking, December 2026).
+-- Refuses to attach an extra sign-in to an existing account when the provider hasn't verified that
+-- sign-in's email and it differs from the account's email. Discord can hand over unverified emails;
+-- without this, someone could attach a Discord login carrying another person's address to their own
+-- account, and that person's later Google sign-in would be linked into it.
+-- Brand-new accounts (no identities yet) are not affected.
+create or replace function public.guard_identity_link() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare acct_email text;
+begin
+  if exists (select 1 from auth.identities where user_id = new.user_id) then
+    select email into acct_email from auth.users where id = new.user_id;
+    if coalesce((new.identity_data->>'email_verified')::boolean, false) = false
+       and lower(coalesce(new.identity_data->>'email', '')) is distinct from lower(coalesce(acct_email, '')) then
+      raise exception 'unverified email: this sign-in can''t be added to an existing account';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists guard_identity_link on auth.identities;
+create trigger guard_identity_link before insert on auth.identities
+  for each row execute function public.guard_identity_link();

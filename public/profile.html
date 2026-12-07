@@ -167,7 +167,7 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=13"></script>
+<script src="js/core.js?v=14"></script>
 <script>
 {
 /* ---- Identity line and dashboard ---- */
@@ -309,12 +309,26 @@ function drawHeaderAcct(){if(!SB_ON)return;const b=$("acctBtn");b.hidden=false;
   b.classList.toggle("on",!!me)}
 function drawAccount(){
   const sec=$("account");sec.hidden=!SB_ON||!me;if(sec.hidden)return; /* signed out: the profile card and header offer sign-in */
-  $("acctBody").innerHTML=`<p class="snote">Signed in with ${esc(providerName())}${me.email?` as <b>${esc(me.email)}</b>`:""}. Only you can see this page.</p>
+  $("acctBody").innerHTML=`<p class="snote" id="acctLine">${acctLine()}</p>
     <div><label class="nlab" for="nameIn">Profile name</label>
     <div class="field"><input id="nameIn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="3–20 letters, numbers, spaces, . _ -" value="${esc(prof&&prof.name||"")}"><button type="button" class="btn pri" id="nameSave">Save name</button></div>
     <p class="snote" id="nameMsg">${prof&&prof.name?"Shown at the top of your profile and in the game's header.":"Pick a name for your profile and the game's header."}</p></div>
+    <div class="asec"><p class="nlab" id="provHead">Ways to sign in</p><ul class="provlist" aria-labelledby="provHead" id="provList">${provRows()}</ul>
+    <p class="snote" id="provMsg">Each one opens this same account, so you can use whichever is handy.</p></div>
     <div class="asec"><p class="${syncCls()}" id="syncState">${esc(syncText())}</p>
     <div class="acts"><button type="button" class="btn" id="signOut">Sign out</button><button type="button" class="btn danger" id="delAcct">Delete account</button></div></div>`}
+const acctLine=()=>`Signed in with ${esc(providerName())}${me.email?` as <b>${esc(me.email)}</b>`:""}. Only you can see this page.`;
+/* One row per provider: connected ones can be removed (if another remains), the others can be added */
+function provRows(){const have=myProviders();
+  return PROVIDERS.map(([id,l])=>{const on=have.includes(id);
+    return `<li class="provrow"><span class="pdot ${id}" aria-hidden="true"></span><b>${l}</b><span class="pst">${on?"Connected":"Not added"}</span>${on?(have.length>1?`<button type="button" class="btn" data-unlink="${id}">Remove</button>`:""):`<button type="button" class="btn" data-link="${id}">Add ${l}</button>`}</li>`}).join("")}
+function drawProvs(){const el=$("provList");if(el)el.innerHTML=provRows();const a=$("acctLine");if(a)a.innerHTML=acctLine();drawWho()}
+let unlinkArmed=0;
+async function doUnlink(btn){const id=btn.dataset.unlink,l=provLabel(id),msg=$("provMsg");
+  if(!btn.classList.contains("armed")){btn.classList.add("armed","danger");btn.textContent="Tap again to remove";clearTimeout(unlinkArmed);unlinkArmed=setTimeout(()=>{if(btn.isConnected){btn.classList.remove("armed","danger");btn.textContent="Remove"}},4000);return}
+  btn.disabled=true;btn.textContent="Removing…";
+  try{await unlinkProvider(id);drawProvs();msg.className="snote good";msg.textContent=`${l} removed. Sign in with ${providerName()} from now on.`}
+  catch(e){drawProvs();msg.className="snote bad";msg.textContent=`Couldn't remove ${l}. ${String(e&&e.message||"Try again in a moment.").slice(0,120)}`}}
 function drawSync(){const el=$("syncState");if(el){el.textContent=syncText();el.className=syncCls()}}
 async function doSaveName(){const msg=$("nameMsg");msg.textContent="Saving…";msg.className="snote";
   const r=await saveProfileName($("nameIn").value);msg.textContent=r.msg;msg.className="snote "+(r.ok?"good":"bad");if(r.ok)drawWho()}
@@ -333,6 +347,8 @@ function closeSignIn(){if($("acctModal").hidden)return;$("acctModal").hidden=tru
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-open-signin]"))return openSignIn();
   const p=e.target.closest("[data-prov]");if(p){p.disabled=true;p.textContent="Opening "+p.textContent.replace("Continue with ","")+"…";signIn(p.dataset.prov,"profile.html");return}
+  const lk=e.target.closest("[data-link]");if(lk){lk.disabled=true;lk.textContent="Opening "+provLabel(lk.dataset.link)+"…";linkProvider(lk.dataset.link).then(ok=>{if(!ok&&lk.isConnected)drawProvs()});return}
+  const ul=e.target.closest("[data-unlink]");if(ul)return doUnlink(ul);
   if(e.target.id==="nameSave")doSaveName();else if(e.target.id==="signOut")signOut();else if(e.target.id==="delAcct")doDelete(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSignIn();if(e.target.id==="nameIn"&&e.key==="Enter"){e.preventDefault();doSaveName()}});
 $("acctModal").addEventListener("click",e=>{if(e.target===$("acctModal"))closeSignIn()});
@@ -341,7 +357,7 @@ $("acctBtn").addEventListener("click",()=>{if(me){$("account").scrollIntoView({b
 
 function drawAll(){drawWho();drawAch();drawModes();drawAccount();drawHeaderAcct();drawNav("")}
 let shownFor=null; /* redraw the account form only when someone signs in or out, so a typed name or message isn't wiped */
-DD.auth=()=>{drawWho();drawHeaderAcct();const k=me?me.id:"";if(k!==shownFor){shownFor=k;drawAccount()}};
+DD.auth=()=>{drawWho();drawHeaderAcct();const k=me?me.id:"";if(k!==shownFor){shownFor=k;drawAccount();if(me)loadIdentities().then(()=>{if(me&&me.id===k)drawProvs()})}};
 DD.sync=drawSync;
 DD.merged=()=>{checkAchievements();drawAll()};
 DD.named=()=>{const i=$("nameIn");if(i){i.focus({preventScroll:true});const m=$("nameMsg");if(m)m.textContent="Pick a name for your profile and the game's header."}};

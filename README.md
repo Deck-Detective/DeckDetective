@@ -188,6 +188,7 @@ Sign-in and synced progress use [Supabase](https://supabase.com). Until `SB_URL`
 1. **Database.** In the Supabase dashboard, open **SQL Editor**, paste in all of `db/supabase.sql` and run it. It creates:
    - `profiles`: one row per player with their profile name (optional) and a copy of their saved progress. Players can only read and change their own row.
    - `delete_account`, the function behind **Delete account**.
+   - `guard_identity_link`, a safeguard for **Ways to sign in**: it refuses to add a sign-in to an existing account when the provider hasn't verified that sign-in's email and it differs from the account's email.
    It also removes the leaderboard tables and functions from earlier versions, if they're there.
 2. **Site address.** Under **Authentication → URL Configuration**, set the **Site URL** to the game's address (for example `https://deckdetective.com`), and add the same address with a trailing slash to **Redirect URLs**. Add `http://localhost:8000/` as well if you want to test sign-in locally.
 3. **Discord.**
@@ -198,6 +199,7 @@ Sign-in and synced progress use [Supabase](https://supabase.com). Until `SB_URL`
    1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and set up the OAuth consent screen (Google Auth Platform): app name, support email, the game's domain, and the privacy page (`https://<your domain>/privacy.html`) as the privacy policy. Add your domain and `<project-ref>.supabase.co` as authorized domains. Choose **External**, and publish the app (rather than leaving it in testing) so anyone can sign in. The game only asks for the basic email and profile scopes.
    2. Create an OAuth client of type **Web application**. Add the game's address under authorized JavaScript origins and the Supabase callback URL under authorized redirect URIs. Copy the Client ID and Client Secret.
    3. In Supabase, open **Sign In / Providers → Google**, turn it on and paste them in.
+   4. Optional: verify the app's branding (Google Auth Platform → **Branding** → **Verify Branding**; the domain must be verified in Google Search Console first). Then Google's sign-in screen shows "Deck Detective" instead of the Supabase address.
 5. **Turn it on in the game.** From **Project Settings** in Supabase, copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`). Put them in `SB_URL` and `SB_KEY` in `public/js/core.js` and push. Both are designed to be public. Never put the secret key (or the old `service_role` key) in the site.
 
 Client secrets only go into the Supabase dashboard. They never go in this repo.
@@ -206,6 +208,7 @@ Client secrets only go into the Supabase dashboard. They never go in this repo.
 
 - **Sign-in** sends the player to Discord or Google and back (the PKCE flow). It always returns to the game's address, the one allowed in Supabase. If sign-in started on the profile page, the game forwards the player back there.
 - **Syncing.** On sign-in and on each page load, the site fetches the account's copy, merges it with what's on the device and saves the result in both places. It syncs again after every finished game. Merging never throws anything away: case progress keeps the finished (or furthest along) version, stats keep the copy with more games played, achievement counters keep the higher number, and earned achievements are combined.
+- **Ways to sign in** (Profile → Account): players can add the other provider to their account, or remove one as long as another remains. This uses Supabase's manual linking, so turn on **Allow manual linking** under **Authentication → Sign In / Providers**. Signing in with a different provider that has the same verified email links to the same account automatically.
 - **Deleting an account** (Profile → Account) removes the account and its synced copy. Progress on the device stays.
 - **Names** must be 3–20 characters (letters, numbers, spaces, `.`, `_`, `-`). They're only shown to the player themselves.
 

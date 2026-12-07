@@ -463,10 +463,14 @@ async function initAuth(){
   const back=/[?&](code|error)=/.test(location.search);
   if(!back&&!hasAuthStore()){DD.auth();return}
   try{const c=await sbClient();const {data}=await c.auth.getSession();const r=cleanUrl()||{};
+    let linking="";try{linking=sessionStorage.getItem("dd-linking")||"";sessionStorage.removeItem("dd-linking")}catch(e){}
     if(r.err&&!data.session)toast("Sign-in didn't finish",String(r.err).slice(0,120));
+    /* Back from adding a sign-in option: the message is shown on the profile page after the redirect below */
+    if(back&&linking&&data.session)stashNote(r.err?[`Couldn't add ${provLabel(linking)}`,linkErr(r.err)]:[`${provLabel(linking)} added`,`You can now sign in with ${provLabel(linking)} too. Both open this same account.`]);
     if(r.page&&data.session){location.replace(r.page);return} /* signed in from the profile page: go back there */
-    c.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){me=null;prof=null;DD.auth()}else if(ses&&ses.user)me=ses.user});
-    if(data.session){me=data.session.user;DD.auth();await pullAndMerge(true);if(back)toast("Signed in",prof&&prof.name?`Welcome back, ${prof.name}.`:"Your progress now syncs to your account.")}
+    c.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){me=null;prof=null;myProvs=null;DD.auth()}else if(ses&&ses.user)me=ses.user});
+    if(data.session){me=data.session.user;DD.auth();await pullAndMerge(true);const n=takeNote();
+      if(n)toast(n[0],n[1]);else if(back)toast("Signed in",prof&&prof.name?`Welcome back, ${prof.name}.`:"Your progress now syncs to your account.")}
   }catch(e){cleanUrl()}
   DD.auth()}
 /* Sign-in always returns to the game's address (the one allowed in Supabase); from there it forwards to the profile if that's where it started */
@@ -474,7 +478,37 @@ async function signIn(provider,from){
   try{sessionStorage.setItem("dd-return",from||location.hash)}catch(e){}
   try{const c=await sbClient();const {error}=await c.auth.signInWithOAuth({provider,options:{redirectTo:siteRoot()}});if(error)throw error}
   catch(e){toast("Couldn't start sign-in","Check your connection and try again.")}}
-async function signOut(){try{await (await sbClient()).auth.signOut()}catch(e){}me=null;prof=null;DD.auth();toast("Signed out","Your progress stays on this device.")}
+async function signOut(){try{await (await sbClient()).auth.signOut()}catch(e){}me=null;prof=null;myProvs=null;DD.auth();toast("Signed out","Your progress stays on this device.")}
+
+/* ---------- Sign-in options: more than one way into the same account ----------
+   Supabase links a second provider to the signed-in account ("manual linking", switched on in the Supabase dashboard).
+   It needs at least two sign-in options before one can be removed. */
+let myProvs=null; /* providers linked to this account, from getUserIdentities; null until loaded */
+const provLabel=id=>(PROVIDERS.find(p=>p[0]===id)||[0,id])[1];
+const myProviders=()=>myProvs||(me&&me.app_metadata?[...new Set(me.app_metadata.providers||[me.app_metadata.provider])].filter(Boolean):[]);
+const providerName=()=>{const l=myProviders().map(provLabel);return l.length?l.join(" and "):"your account"};
+function stashNote(n){try{sessionStorage.setItem("dd-note",JSON.stringify(n))}catch(e){}}
+function takeNote(){try{const n=JSON.parse(sessionStorage.getItem("dd-note")||"null");sessionStorage.removeItem("dd-note");return Array.isArray(n)?n:null}catch(e){return null}}
+function linkErr(m){m=String(m||"");
+  if(/already|exists|another user/i.test(m))return "That account already belongs to a different Deck Detective account. Sign in with it and delete that account from its profile first, or keep using it separately.";
+  if(/manual linking|not enabled|disabled/i.test(m))return "Adding sign-in options isn't switched on yet. Try again later.";
+  if(/unverified/i.test(m))return "That account's email isn't verified. Verify it with the provider, then try again.";
+  return "Something went wrong. Try again in a moment."+(m?` (${m.slice(0,100)})`:"")}
+async function loadIdentities(){
+  try{const c=await sbClient();const {data,error}=await c.auth.getUserIdentities();if(!error&&data&&Array.isArray(data.identities))myProvs=[...new Set(data.identities.map(i=>i.provider))]}catch(e){}
+  return myProviders()}
+async function linkProvider(provider){
+  try{sessionStorage.setItem("dd-return","profile.html#account");sessionStorage.setItem("dd-linking",provider)}catch(e){}
+  try{const c=await sbClient();const {error}=await c.auth.linkIdentity({provider,options:{redirectTo:siteRoot()}});if(error)throw error;return true}
+  catch(e){try{sessionStorage.removeItem("dd-linking");sessionStorage.removeItem("dd-return")}catch(x){}
+    toast(`Couldn't add ${provLabel(provider)}`,linkErr(e&&e.message));return false}}
+async function unlinkProvider(provider){
+  const c=await sbClient();const {data,error}=await c.auth.getUserIdentities();if(error)throw error;
+  const ids=(data&&data.identities)||[];if(ids.length<2)throw new Error("You need at least one other way to sign in first.");
+  const id=ids.find(i=>i.provider===provider);if(!id)throw new Error("That sign-in option isn't on this account.");
+  const {error:e2}=await c.auth.unlinkIdentity(id);if(e2)throw e2;
+  try{const {data:s}=await c.auth.refreshSession();if(s&&s.user)me=s.user}catch(e){}
+  myProvs=null;return loadIdentities()}
 
 /* Merging two saves (this device + the account): nothing gets lost.
    Cases: the finished one wins, then the one played on its own day, then the one further along.
@@ -536,7 +570,6 @@ async function deleteAccount(){
   toast("Account deleted","Your account and its synced copy are gone. Progress on this device stays.")}
 const PERSON=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>`;
 const initial=()=>((prof&&prof.name)||(me&&me.email)||"?").trim().charAt(0).toUpperCase();
-const providerName=()=>{const pv=(me&&me.app_metadata&&me.app_metadata.provider)||"";return (PROVIDERS.find(p=>p[0]===pv)||[0,pv])[1]||"your account"};
 
 /* ---------- Header account button and sign-in panel on the game pages ----------
    Needs #acctBtn, #profBtn and the #acctModal markup. Signed out, the button opens the sign-in panel;
