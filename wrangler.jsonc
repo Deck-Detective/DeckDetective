@@ -1,6 +1,7 @@
 // Cloudflare Worker config for Deck Detective.
 // The Worker (worker/index.js) only runs for /api/* (the "How everyone did" results and Command Decision votes);
 // every other request is served straight from the site's static files in public/.
+// Cloudflare redeploys automatically when main is pushed to GitHub; db/schema.sql has the D1 tables it uses.
 {
   "name": "deckdetective",
   "main": "worker/index.js",

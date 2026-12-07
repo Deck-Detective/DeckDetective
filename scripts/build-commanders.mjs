@@ -18,6 +18,8 @@
 //   t      top EDHREC tags: [tag, % of decks] (Command Decision)
 //
 // Run:  node scripts/build-commanders.mjs          (Node 18+, no packages)
+// On GitHub it runs every Monday at 08:00 UTC from .github/workflows/build-commanders.yml (or by hand from the
+// Actions tab), and the workflow commits public/data/ only when something changed.
 // Options (environment variables): COUNT=2000  MIN_DECKS=100  DAILY_TOP=500  DAILY_AHEAD=60
 //
 // It also keeps the daily schedule: one commander per day (midnight Eastern), DAILY_AHEAD days ahead,

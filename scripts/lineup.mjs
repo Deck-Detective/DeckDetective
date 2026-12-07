@@ -142,6 +142,7 @@ export function buildLineup(pool, prev, today, first = 0) {
 }
 
 // ---- run on its own: node scripts/lineup.mjs ----
+// Reads and writes public/data/ relative to the repo folder, so run it from there. Prints how many days were added.
 if (process.argv[1] && /lineup\.mjs$/.test(process.argv[1].replace(/\\/g, "/"))) {
   const EPOCH = Date.UTC(2026, 11, 1);
   const p = {};
