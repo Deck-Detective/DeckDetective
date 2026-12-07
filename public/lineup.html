@@ -62,7 +62,7 @@
 </main>
 </div>
 
-<p class="foot">Data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> and <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+<footer class="foot">Card data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>, with card search and images from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. The <a href="https://github.com/Deck-Detective/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>, built with AI assistance (<a href="https://github.com/Deck-Detective/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem? <a href="https://github.com/Deck-Detective/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
   <div class="ovbox">
@@ -99,7 +99,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=15"></script>
+<script src="js/core.js?v=16"></script>
 <script>
 {
 /* ---- Suspect Lineup ----
@@ -114,7 +114,7 @@ const rec=m=>m==="endless"?S.lne:S.lnd;
 const SIL=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c1.2-4.6 4.6-7 8.5-7s7.3 2.4 8.5 7z"/></svg>`;
 
 async function loadSchedule(){
-  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();LD=j.lineup&&j.lineup.v===LINEUP_V&&j.lineup.daily||{}}catch(e){LD={}}
+  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();footUpdated(j.updated);LD=j.lineup&&j.lineup.v===LINEUP_V&&j.lineup.daily||{}}catch(e){LD={}}
   const days=Object.keys(LD).map(Number);LSTART=days.length?Math.min(...days):today}
 async function loadPool(){
   if(POOLS)return POOLS;

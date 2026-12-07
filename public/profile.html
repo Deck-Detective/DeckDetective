@@ -160,19 +160,19 @@ a.rc{text-decoration:none}
 </main>
 </div>
 
-<p class="foot">Your progress is saved in this browser, and copied to your account if you sign in. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+<footer class="foot">Card data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>, with card search and images from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. The <a href="https://github.com/Deck-Detective/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>, built with AI assistance (<a href="https://github.com/Deck-Detective/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem? <a href="https://github.com/Deck-Detective/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="modal" id="acctModal" role="dialog" aria-modal="true" aria-labelledby="signTitle" hidden>
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=15"></script>
+<script src="js/core.js?v=16"></script>
 <script>
 {
 /* ---- Identity line and dashboard ---- */
 let SCHED=null; /* today's daily puzzles, from daily.json: only used for the lineup's suspect count */
-fetch("data/daily.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{SCHED=j;drawToday()}).catch(()=>{});
+fetch("data/daily.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{SCHED=j;footUpdated(j.updated);drawToday()}).catch(()=>{});
 function drawWho(){
   const n=me?(prof&&prof.name)||"":"";
   $("who").innerHTML=`<div class="bigav" aria-hidden="true">${me?esc(initial()):PERSON}</div>

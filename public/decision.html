@@ -63,7 +63,7 @@
 </main>
 </div>
 
-<p class="foot">Data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a> and <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. <a href="privacy.html">Privacy</a>. Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>
+<footer class="foot">Card data from <a href="https://edhrec.com" target="_blank" rel="noopener">EDHREC</a>, refreshed weekly<span id="upd"></span>, with card search and images from the <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall API</a>. The <a href="https://github.com/Deck-Detective/DeckDetective" target="_blank" rel="noopener">source code is on GitHub</a>, built with AI assistance (<a href="https://github.com/Deck-Detective/DeckDetective/blob/main/AI-DECLARATION.md" target="_blank" rel="noopener">AI declaration</a>). Spotted a problem? <a href="https://github.com/Deck-Detective/DeckDetective/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>. <a href="privacy.html">Privacy</a>.<br>Deck Detective is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Card viewer">
   <div class="ovbox">
@@ -99,7 +99,7 @@
   </div>
 </div>
 
-<script src="js/core.js?v=15"></script>
+<script src="js/core.js?v=16"></script>
 <script>
 {
 /* ---- Command Decision ----
@@ -116,7 +116,7 @@ const asCmd=a=>({n:a[0],s:a[1],ci:a[2]||"",t:a[3]||[],decks:a[4]||0});
 const tagLine=c=>(c.t||[]).slice(0,3).map(x=>x[0]).join(" · ");
 
 async function loadSchedule(){
-  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();SCH=j.decision&&j.decision.v===1&&j.decision.daily||{}}catch(e){SCH={}}
+  try{const r=await fetch("data/daily.json",{cache:"no-cache"});const j=await r.json();footUpdated(j.updated);SCH=j.decision&&j.decision.v===1&&j.decision.daily||{}}catch(e){SCH={}}
   const days=Object.keys(SCH).map(Number).filter(d=>d<=today);DSTART=days.length?Math.min(...days):today}
 async function loadPool(){
   if(POOL)return POOL;

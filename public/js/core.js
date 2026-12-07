@@ -446,6 +446,8 @@ const SB_URL="https://ldxkiiyyebajsybvdemr.supabase.co",SB_KEY="sb_publishable_I
 const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 const PROVIDERS=[["discord","Discord"],["google","Google"],["twitch","Twitch"]];
 /* "A, B and C" / "A, B or C" */
+/* Footer: ", updated <date>" after "refreshed weekly", from daily.json / commanders.json */
+function footUpdated(d){const el=document.getElementById("upd");if(el&&typeof d==="string"&&d)el.textContent=`, updated ${d.slice(0,10)}`}
 const listOf=(a,w)=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+` ${w} `+a[a.length-1];
 const NAME_RE=/^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{1,18}[A-Za-z0-9_.-]$/;
 const DD={auth(){},sync(){},merged(){},named(){}};
