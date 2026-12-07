@@ -71,7 +71,7 @@ After a daily, **How everyone did** shows how many players finished that case, h
 
 Stats (played, win rate, streak, best) are kept separately for each mode, in the player's browser storage with a cookie as backup.
 
-**Accounts are optional.** Players can sign in with Discord or Google (no passwords) to sync their stats, achievements and past cases across devices, and set a profile name. Without an account the game works exactly the same, and nothing leaves the browser except the anonymous daily result described below. See `privacy.html`, linked in the footer, for the full details, and [Accounts](#accounts) for setup.
+**Accounts are optional.** Players can sign in with Discord, Google or Twitch (no passwords) to sync their stats, achievements and past cases across devices, and set a profile name. Without an account the game works exactly the same, and nothing leaves the browser except the anonymous daily result described below. See `privacy.html`, linked in the footer, for the full details, and [Accounts](#accounts) for setup.
 
 ## How it works
 
@@ -200,13 +200,16 @@ Sign-in and synced progress use [Supabase](https://supabase.com). Until `SB_URL`
    2. Create an OAuth client of type **Web application**. Add the game's address under authorized JavaScript origins and the Supabase callback URL under authorized redirect URIs. Copy the Client ID and Client Secret.
    3. In Supabase, open **Sign In / Providers → Google**, turn it on and paste them in.
    4. Optional: verify the app's branding (Google Auth Platform → **Branding** → **Verify Branding**; the domain must be verified in Google Search Console first). Then Google's sign-in screen shows "Deck Detective" instead of the Supabase address.
-5. **Turn it on in the game.** From **Project Settings** in Supabase, copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`). Put them in `SB_URL` and `SB_KEY` in `public/js/core.js` and push. Both are designed to be public. Never put the secret key (or the old `service_role` key) in the site.
+5. **Twitch.**
+   1. At [dev.twitch.tv/console](https://dev.twitch.tv/console), register an application (its name is what players see). Add the Supabase callback URL as an OAuth redirect URL, set the category to Website Integration, and copy the **Client ID** and a new **Client Secret**.
+   2. In Supabase, open **Sign In / Providers → Twitch**, turn it on and paste them in.
+6. **Turn it on in the game.** From **Project Settings** in Supabase, copy the **Project URL** and the **publishable key** (starts with `sb_publishable_`). Put them in `SB_URL` and `SB_KEY` in `public/js/core.js` and push. Both are designed to be public. Never put the secret key (or the old `service_role` key) in the site.
 
 Client secrets only go into the Supabase dashboard. They never go in this repo.
 
 ### How it works
 
-- **Sign-in** sends the player to Discord or Google and back (the PKCE flow). It always returns to the game's address, the one allowed in Supabase. If sign-in started on the profile page, the game forwards the player back there.
+- **Sign-in** sends the player to Discord, Google or Twitch and back (the PKCE flow). It always returns to the game's address, the one allowed in Supabase. If sign-in started on the profile page, the game forwards the player back there.
 - **Syncing.** On sign-in and on each page load, the site fetches the account's copy, merges it with what's on the device and saves the result in both places. It syncs again after every finished game. Merging never throws anything away: case progress keeps the finished (or furthest along) version, stats keep the copy with more games played, achievement counters keep the higher number, and earned achievements are combined.
 - **Ways to sign in** (Profile → Account): players can add the other provider to their account, or remove one as long as another remains. This uses Supabase's manual linking, so turn on **Allow manual linking** under **Authentication → Sign In / Providers**. Signing in with a different provider that has the same verified email links to the same account automatically.
 - **Deleting an account** (Profile → Account) removes the account and its synced copy. Progress on the device stays.

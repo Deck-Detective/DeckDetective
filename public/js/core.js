@@ -436,7 +436,7 @@ function nextUpHTML(current){
   return `<div class="nextup"><h4>Up next</h4><div class="nus">${list.map(({m,why})=>{const g=gameById(m.game);
     return `<a class="nu" href="${esc(m.href)}"><small>${esc(why)}</small><b>${esc(g.name)} · ${esc(m.name)}</b><span>${esc(m.blurb)}</span><i aria-hidden="true">Play ›</i></a>`}).join("")}</div></div>`}
 
-/* ---------- Accounts (optional): sign in with Discord or Google through Supabase ----------
+/* ---------- Accounts (optional): sign in with Discord, Google or Twitch through Supabase ----------
    SB_URL and SB_KEY (Supabase > Project Settings: the project URL and the publishable key) turn accounts on.
    Both are meant to be public. Never put the secret / service_role key here. With them empty, there is no
    sign-in at all. The Supabase library is only downloaded for people who use accounts.
@@ -444,7 +444,9 @@ function nextUpHTML(current){
    merged() when progress from the account changed this device's copy, named() after the first sync if no name is set. */
 const SB_URL="https://ldxkiiyyebajsybvdemr.supabase.co",SB_KEY="sb_publishable_IYfniBCqLmW_q3SyAAU7gA_Dm871irY";
 const SB_ON=!!(SB_URL&&SB_KEY),SB_STORE="dd-auth",SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const PROVIDERS=[["discord","Discord"],["google","Google"]];
+const PROVIDERS=[["discord","Discord"],["google","Google"],["twitch","Twitch"]];
+/* "A, B and C" / "A, B or C" */
+const listOf=(a,w)=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+` ${w} `+a[a.length-1];
 const NAME_RE=/^[A-Za-z0-9_.-][A-Za-z0-9 _.-]{1,18}[A-Za-z0-9_.-]$/;
 const DD={auth(){},sync(){},merged(){},named(){}};
 let sb=null,me=null,prof=null,syncing=false,syncT=0,syncState="",syncErr="";
@@ -453,7 +455,7 @@ function sbClient(){
     if(window.supabase)return ok();const sc=document.createElement("script");sc.src=SB_LIB;sc.onload=ok;sc.onerror=()=>{sbClient.p=null;no(new Error("lib"))};document.head.appendChild(sc)
   }).then(()=>sb||(sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",storageKey:SB_STORE,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}))))}
 const hasAuthStore=()=>{try{return Object.keys(localStorage).some(k=>k.startsWith(SB_STORE))}catch(e){return false}};
-/* Coming back from Discord/Google: the address has ?code=… (or ?error=…). Tidy it up; return where the player started. */
+/* Coming back from Discord, Google or Twitch: the address has ?code=… (or ?error=…). Tidy it up; return where the player started. */
 function cleanUrl(){const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return null;
   const err=q.get("error_description")||q.get("error");let back="";try{back=sessionStorage.getItem("dd-return")||"";sessionStorage.removeItem("dd-return")}catch(e){}
   const page=back.startsWith("profile")?back:"";history.replaceState(null,"",location.pathname+(page?"":back||location.hash));return {err,page}}
@@ -466,7 +468,7 @@ async function initAuth(){
     let linking="";try{linking=sessionStorage.getItem("dd-linking")||"";sessionStorage.removeItem("dd-linking")}catch(e){}
     if(r.err&&!data.session)toast("Sign-in didn't finish",String(r.err).slice(0,120));
     /* Back from adding a sign-in option: the message is shown on the profile page after the redirect below */
-    if(back&&linking&&data.session)stashNote(r.err?[`Couldn't add ${provLabel(linking)}`,linkErr(r.err)]:[`${provLabel(linking)} added`,`You can now sign in with ${provLabel(linking)} too. Both open this same account.`]);
+    if(back&&linking&&data.session)stashNote(r.err?[`Couldn't add ${provLabel(linking)}`,linkErr(r.err)]:[`${provLabel(linking)} added`,`You can now sign in with ${provLabel(linking)} too. Every way you sign in opens this same account.`]);
     if(r.page&&data.session){location.replace(r.page);return} /* signed in from the profile page: go back there */
     c.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_OUT"){me=null;prof=null;myProvs=null;DD.auth()}else if(ses&&ses.user)me=ses.user});
     if(data.session){me=data.session.user;DD.auth();await pullAndMerge(true);const n=takeNote();
@@ -486,7 +488,7 @@ async function signOut(){try{await (await sbClient()).auth.signOut()}catch(e){}m
 let myProvs=null; /* providers linked to this account, from getUserIdentities; null until loaded */
 const provLabel=id=>(PROVIDERS.find(p=>p[0]===id)||[0,id])[1];
 const myProviders=()=>myProvs||(me&&me.app_metadata?[...new Set(me.app_metadata.providers||[me.app_metadata.provider])].filter(Boolean):[]);
-const providerName=()=>{const l=myProviders().map(provLabel);return l.length?l.join(" and "):"your account"};
+const providerName=()=>{const h=myProviders(),l=[...PROVIDERS.filter(p=>h.includes(p[0])).map(p=>p[1]),...h.filter(x=>!PROVIDERS.some(p=>p[0]===x))];return l.length?listOf(l,"and"):"your account"};
 function stashNote(n){try{sessionStorage.setItem("dd-note",JSON.stringify(n))}catch(e){}}
 function takeNote(){try{const n=JSON.parse(sessionStorage.getItem("dd-note")||"null");sessionStorage.removeItem("dd-note");return Array.isArray(n)?n:null}catch(e){return null}}
 function linkErr(m){m=String(m||"");
@@ -584,7 +586,7 @@ function drawAcct(){if(!SB_ON)return;const b=$("acctBtn");b.hidden=false;if($("p
 function drawSignIn(){
   $("acctBody").innerHTML=`<p class="lead">Sign in to keep your stats, achievements and past cases in sync across devices.</p>
     <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
-    <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`}
+    <p class="snote">No passwords: you sign in with your ${listOf(PROVIDERS.map(p=>p[1]),"or")} account, and Deck Detective never sees your password. Playing without an account works just like before. See the <a href="privacy.html">privacy page</a>.</p>`}
 function initGameAccount(){
   $("acctBtn").addEventListener("click",()=>{if(me){location.href="profile.html";return}drawSignIn();openModal("acctModal",".prov")});
   $("acctClose").addEventListener("click",()=>closeModal("acctModal"));

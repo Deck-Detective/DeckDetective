@@ -167,7 +167,7 @@ a.rc{text-decoration:none}
   <div class="mbox"><h2 id="signTitle">Sign in</h2><div id="signBody"></div><button type="button" class="btn go" id="signClose">Close</button></div>
 </div>
 
-<script src="js/core.js?v=14"></script>
+<script src="js/core.js?v=15"></script>
 <script>
 {
 /* ---- Identity line and dashboard ---- */
@@ -341,7 +341,7 @@ let modalFrom=null;
 function openSignIn(){
   $("signBody").innerHTML=`<p class="lead">Sign in to keep your stats, achievements and past cases in sync across devices.</p>
     <div class="provs">${PROVIDERS.map(([id,l])=>`<button type="button" class="btn prov ${id}" data-prov="${id}">Continue with ${l}</button>`).join("")}</div>
-    <p class="snote">No passwords: you sign in with your ${PROVIDERS.map(p=>p[1]).join(" or ")} account, and Deck Detective never sees your password. See the <a href="privacy.html">privacy page</a>.</p>`;
+    <p class="snote">No passwords: you sign in with your ${listOf(PROVIDERS.map(p=>p[1]),"or")} account, and Deck Detective never sees your password. See the <a href="privacy.html">privacy page</a>.</p>`;
   modalFrom=document.activeElement;$("acctModal").hidden=false;document.body.style.overflow="hidden";const f=$("acctModal").querySelector(".prov");if(f)f.focus({preventScroll:true})}
 function closeSignIn(){if($("acctModal").hidden)return;$("acctModal").hidden=true;document.body.style.overflow="";if(modalFrom&&modalFrom.isConnected)modalFrom.focus({preventScroll:true})}
 document.addEventListener("click",e=>{
