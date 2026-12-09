@@ -338,6 +338,17 @@ function drawList(){
     return `<li class="tile" tabindex="0" data-i="${i}" style="${pinStyle(c)}" aria-label="${esc(name)}, ${lift}x lift, in ${inc}% of decks"><div class="face${a||G.artPending?"":" noimg"}">${a?`<img src="${esc(a)}" alt="" loading="lazy" onload="this.parentNode.classList.add('ld')">`:G.artPending?"":`<span>${esc(name)}</span>`}${faces(c)?`<span class="dfc">2 sides</span>`:""}</div><div class="meta"><div class="nm" title="${esc(name)}">${esc(name)}</div><div class="ln"><b>${lift}x</b><small>${inc}% of decks</small></div><div class="bar"><i data-w="${(lift/max*100).toFixed(1)}"></i></div></div></li>`}).join("");
   requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
 }
+/* Rules text refers to a legend by its full name or a short form, so all of them are hidden (marked \u0001):
+     "Atraxa, Praetors' Voice"  -> also "Atraxa"     (the part before a comma)
+     "Kaervek the Merciless"    -> also "Kaervek"    (the part before " the", " of", " from" or " and")
+     "Jhoira of the Ghitu"      -> also "Jhoira"
+   Whole words only, longest first, so a short form never eats part of another word. */
+function hideName(t,full){
+  const forms=new Set([full,full.split(",")[0]]);
+  const m=full.match(/^(.+?) (?:the|of|from|and) /);if(m)forms.add(m[1]);
+  [...forms].filter(s=>s.length>2&&s!=="The").sort((a,b)=>b.length-a.length).forEach(s=>{
+    t=t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}(?![\\p{L}\\p{N}])`,"gu"),"\u0001")});
+  return t}
 function hintBody(k){
   const c=G.card,f=face(c);
   if(k===0){const ci=c.color_identity||[];return `<div class="pips">${ci.length?ci.map(x=>`<img class="ms" src="${symUrl(x)}" alt="{${x}}">`).join(""):`<img class="ms" src="${symUrl("C")}" alt="{C}">`}<span>${ci.length?ci.map(x=>COLORS[x]).join(" · "):"Colorless"}</span></div>`}
@@ -346,8 +357,7 @@ function hintBody(k){
     const nm=fp.set_name&&String(fp.set||"").toLowerCase()===String(set).toLowerCase()?fp.set_name:"";
     return `${esc(String(set).toUpperCase())} · ${esc(yr)}${nm?`<small class="setname">${esc(nm)}</small>`:""}`}
   if(k===3)return esc(f.type_line||c.type_line);
-  if(k===4){let t=f.oracle_text||c.oracle_text||"";const full=f.name||c.name,short=full.split(",")[0];
-    [full,short].filter(s=>s.length>2).forEach(s=>{t=t.split(s).join("\u0001")});
+  if(k===4){const t=hideName(f.oracle_text||c.oracle_text||"",f.name||c.name);
     return `<div class="oracle">${t.split("\n").map(l=>`<p>${syms(l).replace(/\u0001/g,"<b>CARDNAME</b>")}</p>`).join("")}</div>`}
   return `<dl class="det">${detailRows().map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 }
