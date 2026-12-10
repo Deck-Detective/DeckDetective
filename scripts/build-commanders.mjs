@@ -12,7 +12,7 @@
 //   rarity rarity of its first printing: common / uncommon / rare / mythic (or special / bonus)
 //   rank   Scryfall's EDHREC popularity rank (1 = most played)
 //   decks  number of EDHREC decks with this commander
-//   pos    position in this list (1 = most played commander)
+//   pos    position in this list, by decks (1 = the commander the most decks are built around)
 //   ci     color identity, e.g. "UG" ("" for colorless), used by the game's color filter
 //   c      High Lift cards: [name, % of decks, lift]
 //   t      top EDHREC tags: [tag, % of decks] (Command Decision)
@@ -133,6 +133,10 @@ if (commanders.length < 25) {
   process.exit(1);
 }
 
+// Most-played first, by how many decks are built around each commander. Scryfall's "edhrec" order (used above to
+// find the candidates) is a card's rank across every deck it's in, including as one of the 99, which puts staples
+// like Ragavan near the top even though few decks use them as their commander.
+commanders.sort((a, b) => (b.decks || 0) - (a.decks || 0));
 commanders.forEach((c, i) => (c.pos = i + 1));
 
 // ---- Daily schedule ----
@@ -169,6 +173,14 @@ shuffle(bag);
 const ciByName = new Map(commanders.map((c) => [c.n, c.ci]));
 const ciOf = (e) => (!e ? null : e.ci ?? ciByName.get(e.n) ?? null);
 for (const e of Object.values(daily)) if (e.ci == null && ciOf(e) != null) e.ci = ciOf(e); // record it (the cards are untouched)
+// Popularity is refreshed every week on every scheduled day (the bonus question's answer); the cards stay frozen.
+// Players' saved bonus answers keep their own right/wrong mark, so this never changes anyone's stars.
+const nowByName = new Map(commanders.map((c) => [c.n, c]));
+for (const e of Object.values(daily)) {
+  const c = nowByName.get(e.n);
+  if (c) Object.assign(e, { pos: c.pos, decks: c.decks }); else delete e.pos;
+}
+const topNames = new Set(top.map((c) => c.n));
 
 // How many variety rules putting identity `ci` on day d would break. With both=false only earlier days count
 // (used to find days that break the rules); with both=true later days count too (used to choose a commander).
@@ -195,14 +207,17 @@ function pick(d) {
   return bag.splice(best, 1)[0];
 }
 
-// Days after tomorrow that nobody has played yet: swap out any that break a rule.
+// Days after tomorrow that nobody has played yet: swap out any that break a rule, or that are no longer among the
+// DAILY_TOP most-played (for example after the list order changed, or a commander's popularity dropped).
 let swapped = 0;
 const lastDay = Math.max(today, ...Object.keys(daily).map(Number));
 for (let d = today + 2; d <= lastDay; d++) {
   const old = daily[d];
-  if (!old || clashes(d, ciOf(old), false) === 0) continue;
+  const offList = old && !topNames.has(old.n);
+  if (!old || (!offList && clashes(d, ciOf(old), false) === 0)) continue;
   const c = pick(d);
-  if (clashes(d, c.ci, true) >= clashes(d, ciOf(old), true)) { bag.push(c); continue; } // no better option
+  if (!c) break;
+  if (!offList && clashes(d, c.ci, true) >= clashes(d, ciOf(old), true)) { bag.push(c); continue; } // no better option
   daily[d] = c;
   const h = history.find(([hd]) => hd === d);
   if (h) h[1] = c.n; else history.push([d, c.n]);
@@ -242,4 +257,4 @@ const updated = new Date().toISOString();
 // commanders.json keeps a copy of the schedule too, so copies of the game cached before daily.json existed still work.
 await writeFile(OUT, JSON.stringify({ updated, count: commanders.length, epoch: "2026-12-01", daily, history, commanders, lineup: pool }));
 await writeFile(DAILY_OUT, JSON.stringify({ updated, epoch: "2026-12-01", count: commanders.length, daily, history, lineup: lineupOut, decision: { v: D.v, daily: D.daily } }));
-console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped for variety, covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${pool.length} puzzles in the Endless pool, ${L.added} new days${L.wiped ? " (old schedule replaced)" : ""}, through day ${today + LINEUP.AHEAD}. Command Decision: ${D.added} new days, through day ${today + DECISION.AHEAD}.`);
+console.log(`Wrote ${commanders.length} commanders to ${OUT} (${skipped} skipped) and the schedule to ${DAILY_OUT}: ${added} new days, ${swapped} future days swapped (variety, or no longer in the top ${DAILY_TOP}), covered through day ${today + DAILY_AHEAD}. Suspect Lineup: ${pool.length} puzzles in the Endless pool, ${L.added} new days${L.wiped ? " (old schedule replaced)" : ""}, through day ${today + LINEUP.AHEAD}. Command Decision: ${D.added} new days, through day ${today + DECISION.AHEAD}.`);
